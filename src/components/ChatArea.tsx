@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { listModels, normalizeBaseUrl, connectionIssueHints } from "../lib/llmClient";
 import { loadSettings, saveSettings } from "../lib/storage";
 import type { Settings } from "../lib/storage";
@@ -12,9 +12,7 @@ type CardState = {
   hints: string[];
 };
 
-let autoCheckStarted = false;
-
-function ChatArea(props: { light: boolean }) {
+function ChatArea() {
   const [cardState, setCardState] = useState<CardState>({
     settings: loadSettings(),
     status: "idle",
@@ -23,8 +21,7 @@ function ChatArea(props: { light: boolean }) {
   });
   const [autoToast, setAutoToast] = useState(false);
 
-  if (autoCheckStarted === false) {
-    autoCheckStarted = true;
+  useEffect(() => {
     const saved = loadSettings();
     void listModels(saved.baseUrl, saved.apiKey).then(
       () => {
@@ -44,7 +41,7 @@ function ChatArea(props: { light: boolean }) {
         setAutoToast(true);
       },
     );
-  }
+  }, []);
 
   const runTest = (url: string, apiKey: string) => {
     setCardState((current) => {
@@ -83,7 +80,6 @@ function ChatArea(props: { light: boolean }) {
           <OnboardingCard
             baseUrl={cardState.settings.baseUrl}
             apiKey={cardState.settings.apiKey}
-            light={props.light}
             status={cardState.status}
             models={cardState.models}
             hints={cardState.hints}
@@ -92,7 +88,7 @@ function ChatArea(props: { light: boolean }) {
         ) : null}
       </div>
       {showOnboarding === false && autoToast ? (
-        <ConnectionToast baseUrl={cardState.settings.baseUrl} light={props.light} />
+        <ConnectionToast baseUrl={cardState.settings.baseUrl} />
       ) : null}
     </div>
   );

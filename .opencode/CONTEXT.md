@@ -19,7 +19,8 @@ There is no Express anymore. The external LLM server (user's own, e.g. 127.0.0.1
 
 ## Stack / conventions
 - TypeScript (.ts/.tsx) ESM everywhere (user overrode the original "plain JS, no TypeScript" rule); Vite transpiles TS/JSX natively, no tsc/type-check step. No class components.
-- Frontend: Vite 8, React 18 (ReactDOM.render), Tailwind v4 CSS-first (src/index.css starts with `@import "tailwindcss";`, NO tailwind.config.js/postcss.config.js, styles inline as utility classes, dark theme only). index.html must keep `<link rel="stylesheet" href="/src/index.css">` - that is what puts the CSS in the module graph for @tailwindcss/vite (without it the app renders unstyled).
+- Frontend: Vite 8, React 18 (ReactDOM.render), Tailwind v4 CSS-first (src/index.css starts with `@import "tailwindcss";`, NO tailwind.config.js/postcss.config.js; imported once from src/main.tsx via `import "./index.css"` - the <link> in index.html was removed to avoid double processing). v4 rules respected: every `border` has an explicit color, buttons carry cursor-pointer, outline-hidden (not outline-none).
+- Theming: dark mode = `dark` class on <html>; src/index.css defines @custom-variant dark + semantic tokens via @theme inline (--color-background/foreground/surface/hover/sidebar/border/muted/primary/primary-foreground) - components use ONLY these tokens (bg-background, bg-surface, border-border, text-muted, bg-primary...) plus explicit dark: pairs for status colors (emerald/rose). Theme state lives in src/lib/theme.tsx (ThemeProvider wraps App in main.tsx, useTheme() hook, "thy-theme" localStorage key + inline <head> script in index.html prevents wrong-theme flash; NOT part of Settings).
 - Icons: lucide-react. Markdown: react-markdown + remark-gfm + rehype-highlight (+ one highlight.js theme CSS from node_modules). Storage helper: idb (idb 8.0.4, fully typed, openDB/get/put/getAll/delete).
 - State: useState/useReducer/useContext only. No Router/Redux/Zustand.
 - Files < ~250 lines; split components into their own files.
@@ -35,7 +36,7 @@ There is no Express anymore. The external LLM server (user's own, e.g. 127.0.0.1
 - Plan #2: conversation JSON export/import per chat - user wants this one implemented LAST.
 - Plan #3 (DONE in Finished/): automatic connection check on page load + small failure toast (ConnectionToast.tsx; once-per-load guard; success while !connectionTested auto-saves tested).
 - Plan #4 (DONE in Finished/): current-model display next to InputBar ("Model: X" line above the bar; llmClient caches fetched list via exportedModelList; settings.model wins, else first fetched).
-- Plan #5 (IMPLEMENTING): dark default + light mode - Settings.theme "dark"|"light"; Sun/Moon switch at top-right via ThemeToggle.tsx (state + toggle in App.tsx useState; light prop plumbed to all components).
+- Plan #5 (IMPLEMENTING): dark default + light mode - rebuilt properly: `dark` class on <html> + @custom-variant dark + semantic tokens (@theme inline) in index.css; ThemeProvider/useTheme in src/lib/theme.tsx ("thy-theme" localStorage key, no theme prop); ThemeToggle (Sun/Moon) at bottom of Sidebar.
 - Implement order set by user: #3 first, then #4/#5, #2 last.
 - Plan #6 (new): settings modal (endpoint + Test, API key + warning, model picker, system prompt, temperature/maxTokens, privacy note) - src/components/SettingsModal.tsx.
 - Still roadmap-only (no plan file yet): conversation open/edit + sidebar list wiring, streaming chat UI (markdown, code highlighting, thinking, Copy/Regenerate, titles, export Markdown), web search = SearXNG only, README.

@@ -1,13 +1,53 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #fafafa;
+  --foreground: #171717;
+  --surface: #ffffff;
+  --hover: #f0f0f0;
+  --sidebar: #f5f5f5;
+  --border: #e5e5e5;
+  --muted: #737373;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+}
+
+.dark {
+  --background: #171717;
+  --foreground: #f5f5f5;
+  --surface: #262626;
+  --hover: #404040;
+  --sidebar: #0a0a0a;
+  --border: #404040;
+  --muted: #a3a3a3;
+  --primary: #f5f5f5;
+  --primary-foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-hover: var(--hover);
+  --color-sidebar: var(--sidebar);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+}
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { background-color: var(--background); color: var(--foreground); }
+
 html,
 body {
   height: 100%;
 }
 
 body {
-  background-color: #171717;
-  color: #e5e5e5;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }

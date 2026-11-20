@@ -19,7 +19,6 @@ export interface Settings {
   webSearchEnabled: boolean;
   searxngUrl: string;
   connectionTested: boolean;
-  theme: "dark" | "light";
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -32,7 +31,6 @@ const DEFAULT_SETTINGS: Settings = {
   webSearchEnabled: false,
   searxngUrl: "",
   connectionTested: false,
-  theme: "dark",
 };
 
 const DB_NAME = "thy-local-chat";
