@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "skills": {
+    "express": {
+      "source": "registry:a5c-ai/express",
+      "commit_sha": "fe487fe7ca75a27ba479298e00af35938b910399",
+      "digest": "sha256:7b7e22ffcb0f86889ae7da3a7beec7d807c9ad888ffa698481db380f739c5f63",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "react": {
+      "source": "registry:ulpi-io/react",
+      "commit_sha": "ecb949019086d668764677c60d9ce7f4261f0444",
+      "digest": "sha256:2058b650a6a3731ce0e62834c58a64983baa78b6742e65634f17cc1aeb49f160",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "server-sent-events": {
+      "source": "registry:johnpuksta/server-sent-events",
+      "commit_sha": "73ec469813cc1e3238f231a127321af42b62fa42",
+      "digest": "sha256:b7975b5e84b375a4c5ebbdca05eef9cf09b1857a73fa45f76f5ff8cbec1d2cb3",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-accessibility": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:9cb7bc2e08c5699899e2ea1b02d6c8b2454460d19d9f298fe4d5bc7307df5b52",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-backgrounds": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:bafd2be4ebc1e79c0462d2cc69f11e6e2eadc3ffc2cd6abe3ea74388f9add05c",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-borders": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:1239a64b5cac07ad2c34e1d4f98c023b1b08c231013d02b6476c2c180f6ad5b0",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-core": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:f28e00bf158c59f38928164bf140bea0eed2a00548722b3b4a2b1aa6658ae283",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-custom-styles": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:927bd7dc7aef7c07555df1594ccfb022b32b428edbd429add461de67095d54de",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-effects": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:bfc63d884e200df37a945ec7e45da386141cbcd5b6ac8c5ac15a890954560fbe",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-interactivity": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:98969d786c769edf3295121fb324905e3450b3d0d17112a2126db67cba83f8f1",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-layout": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:d9cd0299bbbab4e44448e39d8af7c25e5dbe4fa2dd1ec7e2f999bdf6f8f77afb",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-responsive": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:749c1fabff6df8399a6575fcf7b31b36dc6501c1dfbfc701db7143c39f292a64",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-sizing": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:e82f3aadf89a8c5983307d557d7e2404899e45b9daa0903dbe42776e969a7013",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-spacing": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:8140283d1c7efdb447eb723c213fd7e84244c3ff51f6ce00195145e19d87daa2",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-transforms": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:4c05ec1b8046264f1866c57e1d5d27d7c73d203e37a84806d2327ceeeeabafe4",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-typography": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:c35cec918a5cd48c93e43e48ed4bae079c3769c03e2313e9d26b72335424c2f4",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-utilities": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:c735b6a485955af215fad44a46151dcbf59df62636e9c87f87794480bde1d308",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "tailwindcss-v4": {
+      "source": "plugin:fusengine/tailwindcss",
+      "digest": "sha256:048d026c85ec92a3b992272c7210ea9639cc015fefca8383421cc6cd2a0049f1",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    },
+    "web-scraping": {
+      "source": "registry:leandrobenjaminl/web-scraping",
+      "commit_sha": "85d17577cbbffe75a65095941834d8137b6318ff",
+      "digest": "sha256:9ef6564bd451a5f61aa7166c3082dc2efa9afd5895b2d811f1102ee168994241",
+      "agents": [
+        "cline"
+      ],
+      "mode": {
+        "cline": "canonical"
+      }
+    }
+  }
+}

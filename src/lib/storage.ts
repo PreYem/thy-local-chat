@@ -1,0 +1,137 @@
+import { openDB } from "idb";
+import type { ChatMessage } from "./llmClient";
+
+export interface Conversation {
+  id: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  messages: ChatMessage[];
+}
+
+export interface Settings {
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  systemPrompt: string;
+  temperature: number;
+  maxTokens: number;
+  webSearchEnabled: boolean;
+  searxngUrl: string;
+  connectionTested: boolean;
+  theme: "dark" | "light";
+}
+
+const DEFAULT_SETTINGS: Settings = {
+  baseUrl: "http://localhost:8080/v1",
+  apiKey: "",
+  model: "",
+  systemPrompt: "",
+  temperature: 0.7,
+  maxTokens: 4096,
+  webSearchEnabled: false,
+  searxngUrl: "",
+  connectionTested: false,
+  theme: "dark",
+};
+
+const DB_NAME = "thy-local-chat";
+const DB_VERSION = 1;
+const STORE = "conversations";
+const SETTINGS_KEY = "thy-local-chat-settings";
+
+function openConversationDb() {
+  return openDB(DB_NAME, DB_VERSION, {
+    upgrade(db) {
+      db.createObjectStore(STORE, { keyPath: "id" });
+    },
+  });
+}
+
+export async function listConversations(): Promise<Conversation[]> {
+  try {
+    const db = await openConversationDb();
+    const all = await db.getAll(STORE);
+    const values: Conversation[] = [];
+    for (const entry of all) {
+      if (entry !== undefined && typeof entry === "object") {
+        values.push(entry as Conversation);
+      }
+    }
+    values.sort((a, b) => b.updatedAt - a.updatedAt);
+    return values;
+  } catch {
+    return [];
+  }
+}
+
+export async function getConversation(id: string): Promise<Conversation | undefined> {
+  try {
+    const db = await openConversationDb();
+    const value = await db.get(STORE, id);
+    return value == null ? undefined : value as Conversation;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function saveConversation(conversation: Conversation): Promise<boolean> {
+  try {
+    const db = await openConversationDb();
+    await db.put(STORE, conversation);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function deleteConversation(id: string): Promise<boolean> {
+  try {
+    const db = await openConversationDb();
+    await db.delete(STORE, id);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function renameConversation(id: string, title: string): Promise<boolean> {
+  try {
+    const db = await openConversationDb();
+    const current = await db.get(STORE, id);
+    if (current == null) {
+      return false;
+    }
+    const updated: Conversation = {
+      ...(current as Conversation),
+      title: title,
+      updatedAt: Date.now(),
+    };
+    await db.put(STORE, updated);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadSettings(): Settings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw === null || raw === "") {
+      return { ...DEFAULT_SETTINGS };
+    }
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return { ...DEFAULT_SETTINGS, ...parsed } as Settings;
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+export function saveSettings(settings: Settings): boolean {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    return true;
+  } catch {
+    return false;
+  }
+}
