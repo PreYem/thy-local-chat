@@ -33,12 +33,13 @@ There is no Express anymore. The external LLM server (user's own, e.g. 127.0.0.1
 
 ## Browser feature roadmap (phases) + plan files in .opencode/plans/
 - Phase 1 (done): static layout. Migration (plan #1, DONE in Finished/): static architecture + llmClient/storage libs + onboarding card.
-- Plan #2: conversation JSON export/import per chat - user wants this one implemented LAST.
+- Plan #2: conversation JSON export/import per chat - user wants this one implemented LAST (decisions now recorded in its plan file).
 - Plan #3 (DONE in Finished/): automatic connection check on page load + small failure toast (ConnectionToast.tsx; once-per-load guard; success while !connectionTested auto-saves tested).
 - Plan #4 (DONE in Finished/): current-model display next to InputBar ("Model: X" line above the bar; llmClient caches fetched list via exportedModelList; settings.model wins, else first fetched).
-- Plan #5 (IMPLEMENTING): dark default + light mode - rebuilt properly: `dark` class on <html> + @custom-variant dark + semantic tokens (@theme inline) in index.css; ThemeProvider/useTheme in src/lib/theme.tsx ("thy-theme" localStorage key, no theme prop); ThemeToggle (Sun/Moon) at bottom of Sidebar.
+- Plan #5 (DONE in Finished/): dark default + light mode - rebuilt properly: `dark` class on <html> + @custom-variant dark + semantic tokens (@theme inline) in index.css; ThemeProvider/useTheme in src/lib/theme.tsx ("thy-theme" localStorage key, no theme prop); ThemeToggle (Sun/Moon) at bottom of Sidebar.
 - Implement order set by user: #3 first, then #4/#5, #2 last.
-- Plan #6 (new): settings modal (endpoint + Test, API key + warning, model picker, system prompt, temperature/maxTokens, privacy note) - src/components/SettingsModal.tsx.
+- Plan #6 (queued, decisions recorded in plan file): settings modal (endpoint + Test, API key + warning, model picker, system prompt, temperature/maxTokens, privacy note) - src/components/SettingsModal.tsx.
+- Plan #7 (queued): theme toggle becomes a fully standalone component - top-right SLIDER between moon/sun (knob slides via CSS), rendered by App not Sidebar; all theme logic stays in ThemeToggle.tsx + theme.tsx.
 - Still roadmap-only (no plan file yet): conversation open/edit + sidebar list wiring, streaming chat UI (markdown, code highlighting, thinking, Copy/Regenerate, titles, export Markdown), web search = SearXNG only, README.
 - Legacy: plan-#1-thylocalchat-local-chat-ui-IMPLEMENTING.md is the OLD Express-era master plan (phases 2-6 map to today's roadmap but with server-based design); kept, not deleted; numbering collides with the migration plan - rename on user say-so.
 
@@ -47,4 +48,6 @@ There is no Express anymore. The external LLM server (user's own, e.g. 127.0.0.1
 - React pinned to 18 (^18.3.1) because React 19 removed ReactDOM.render; mount via ReactDOM.render(<App />, #app-root div from index.html); entry is src/main.tsx (was .ts - renamed because ReactDOM.render(<App />) needs JSX; calling App() directly broke useState - "Invalid hook call").
 - Vite pinned ^8 (with @vitejs/plugin-react ^6.3.0, whose peer requires vite ^8). Vite 8 ignores top-level port/strictPort/proxy - they must live in the `server: { ... }` group in vite.config.ts.
 - Migration (plan #1): no server at all; user's baseUrl fetched directly (CORS hints instead of proxy); idb added; express/cheerio/concurrently uninstalled; all source renamed to .ts/.tsx; base "./" in vite.config.ts; llmClient.ts + storage.ts + OnboardingCard.tsx created; ChatArea renders onboarding until connectionTested is true.
-- Skills from .agents/skills moved to .opencode/skills (available to opencode in later phases).
+- Plan #5 marked DONE (moved to Finished/): semantic-token theming verified by user.
+- Plan #6 decisions (user): Gear button at sidebar bottom toggles modal; model dropdown from exportedModelList -> settings.model; styled sliders for temperature/maxTokens; OnboardingCard kept for first runs.
+- Plan #2 decisions (user): import OVERWRITES existing id; import via drag & drop .json file; plan includes minimal sidebar chat list + open-conversation wiring; export stays Blob + a[download].
