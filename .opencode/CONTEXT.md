@@ -42,7 +42,12 @@ There is no Express anymore. The external LLM server (user's own, e.g. 127.0.0.1
 - Plan #6 (queued, decisions recorded in plan file): settings modal (endpoint + Test, API key + warning, model picker, system prompt, temperature/maxTokens, privacy note) - src/components/SettingsModal.tsx.
 - Plan #7 (queued): theme toggle becomes a fully standalone component - top-right SLIDER between moon/sun (knob slides via CSS), rendered by App not Sidebar; all theme logic stays in ThemeToggle.tsx + theme.tsx.
 - Still roadmap-only (no plan file yet): conversation open/edit + sidebar list wiring, streaming chat UI (markdown, code highlighting, thinking, Copy/Regenerate, titles, export Markdown), web search = SearXNG only, README.
-- Legacy: plan-#1-thylocalchat-local-chat-ui-IMPLEMENTING.md is the OLD Express-era master plan (phases 2-6 map to today's roadmap but with server-based design); kept, not deleted; numbering collides with the migration plan - rename on user say-so.
+- Legacy: plan-#1-thylocalchat-local-chat-ui-IMPLEMENTING.md is the OLD Express-era master plan (phases 2-6 map to today's roadmap but with server-based design); kept, not deleted; numbering collides with the migration plan - renamed to -DONE in Finished/ per user (2026-11-21).
+- Plan #8 marked DONE (moved to Finished/) per user (2026-11-21).
+- New queued plans (planning-only, 2026-11-21): #9 rename (inline Enter-saves prompt, NO updatedAt bump - stays in place), #10 pin (pinned section top of sidebar list, `pinned?`+pinnedAt fields no-DB-upgrade, ordered most-recently-pinned first), #11 archive (bottom collapsed sidebar section, `archived?` field), #12 settings+conversations bundle export/import - user OKed adding JSZip as the zip dep; entries `<title-sanitized>_<id>.json` + `settings.json`.
+- Execution order for the queued plans (user 2026-11-21): #9 first, then #2, #10, #11, #12.
+- Plan #2 refinement decisions (user 2026-11-21): import dup-id -> ERROR (not overwrite); imported updatedAt = now (lands at top); sidebar drop-zone under the app title.
+- Plan #2 refined by user: import via sidebar drop-zone under the app-title string; duplicate id -> show ERROR (old overwrite decision superseded); imported conversation lands at top of list; full-record validation.
 
 ## Decisions so far
 - Ports: uncommon set 24817 (vite dev) / 24417 (vite preview); the old Express ports 24301/24300 are gone with the backend. Added dev-win.bat at project root on 5173 by explicit user request (port hardcoded inside the .bat; not an npm script).

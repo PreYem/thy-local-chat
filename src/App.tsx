@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { ChatMessage } from "./lib/llmClient";
 import { connectionIssueHints, pickModel } from "./lib/llmClient";
-import { saveConversation, getConversation, nextConversationId, deleteConversation, clearAllConversations } from "./lib/storage";
+import { saveConversation, getConversation, nextConversationId, deleteConversation, clearAllConversations, renameConversation } from "./lib/storage";
 import { loadSettings, saveSettings } from "./lib/storage";
 import { browserCanceledHints, noModelHints } from "./lib/errorHints";
 import type { Settings } from "./lib/storage";
@@ -268,6 +268,18 @@ function App() {
     );
   };
 
+  const renameChatById = (id: string, title: string): void => {
+    if (chat != null && chat.id === id) {
+      setChat({ id: id, title: title, messages: chat.messages });
+    }
+    void renameConversation(id, title).then(
+      () => {
+        setChatListKey((c) => c + 1);
+      },
+      () => void 0,
+    );
+  };
+
   const clearAllChats = (): void => {
     setChat(null);
     setErrorCard(null);
@@ -288,6 +300,7 @@ function App() {
         onOpenConversation={openConversation}
         onDeleteConversation={deleteChatById}
         onExportConversation={exportConversation}
+        onRename={renameChatById}
         currentId={chat === null ? "" : chat.id}
         listKey={chatListKey}
       />

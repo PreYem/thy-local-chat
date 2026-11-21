@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { listConversations } from "../lib/storage";
 import type { Conversation } from "../lib/storage";
 import { MessageSquare, SquarePlus, Settings, MoreHorizontal, Trash, Pencil, Pin, Archive, FileDown } from "lucide-react";
+import { RenamePrompt } from "./RenamePrompt";
 
 const menuItemClass =
   "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent";
@@ -15,6 +16,7 @@ type MenuState = {
   top: number;
   bottom: number;
   flipUp: boolean;
+  rectTop: number;
 };
 
 function Sidebar(props: {
@@ -23,11 +25,13 @@ function Sidebar(props: {
   onOpenConversation: (id: string) => void;
   onDeleteConversation: (id: string) => void;
   onExportConversation: (id: string) => void;
+  onRename: (id: string, title: string) => void;
   currentId: string;
   listKey: number;
 }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [menu, setMenu] = useState<MenuState | null>(null);
+  const [renaming, setRenaming] = useState<MenuState | null>(null);
 
   useEffect(() => {
     void listConversations().then(
@@ -76,10 +80,12 @@ function Sidebar(props: {
       top: rect.bottom + 6,
       bottom: window.innerHeight - rect.top + 6,
       flipUp,
+      rectTop: rect.top,
     });
   };
 
   const menuConversation = menu === null ? null : conversations.find((c) => c.id === menu.id) ?? null;
+  const renamingConversation = renaming === null ? null : conversations.find((c) => c.id === renaming.id) ?? null;
 
   return (
     <aside className="sticky top-0 flex h-full w-64 shrink-0 flex-col gap-4 border-r border-border bg-sidebar p-4">
@@ -166,6 +172,22 @@ function Sidebar(props: {
         Settings
       </button>
 
+      {renaming !== null && renamingConversation !== null ? (
+        <RenamePrompt
+          left={renaming.left}
+          top={renaming.rectTop}
+          width={renaming.width}
+          currentTitle={renamingConversation.title}
+          onCommit={(title) => {
+            props.onRename(renaming.id, title);
+            setRenaming(null);
+          }}
+          onCancel={() => {
+            setRenaming(null);
+          }}
+        />
+      ) : null}
+
       {menu !== null && menuConversation !== null ? (
         <>
           <div
@@ -204,9 +226,19 @@ function Sidebar(props: {
               <FileDown className="size-3.5" />
               Export JSON
             </button>
-            <button className={menuItemClass} type="button" role="menuitem" disabled>
+            <button
+              className={menuItemClass}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                if (menu != null) {
+                  setRenaming(menu);
+                }
+                setMenu(null);
+              }}
+            >
               <Pencil className="size-3.5" />
-              Rename (coming soon)
+              Rename
             </button>
             <button className={menuItemClass} type="button" role="menuitem" disabled>
               <Pin className="size-3.5" />

@@ -128,7 +128,6 @@ export async function renameConversation(id: string, title: string): Promise<boo
     const updated: Conversation = {
       ...(current as Conversation),
       title: title,
-      updatedAt: Date.now(),
     };
     await db.put(STORE, updated);
     return true;
