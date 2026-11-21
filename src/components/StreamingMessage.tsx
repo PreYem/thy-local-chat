@@ -15,12 +15,12 @@ export function StreamingMessage(props: {
             Thinking
             <ChevronDown className="ml-1 size-3" />
           </summary>
-          <pre className="whitespace-pre-wrap break-words bg-transparent text-sm text-muted">
+          <pre className="whitespace-pre-wrap wrap-break-word bg-transparent text-sm text-muted">
             {props.reasoning}
           </pre>
         </details>
       ) : null}
-      <pre className="whitespace-pre-wrap break-words bg-transparent text-sm text-foreground">
+      <pre className="whitespace-pre-wrap wrap-break-word bg-transparent text-sm text-foreground">
         {props.content}
       </pre>
       {props.canStop ? (
