@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
 import highlight from "rehype-highlight";
 import { CopyButton } from "../components/CopyButton";
-import type { ReactNode } from "react";
+import "highlight.js/styles/github-dark.css";
 
 function extractHastText(node: unknown): string {
   if (node === null || node === undefined) {
@@ -50,20 +51,20 @@ function languageOf(node: unknown): string {
 }
 
 function CodeBlock(props: { children?: ReactNode; node?: unknown }) {
-  const codeText = extractHastText(props.node).trim();
+  const codeText = extractHastText(props.node).replace(/\n$/, "");
   const language = languageOf(props.node);
 
   return (
-    <div className="relative my-3 w-full rounded-lg border border-border bg-surface">
-      <div className="sticky top-0 z-10 flex items-center justify-between rounded-t-lg border-b border-border bg-surface px-3 py-1">
-        <span className="text-xs text-muted">{language}</span>
+    <div className="relative my-4 w-full overflow-clip rounded-xl border border-[#30363d] bg-[#0d1117]">
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#30363d] bg-[#161b22] px-4 py-1.5">
+        <span className="font-mono text-xs text-[#8b949e]">{language}</span>
         <CopyButton
           text={codeText}
-          className="flex w-fit cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-foreground"
+          className="flex w-fit cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-[#8b949e] transition-colors hover:bg-white/10 hover:text-white"
           ariaLabel="Copy code"
         />
       </div>
-      <pre className="m-0 overflow-x-auto rounded-b-lg bg-transparent p-0 font-mono text-xs leading-relaxed">{props.children}</pre>
+      <pre className="m-0 overflow-x-auto bg-[#0d1117] font-mono">{props.children}</pre>
     </div>
   );
 }
@@ -101,7 +102,7 @@ export function renderMarkdown(text: string) {
   return Markdown({
     children: text,
     remarkPlugins: [gfm],
-    rehypePlugins: [highlight],
+    rehypePlugins: [[highlight, { detect: true }]],
     components: { pre: CodeBlock },
   });
 }

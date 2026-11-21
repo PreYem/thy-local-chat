@@ -1,9 +1,9 @@
 import "./index.css";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "./lib/theme";
 import { App } from "./App";
 
 const rootElement = document.getElementById("app-root");
 if (rootElement !== null) {
-  ReactDOM.render(<ThemeProvider children={() => <App />} />, rootElement);
+  createRoot(rootElement).render(<ThemeProvider children={() => <App />} />);
 }

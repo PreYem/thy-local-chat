@@ -166,6 +166,7 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   let finished = false;
   const toolCallsByIdx: Record<number, ToolCall> = {};
   let nextIndex = 0;
+  let lastIndex = -1;
 
   const consumePayload = (payload: string): boolean => {
     if (payload === "[DONE]") {
@@ -212,7 +213,8 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
     if (Array.isArray(deltaObj.tool_calls)) {
       for (const piece of deltaObj.tool_calls) {
         const fragment = piece as { index?: unknown; id?: unknown; function?: unknown };
-        const index = typeof fragment.index === "number" ? fragment.index : nextIndex++;
+        const index = typeof fragment.index === "number" ? fragment.index : (lastIndex >= 0 ? lastIndex : nextIndex++);
+        lastIndex = index;
         const call: ToolCall = toolCallsByIdx[index] ?? {
           id: "",
           type: "function",

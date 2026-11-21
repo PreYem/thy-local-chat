@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
+import { DropFile } from "./DropFile";
 import { loadSettings, saveSettings, clearAllConversations } from "../lib/storage";
+import { downloadChatsZip, downloadSettingsJson, downloadBundleZip, restoreBackupFile } from "../lib/backup";
 import { testConnection } from "../lib/connection";
 import { exportedModelList } from "../lib/llmClient";
-import { ArrowLeft, PlayCircle, Save, CircleCheck, Trash, Check } from "lucide-react";
+import { ArrowLeft, PlayCircle, Save, CircleCheck, Trash, Check, FileDown, FileUp, Eye, EyeOff } from "lucide-react";
 import { TestStatus } from "./TestStatus";
 
 type TestInfo = {
@@ -12,8 +14,19 @@ type TestInfo = {
   hints: string[];
 };
 
-const inputClass =
-  "w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted focus:border-muted focus:outline-hidden";
+const NAV: { id: string; label: string }[] = [
+  { id: "connection", label: "Connection" },
+  { id: "model", label: "Model" },
+  { id: "behavior", label: "Behavior" },
+  { id: "generation", label: "Generation" },
+  { id: "backup", label: "Backup" },
+  { id: "danger", label: "Danger zone" },
+];
+
+const inputBase =
+  "w-full rounded-lg border border-border bg-background py-2 text-foreground placeholder:text-muted focus:border-muted focus:outline-hidden";
+
+const inputClass = inputBase + " px-3";
 
 const secondaryButton =
   "flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50";
@@ -21,10 +34,15 @@ const secondaryButton =
 const primaryButton =
   "flex w-fit cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 
-function Section(props: { title: string; description?: string; danger?: boolean; children: ReactNode }) {
+const ghostButton = "cursor-pointer rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-hover hover:text-foreground";
+
+const barShell = "pointer-events-none absolute inset-x-0 bottom-5 flex justify-center px-4";
+const barCard = "pointer-events-auto flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface py-2 pl-4 pr-2 shadow-lg";
+
+function Section(props: { id: string; title: string; description?: string; danger?: boolean; children: ReactNode }) {
   const frame = props.danger ? "border-rose-200 dark:border-rose-900/60" : "border-border";
   return (
-    <section className={"flex flex-col gap-4 rounded-xl border bg-surface p-5 " + frame}>
+    <section id={"settings-" + props.id} className={"flex scroll-mt-32 flex-col gap-4 rounded-xl border bg-surface p-5 " + frame}>
       <div className="flex flex-col gap-0.5">
         <h2 className="text-base font-semibold text-foreground">{props.title}</h2>
         {props.description ? <p className="text-sm text-muted">{props.description}</p> : null}
@@ -57,7 +75,7 @@ function SliderField(props: {
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
         <label className="text-sm font-medium text-foreground">{props.label}</label>
-        <span className="rounded-md bg-hover px-2 py-0.5 text-xs text-foreground">{props.value}</span>
+        <span className="rounded-md bg-hover px-2 py-0.5 text-xs text-foreground">{props.value.toLocaleString()}</span>
       </div>
       <input
         className="thy-slider w-full"
@@ -70,12 +88,16 @@ function SliderField(props: {
           props.onChange(Number(event.target.value));
         }}
       />
+      <div className="flex justify-between text-xs text-muted">
+        <span>{props.min.toLocaleString()}</span>
+        <span>{props.max.toLocaleString()}</span>
+      </div>
       <p className="text-xs text-muted">{props.hint}</p>
     </div>
   );
 }
 
-function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
+function SettingsPage(props: { onClose: () => void; onCleared: () => void; onChatsChanged: () => void }) {
   const [saved] = useState(() => loadSettings());
   const storedModels = exportedModelList();
 
@@ -91,6 +113,9 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
   const [savedFlag, setSavedFlag] = useState(false);
   const [clearedFlag, setClearedFlag] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [showKey, setShowKey] = useState(false);
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
 
   const [baseline, setBaseline] = useState({
     baseUrl: saved.baseUrl,
@@ -110,18 +135,6 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
     baseline.aboutUser !== aboutUser ||
     baseline.temperature !== temperature ||
     baseline.maxTokens !== maxTokens;
-
-  useEffect(() => {
-    if (!savedFlag) {
-      return;
-    }
-    const timer = setTimeout(() => {
-      setSavedFlag(false);
-    }, 2500);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [savedFlag]);
 
   const models = test.models.length > 0 ? test.models : storedModels;
   const pickedModel = model === "" && models.length > 0 ? models[0] : model;
@@ -143,6 +156,7 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
     }
     void saveSettings(next);
     setBaseline({ baseUrl, apiKey, model, systemPrompt, aboutUser, temperature, maxTokens });
+    setConfirmLeave(false);
     setSavedFlag(true);
   };
 
@@ -156,22 +170,141 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
     setMaxTokens(baseline.maxTokens);
   };
 
+  const requestClose = (): void => {
+    if (dirty) {
+      setConfirmLeave(true);
+      return;
+    }
+    props.onClose();
+  };
+
+  const jumpTo = (id: string): void => {
+    document.getElementById("settings-" + id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const restore = (file: File): void => {
+    void restoreBackupFile(file).then(
+      (result) => {
+        setBackupMsg(result.message);
+        if (result.settingsRestored) {
+          const loaded = loadSettings();
+          setBaseUrl(loaded.baseUrl);
+          setApiKey(loaded.apiKey);
+          setModel(loaded.model);
+          setSystemPrompt(loaded.systemPrompt);
+          setAboutUser(loaded.aboutUser);
+          setTemperature(loaded.temperature);
+          setMaxTokens(loaded.maxTokens);
+          setBaseline({
+            baseUrl: loaded.baseUrl,
+            apiKey: loaded.apiKey,
+            model: loaded.model,
+            systemPrompt: loaded.systemPrompt,
+            aboutUser: loaded.aboutUser,
+            temperature: loaded.temperature,
+            maxTokens: loaded.maxTokens,
+          });
+          setSavedFlag(true);
+        }
+        if (result.chatsChanged) {
+          props.onChatsChanged();
+        }
+      },
+      () => {
+        setBackupMsg("Restore failed - the file could not be read.");
+      },
+    );
+  };
+
+  useEffect(() => {
+    if (!savedFlag) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setSavedFlag(false);
+    }, 2500);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [savedFlag]);
+
+  useEffect(() => {
+    if (backupMsg === null) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setBackupMsg(null);
+    }, 6000);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [backupMsg]);
+
+  // Ctrl/Cmd+S saves when there are unsaved changes.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        if (dirty) {
+          save();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  });
+
+  // Warn before closing or reloading the tab with unsaved changes.
+  useEffect(() => {
+    if (!dirty) {
+      return;
+    }
+    const warn = (event: BeforeUnloadEvent): void => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, [dirty]);
+
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-background">
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 pb-28 pt-8">
-          <div className="flex flex-col gap-3">
-            <button className={secondaryButton} type="button" onClick={props.onClose}>
-              <ArrowLeft className="size-4" />
-              Back to chat
-            </button>
-            <div className="flex flex-col gap-1">
-              <h1 className="text-2xl font-semibold text-foreground">Settings</h1>
-              <p className="text-sm text-muted">Everything stays in your browser. Changes are only stored when you press Save.</p>
+        <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-3 pl-6 pr-16 pt-4">
+            <div className="flex items-center gap-3">
+              <button className={secondaryButton} type="button" onClick={requestClose}>
+                <ArrowLeft className="size-4" />
+                Back to chat
+              </button>
+              <h1 className="text-xl font-semibold text-foreground">Settings</h1>
             </div>
+            <nav className="flex flex-wrap gap-1.5" aria-label="Settings sections">
+              {NAV.map((item) => {
+                return (
+                  <button
+                    key={item.id}
+                    className="cursor-pointer rounded-full border border-border px-3 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-foreground"
+                    type="button"
+                    onClick={() => {
+                      jumpTo(item.id);
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
           </div>
+        </header>
 
-          <Section title="Connection" description="The address of your local LLM server (OpenAI-compatible).">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 pb-28 pt-6">
+          <p className="text-sm text-muted">Everything stays in your browser. Changes are only stored when you press Save (or Ctrl+S).</p>
+
+          <Section id="connection" title="Connection" description="The address of your local LLM server (OpenAI-compatible).">
             <Field label="Server address">
               <input
                 className={inputClass}
@@ -184,15 +317,27 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
               />
             </Field>
             <Field label="API key" hint="Optional. Stored only in this browser and sent only to the address above. Don't paste real cloud keys here.">
-              <input
-                className={inputClass}
-                type="password"
-                autoComplete="off"
-                value={apiKey}
-                onChange={(event) => {
-                  setApiKey(event.target.value);
-                }}
-              />
+              <div className="relative">
+                <input
+                  className={inputBase + " pl-3 pr-10"}
+                  type={showKey ? "text" : "password"}
+                  autoComplete="off"
+                  value={apiKey}
+                  onChange={(event) => {
+                    setApiKey(event.target.value);
+                  }}
+                />
+                <button
+                  className="absolute right-1.5 top-1/2 flex -translate-y-1/2 cursor-pointer items-center rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-foreground"
+                  type="button"
+                  aria-label={showKey ? "Hide API key" : "Show API key"}
+                  onClick={() => {
+                    setShowKey((current) => !current);
+                  }}
+                >
+                  {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
             </Field>
             <button
               className={secondaryButton}
@@ -212,9 +357,23 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
             <TestStatus test={test} />
           </Section>
 
-          <Section title="Model" description={pickedModel === "" ? "No model yet. Test the connection to load the list." : "Using: " + pickedModel}>
+          <Section
+            id="model"
+            title="Model"
+            description={pickedModel === "" ? "No model yet. Test the connection to load the list." : "Using: " + pickedModel}
+          >
             {models.length === 0 ? (
-              <p className="text-sm text-muted">The model list appears here after a successful connection test.</p>
+              <Field label="Model name" hint="Type the exact model id, or test the connection above to pick from a list.">
+                <input
+                  className={inputClass}
+                  type="text"
+                  value={model}
+                  placeholder="e.g. qwen3.8-flash-next-coder-iq1_m"
+                  onChange={(event) => {
+                    setModel(event.target.value);
+                  }}
+                />
+              </Field>
             ) : (
               <div className="flex flex-col gap-1.5" role="radiogroup" aria-label="Model">
                 {models.map((name) => {
@@ -242,8 +401,8 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
             )}
           </Section>
 
-          <Section title="Behavior" description="Instructions the model gets with every conversation.">
-            <Field label="System prompt" hint="How the model should behave.">
+          <Section id="behavior" title="Behavior" description="Instructions the model gets with every conversation.">
+            <Field label="System prompt" hint={systemPrompt.length.toLocaleString() + " characters. How the model should behave."}>
               <textarea
                 className={inputClass + " h-28 resize-y"}
                 value={systemPrompt}
@@ -263,7 +422,7 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
             </Field>
           </Section>
 
-          <Section title="Generation" description="Fine-tune how the model writes its replies.">
+          <Section id="generation" title="Generation" description="Fine-tune how the model writes its replies.">
             <SliderField
               label="Temperature"
               hint="Lower is more focused and predictable, higher is more creative."
@@ -284,7 +443,46 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
             />
           </Section>
 
-          <Section title="Danger zone" description="Saved chats live only in this browser." danger>
+          <Section id="backup" title="Backup & restore" description="Download your chats and settings, or restore them from a file.">
+            <div className="flex flex-wrap gap-2">
+              <button
+                className={secondaryButton}
+                type="button"
+                onClick={() => {
+                  void downloadChatsZip();
+                }}
+              >
+                <FileDown className="size-4" />
+                Download chats (.zip)
+              </button>
+              <button className={secondaryButton} type="button" onClick={downloadSettingsJson}>
+                <FileDown className="size-4" />
+                Download settings (.json)
+              </button>
+              <button
+                className={secondaryButton}
+                type="button"
+                onClick={() => {
+                  void downloadBundleZip();
+                }}
+              >
+                <FileDown className="size-4" />
+                Download everything (.zip)
+              </button>
+            </div>
+            <DropFile label="Drop a backup file here" onFile={restore} />
+            <p className="text-xs text-muted">
+              Accepts thy-local-chat-settings.json, a single chat .json, or thy-local-chat-backup.zip. Chats whose id already exists are skipped.
+            </p>
+            {backupMsg !== null ? (
+              <div className="flex items-start gap-2 rounded-lg bg-hover px-3 py-2 text-sm text-foreground">
+                <FileUp className="mt-0.5 size-4 shrink-0" />
+                <span className="flex-1">{backupMsg}</span>
+              </div>
+            ) : null}
+          </Section>
+
+          <Section id="danger" title="Danger zone" description="Saved chats live only in this browser." danger>
             {confirmClear ? (
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-foreground">Delete every saved chat? This can't be undone.</p>
@@ -344,18 +542,43 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
         </div>
       </div>
 
-      {dirty ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center px-4">
-          <div className="pointer-events-auto flex items-center gap-3 rounded-xl border border-border bg-surface py-2 pl-4 pr-2 shadow-lg">
+      {confirmLeave ? (
+        <div className={barShell}>
+          <div className={barCard}>
+            <span className="text-sm text-foreground">Leave without saving?</span>
+            <button
+              className={ghostButton}
+              type="button"
+              onClick={() => {
+                setConfirmLeave(false);
+              }}
+            >
+              Keep editing
+            </button>
+            <button className={ghostButton} type="button" onClick={props.onClose}>
+              Discard &amp; leave
+            </button>
+            <button
+              className={primaryButton}
+              type="button"
+              onClick={() => {
+                save();
+                props.onClose();
+              }}
+            >
+              <Save className="size-4" />
+              Save &amp; leave
+            </button>
+          </div>
+        </div>
+      ) : dirty ? (
+        <div className={barShell}>
+          <div className={barCard}>
             <span className="flex items-center gap-2 text-sm text-foreground">
               <span className="size-2 rounded-full bg-amber-500" />
               Unsaved changes
             </span>
-            <button
-              className="cursor-pointer rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-hover hover:text-foreground"
-              type="button"
-              onClick={discard}
-            >
+            <button className={ghostButton} type="button" onClick={discard}>
               Discard
             </button>
             <button className={primaryButton} type="button" onClick={save}>
@@ -365,7 +588,7 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void }) {
           </div>
         </div>
       ) : savedFlag ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center px-4">
+        <div className={barShell}>
           <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm text-emerald-800 shadow-lg dark:text-emerald-300">
             <CircleCheck className="size-4 shrink-0" />
             Saved

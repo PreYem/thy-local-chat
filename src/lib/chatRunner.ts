@@ -132,7 +132,14 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
       continue;
     }
 
-    appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, result.content));
+    if (calls != null && rounds >= MAX_TOOL_ROUNDS) {
+      options.onNote("Web search hit the limit of 5 rounds, so the search was cut off - ask again or narrow the question.");
+      options.onDone(appended);
+      return;
+    }
+    if (result.content !== "" || (!thinkingOff && result.reasoning !== "")) {
+      appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, result.content));
+    }
     options.onDone(appended);
     return;
   }

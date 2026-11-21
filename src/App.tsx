@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { ChatMessage } from "./lib/llmClient";
 import { connectionIssueHints, pickModel } from "./lib/llmClient";
-import { saveConversation, getConversation, nextConversationId, deleteConversation, clearAllConversations, renameConversation } from "./lib/storage";
+import { saveConversation, getConversation, nextConversationId, deleteConversation, clearAllConversations, renameConversation, togglePin, toggleArchive } from "./lib/storage";
 import { loadSettings, saveSettings } from "./lib/storage";
 import { browserCanceledHints, noModelHints } from "./lib/errorHints";
 import type { Settings } from "./lib/storage";
@@ -11,7 +11,7 @@ import { downloadConversation } from "./lib/exportMd";
 import { Sidebar } from "./components/Sidebar";
 import { ChatArea } from "./components/ChatArea";
 import { InputBar } from "./components/InputBar";
-import { SettingsPage } from "./components/SettingsModal";
+import { SettingsPage } from "./components/SettingsPage";
 import { ThemeToggle } from "./components/ThemeToggle";
 
 type ChatRecord = {
@@ -88,15 +88,24 @@ function App() {
   const [chatListKey, setChatListKey] = useState(0);
 
   const persist = (id: string, title: string, messages: ChatMessage[]): void => {
-    void saveConversation({
-      id: id,
-      title: title,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      messages: messages,
-    }).then(() => {
-      setChatListKey((current) => current + 1);
-    });
+    void getConversation(id).then(
+      (found) => {
+        void saveConversation({
+          id: id,
+          title: title,
+          createdAt: found === undefined ? Date.now() : found.createdAt,
+          updatedAt: Date.now(),
+          messages: messages,
+          pinned: found === undefined ? undefined : found.pinned,
+          pinnedAt: found === undefined ? undefined : found.pinnedAt,
+          archived: found === undefined ? undefined : found.archived,
+          archivedAt: found === undefined ? undefined : found.archivedAt,
+        }).then(() => {
+          setChatListKey((current) => current + 1);
+        });
+      },
+      () => void 0,
+    );
   };
 
   const runStream = (id: string, title: string, history: ChatMessage[], settings: Settings): void => {
@@ -280,6 +289,28 @@ function App() {
     );
   };
 
+  const togglePinChat = (id: string): void => {
+    void togglePin(id).then(
+      () => {
+        setChatListKey((c) => c + 1);
+      },
+      () => void 0,
+    );
+  };
+
+  const toggleArchiveChat = (id: string): void => {
+    void toggleArchive(id).then(
+      () => {
+        setChatListKey((c) => c + 1);
+      },
+      () => void 0,
+    );
+  };
+
+  const bumpChats = (): void => {
+    setChatListKey((c) => c + 1);
+  };
+
   const clearAllChats = (): void => {
     setChat(null);
     setErrorCard(null);
@@ -301,11 +332,13 @@ function App() {
         onDeleteConversation={deleteChatById}
         onExportConversation={exportConversation}
         onRename={renameChatById}
+        onTogglePin={togglePinChat}
+        onToggleArchive={toggleArchiveChat}
         currentId={chat === null ? "" : chat.id}
         listKey={chatListKey}
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {settingsView ? <SettingsPage onClose={toggleSettings} onCleared={clearAllChats} /> : null}
+        {settingsView ? <SettingsPage onClose={toggleSettings} onCleared={clearAllChats} onChatsChanged={bumpChats} /> : null}
         {settingsView === false ? (
           <ChatArea
             messages={chat === null ? [] : chat.messages}

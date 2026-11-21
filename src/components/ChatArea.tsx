@@ -187,7 +187,7 @@ function ChatArea(props: {
           {showOnboarding === false && props.error != null ? <ErrorCard hints={props.error.hints} message={props.error.message} /> : null}
         </div>
       </div>
-      {showOnboarding === false && autoToast ? <ConnectionToast baseUrl={cardState.settings.baseUrl} /> : null}
+      {showOnboarding === false && autoToast && cardState.status !== "ok" ? <ConnectionToast baseUrl={cardState.settings.baseUrl} /> : null}
     </div>
   );
 }

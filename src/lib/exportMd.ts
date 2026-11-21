@@ -1,7 +1,7 @@
 import type { ChatMessage } from "./llmClient";
 import type { Conversation } from "./storage";
 
-function safeName(title: string): string {
+export function safeName(title: string): string {
   const safeTitle = title.replace(/[\\/:*?"<>|#\s]+/g, "-").replace(/^-+|-+$/g, "");
   return safeTitle === "" ? "conversation" : safeTitle;
 }

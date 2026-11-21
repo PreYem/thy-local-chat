@@ -7,6 +7,10 @@ export interface Conversation {
   createdAt: number;
   updatedAt: number;
   messages: ChatMessage[];
+  pinned?: boolean;
+  pinnedAt?: number;
+  archived?: boolean;
+  archivedAt?: number;
 }
 
 export interface Settings {
@@ -79,13 +83,17 @@ export async function getConversation(id: string): Promise<Conversation | undefi
 
 export async function nextConversationId(): Promise<string> {
   const stamp = Date.now();
-  const existing = await listConversations();
-  for (const conversation of existing) {
-    if (conversation.id === `chat-${stamp}`) {
-      return `chat-${stamp}-${existing.length}`;
-    }
+  const taken: Record<string, boolean> = {};
+  for (const conversation of await listConversations()) {
+    taken[conversation.id] = true;
   }
-  return `chat-${stamp}`;
+  let candidate = `chat-${stamp}`;
+  let suffix = 0;
+  while (taken[candidate] === true) {
+    suffix = suffix + 1;
+    candidate = `chat-${stamp}-${suffix}`;
+  }
+  return candidate;
 }
 
 export async function saveConversation(conversation: Conversation): Promise<boolean> {
@@ -112,6 +120,44 @@ export async function clearAllConversations(): Promise<boolean> {
   try {
     const db = await openConversationDb();
     await db.clear(STORE);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function togglePin(id: string): Promise<boolean> {
+  try {
+    const db = await openConversationDb();
+    const current = await db.get(STORE, id);
+    if (current == null) {
+      return false;
+    }
+    const pinned = (current as Conversation).pinned !== true;
+    await db.put(STORE, {
+      ...(current as Conversation),
+      pinned: pinned,
+      pinnedAt: Date.now(),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function toggleArchive(id: string): Promise<boolean> {
+  try {
+    const db = await openConversationDb();
+    const current = await db.get(STORE, id);
+    if (current == null) {
+      return false;
+    }
+    const archived = (current as Conversation).archived !== true;
+    await db.put(STORE, {
+      ...(current as Conversation),
+      archived: archived,
+      archivedAt: Date.now(),
+    });
     return true;
   } catch {
     return false;

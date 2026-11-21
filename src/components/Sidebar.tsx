@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { listConversations } from "../lib/storage";
 import type { Conversation } from "../lib/storage";
-import { MessageSquare, SquarePlus, Settings, MoreHorizontal, Trash, Pencil, Pin, Archive, FileDown } from "lucide-react";
+import { MessageSquareText, SquarePlus, Settings, MoreHorizontal, Trash, Pencil, Pin, Archive, FileDown } from "lucide-react";
 import { RenamePrompt } from "./RenamePrompt";
+import { ChatImport } from "./ChatImport";
 
 const menuItemClass =
   "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent";
@@ -19,6 +20,18 @@ type MenuState = {
   rectTop: number;
 };
 
+type RowKind = "pinned" | "regular" | "archived";
+
+function SectionLabel(props: { icon: React.ReactNode; label: string; count?: number }) {
+  return (
+    <div className="flex items-center gap-1.5 px-2 pb-1 pt-1 text-[11px] font-medium uppercase tracking-wide text-muted">
+      {props.icon}
+      <span>{props.label}</span>
+      {props.count !== undefined ? <span className="ml-auto rounded-full bg-hover px-1.5 py-px text-[10px]">{props.count}</span> : null}
+    </div>
+  );
+}
+
 function Sidebar(props: {
   onToggleSettings: () => void;
   onNewChat: () => void;
@@ -26,12 +39,15 @@ function Sidebar(props: {
   onDeleteConversation: (id: string) => void;
   onExportConversation: (id: string) => void;
   onRename: (id: string, title: string) => void;
+  onTogglePin: (id: string) => void;
+  onToggleArchive: (id: string) => void;
   currentId: string;
   listKey: number;
 }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [renaming, setRenaming] = useState<MenuState | null>(null);
+  const [listRefresh, setListRefresh] = useState(0);
 
   useEffect(() => {
     void listConversations().then(
@@ -42,7 +58,7 @@ function Sidebar(props: {
         setConversations([]);
       },
     );
-  }, [props.listKey]);
+  }, [props.listKey, listRefresh]);
 
   useEffect(() => {
     if (menu === null) {
@@ -84,13 +100,78 @@ function Sidebar(props: {
     });
   };
 
-  const menuConversation = menu === null ? null : conversations.find((c) => c.id === menu.id) ?? null;
-  const renamingConversation = renaming === null ? null : conversations.find((c) => c.id === renaming.id) ?? null;
+  const menuConversation = menu === null ? null : (conversations.find((c) => c.id === menu.id) ?? null);
+  const renamingConversation = renaming === null ? null : (conversations.find((c) => c.id === renaming.id) ?? null);
+
+  const pinnedList = conversations.filter((c) => c.pinned === true).sort((a, b) => (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0));
+  const archivedList = conversations.filter((c) => c.archived === true && c.pinned !== true);
+  const regularList = conversations.filter((c) => c.pinned !== true && c.archived !== true);
+
+  const conversationRow = (conversation: Conversation, kind: RowKind) => {
+    const active = conversation.id === props.currentId;
+    const targeted = menu !== null && menu.id === conversation.id;
+
+    const rowClass =
+      "group flex items-center rounded-md transition-colors " +
+      (kind === "archived" && !active && !targeted ? "opacity-60 hover:opacity-100 " : "") +
+      (targeted
+        ? "bg-hover text-foreground ring-1 ring-muted"
+        : active
+          ? "bg-hover text-foreground shadow-[inset_2px_0_0_var(--primary)]"
+          : "text-muted hover:bg-hover hover:text-foreground");
+
+    const dotsClass =
+      "mr-1 flex shrink-0 cursor-pointer items-center rounded-md p-1 transition-opacity hover:text-foreground focus-visible:opacity-100 " +
+      (targeted ? "text-foreground opacity-100" : active ? "text-muted opacity-100" : "text-muted opacity-0 group-hover:opacity-100");
+
+    const leadingIcon =
+      kind === "pinned" ? (
+        <Pin className="size-3.5 shrink-0" />
+      ) : kind === "archived" ? (
+        <Archive className="size-3.5 shrink-0" />
+      ) : (
+        <MessageSquareText className="size-3.5 shrink-0" />
+      );
+
+    return (
+      <div key={conversation.id} className={rowClass}>
+        <button
+          className={
+            "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm " + (active ? "font-medium" : "")
+          }
+          type="button"
+          title={conversation.title}
+          aria-current={active ? "true" : undefined}
+          onClick={() => {
+            props.onOpenConversation(conversation.id);
+          }}
+        >
+          {leadingIcon}
+          <span className="truncate">{conversation.title}</span>
+        </button>
+        <button
+          className={dotsClass}
+          type="button"
+          aria-label={"Actions for " + conversation.title}
+          aria-haspopup="menu"
+          aria-expanded={targeted}
+          onClick={(event) => {
+            const row = event.currentTarget.parentElement;
+            if (row !== null) {
+              openMenu(conversation.id, row);
+            }
+          }}
+        >
+          <MoreHorizontal className="size-4" />
+        </button>
+      </div>
+    );
+  };
 
   return (
-    <aside className="sticky top-0 flex h-full w-64 shrink-0 flex-col gap-4 border-r border-border bg-sidebar p-4">
-      <div className="flex items-center gap-2 px-1">
-        <MessageSquare className="size-5 text-muted" />
+    <aside className="flex h-full w-64 shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-3">
+      <div className="flex items-center gap-2 px-2 py-1">
+        <img className="size-6 rounded-md" src="/thy_local_chat_logo.png" alt="Thy Local Chat logo" />
         <span className="font-semibold text-foreground">Thy Local Chat</span>
       </div>
 
@@ -103,67 +184,41 @@ function Sidebar(props: {
         New chat
       </button>
 
-      <div className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
-        {conversations.length === 0 ? (
-          <p className="px-2 py-1 text-sm text-muted">No conversations yet</p>
-        ) : null}
+      <ChatImport
+        onImported={() => {
+          setListRefresh((c) => c + 1);
+        }}
+      />
 
-        {conversations.map((conversation) => {
-          const active = conversation.id === props.currentId;
-          const targeted = menu !== null && menu.id === conversation.id;
+      {pinnedList.length === 0 ? null : (
+        <div className="flex shrink-0 flex-col rounded-lg border border-border bg-surface p-1">
+          <SectionLabel icon={<Pin className="size-3" />} label="Pinned" count={pinnedList.length} />
+          <div className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">
+            {pinnedList.map((conversation) => conversationRow(conversation, "pinned"))}
+          </div>
+        </div>
+      )}
 
-          const rowClass =
-            "group flex items-center rounded-md transition-colors " +
-            (targeted
-              ? "bg-hover text-foreground ring-1 ring-muted"
-              : active
-                ? "bg-hover text-foreground"
-                : "text-muted hover:bg-hover hover:text-foreground");
+      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+        {conversations.length === 0 ? <p className="px-2 py-1 text-sm text-muted">No conversations yet</p> : null}
 
-          const dotsClass =
-            "mr-1 flex shrink-0 cursor-pointer items-center rounded-md p-1 transition-opacity hover:text-foreground focus-visible:opacity-100 " +
-            (targeted
-              ? "text-foreground opacity-100"
-              : active
-                ? "text-muted opacity-100"
-                : "text-muted opacity-0 group-hover:opacity-100");
+        {regularList.length === 0 ? null : (
+          <>
+            <SectionLabel icon={<MessageSquareText className="size-3" />} label="Your Chat History" />
+            {regularList.map((conversation) => conversationRow(conversation, "regular"))}
+          </>
+        )}
 
-          return (
-            <div key={conversation.id} className={rowClass}>
-              <button
-                className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
-                type="button"
-                title={conversation.title}
-                aria-current={active ? "true" : undefined}
-                onClick={() => {
-                  props.onOpenConversation(conversation.id);
-                }}
-              >
-                <MessageSquare className="size-3.5 shrink-0" />
-                <span className="truncate">{conversation.title}</span>
-              </button>
-              <button
-                className={dotsClass}
-                type="button"
-                aria-label={"Actions for " + conversation.title}
-                aria-haspopup="menu"
-                aria-expanded={targeted}
-                onClick={(event) => {
-                  const row = event.currentTarget.parentElement;
-                  if (row !== null) {
-                    openMenu(conversation.id, row);
-                  }
-                }}
-              >
-                <MoreHorizontal className="size-4" />
-              </button>
-            </div>
-          );
-        })}
+        {archivedList.length === 0 ? null : (
+          <div className="mt-2 flex flex-col gap-0.5 border-t border-border pt-2">
+            <SectionLabel icon={<Archive className="size-3" />} label="Archived" count={archivedList.length} />
+            {archivedList.map((conversation) => conversationRow(conversation, "archived"))}
+          </div>
+        )}
       </div>
 
       <button
-        className="flex w-full cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover"
+        className="flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover"
         type="button"
         aria-label="Settings"
         onClick={props.onToggleSettings}
@@ -199,11 +254,7 @@ function Sidebar(props: {
           <div
             className="fixed z-40 flex flex-col gap-0.5 rounded-lg border border-border bg-surface p-1 text-xs shadow-xl"
             role="menu"
-            style={
-              menu.flipUp
-                ? { left: menu.left, width: menu.width, bottom: menu.bottom }
-                : { left: menu.left, width: menu.width, top: menu.top }
-            }
+            style={menu.flipUp ? { left: menu.left, width: menu.width, bottom: menu.bottom } : { left: menu.left, width: menu.width, top: menu.top }}
           >
             <span
               className={
@@ -231,22 +282,36 @@ function Sidebar(props: {
               type="button"
               role="menuitem"
               onClick={() => {
-                if (menu != null) {
-                  setRenaming(menu);
-                }
+                setRenaming(menu);
                 setMenu(null);
               }}
             >
               <Pencil className="size-3.5" />
               Rename
             </button>
-            <button className={menuItemClass} type="button" role="menuitem" disabled>
+            <button
+              className={menuItemClass}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                props.onTogglePin(menuConversation.id);
+                setMenu(null);
+              }}
+            >
               <Pin className="size-3.5" />
-              Pin (coming soon)
+              {menuConversation.pinned === true ? "Unpin" : "Pin"}
             </button>
-            <button className={menuItemClass} type="button" role="menuitem" disabled>
+            <button
+              className={menuItemClass}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                props.onToggleArchive(menuConversation.id);
+                setMenu(null);
+              }}
+            >
               <Archive className="size-3.5" />
-              Archive (coming soon)
+              {menuConversation.archived === true ? "Unarchive" : "Archive"}
             </button>
             <div className="my-0.5 h-px bg-border" />
             <button
