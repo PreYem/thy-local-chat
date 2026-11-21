@@ -65,7 +65,7 @@ export async function listModels(baseUrl: string, apiKey: string): Promise<strin
     throw new Error(`Server answered ${response.status} for GET ${url}`);
   }
   const data = await response.json();
-  const raw: unknown = Array.isArray(data) ? data : (data as { data?: unknown }).data ?? [];
+  const raw: unknown = Array.isArray(data) ? data : ((data as { data?: unknown }).data ?? []);
   const models: string[] = [];
   if (Array.isArray(raw)) {
     for (const entry of raw) {
@@ -87,6 +87,7 @@ export interface ChatRequest {
   tools?: unknown;
   temperature?: number;
   maxTokens?: number;
+  /** "" = thinking off (sent as "none"), "low" | "medium" | "high" = on, undefined = server default */
   reasoningEffort?: string;
   abortController?: AbortController;
   onToken?: (text: string) => void;
@@ -100,8 +101,17 @@ export interface ChatResult {
   aborted: boolean;
 }
 
+function errorName(error: unknown): string {
+  if (typeof error === "object" && error !== null) {
+    const name = (error as { name?: unknown }).name;
+    return typeof name === "string" ? name : "";
+  }
+  return "";
+}
+
 export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   const url = `${normalizeBaseUrl(request.baseUrl)}/chat/completions`;
+  const signal = request.abortController?.signal;
   const body: Record<string, unknown> = {
     model: request.model,
     messages: request.messages,
@@ -116,8 +126,11 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   if (request.tools !== undefined) {
     body.tools = request.tools;
   }
-  if (request.reasoningEffort !== undefined && request.reasoningEffort !== "") {
-    body.reasoning_effort = request.reasoningEffort;
+  if (request.reasoningEffort !== undefined) {
+    // "" means the user chose Off: tell the server explicitly, otherwise it thinks by default.
+    body.reasoning_effort = request.reasoningEffort === "" ? "none" : request.reasoningEffort;
+    // If a server ignores "none", also try the llama.cpp-style switch:
+    // if (request.reasoningEffort === "") body.chat_template_kwargs = { enable_thinking: false };
   }
 
   let response: Response;
@@ -126,12 +139,18 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
       method: "POST",
       headers: buildHeaders(request.apiKey ?? ""),
       body: JSON.stringify(body),
+      signal: signal,
     });
   } catch (error) {
-    if (request.abortController?.aborted === true) {
+    if (signal?.aborted === true || errorName(error) === "AbortError") {
       return { content: "", reasoning: "", toolCalls: null, aborted: true };
     }
     throw error;
+  }
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Server answered ${response.status} for POST ${url}: ${detail.slice(0, 300)}`);
   }
 
   const reader = response.body?.getReader();
@@ -144,7 +163,6 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   let content = "";
   let reasoning = "";
   let aborted = false;
-  let streamDone = false;
   let finished = false;
   const toolCallsByIdx: Record<number, ToolCall> = {};
   let nextIndex = 0;
@@ -203,7 +221,7 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
         if (typeof fragment.id === "string" && fragment.id !== "") {
           call.id = fragment.id;
         }
-        const fn = fragment.function as { name?: unknown; arguments?: unknown };
+        const fn = fragment.function as { name?: unknown; arguments?: unknown } | undefined;
         if (typeof fn?.name === "string") {
           call.function.name += fn.name;
         }
@@ -236,7 +254,7 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
       if (sawDone) {
         break;
       }
-      if (request.abortController?.aborted === true) {
+      if (signal?.aborted === true) {
         aborted = true;
         break;
       }
@@ -246,8 +264,7 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
       consumePayload(tail.slice(5).trim());
     }
   } catch (error) {
-    const name = typeof error === "object" && error !== null ? error.name : "";
-    if (name === "AbortError" || request.abortController?.aborted === true) {
+    if (errorName(error) === "AbortError" || signal?.aborted === true) {
       aborted = true;
     } else {
       throw error;
@@ -255,7 +272,9 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   }
 
   let toolCalls: ToolCall[] | null = null;
-  const indices = Object.keys(toolCallsByIdx).map((key) => Number(key)).sort();
+  const indices = Object.keys(toolCallsByIdx)
+    .map((key) => Number(key))
+    .sort((a, b) => a - b);
   if (indices.length > 0) {
     toolCalls = indices.map((index) => toolCallsByIdx[index]);
   }

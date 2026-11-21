@@ -1,35 +1,9 @@
-import { useState } from "react";
-import { Brain, Check, ChevronDown, Copy, Repeat } from "lucide-react";
+import { Brain, ChevronDown, Repeat } from "lucide-react";
 import { renderMarkdown } from "../lib/markdown";
+import { CopyButton } from "./CopyButton";
 
 const actionButtonClass =
   "flex w-fit cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-foreground";
-
-function CopyButton(props: { text: string }) {
-  const [copied, setCopied] = useState(false);
-
-  return (
-    <button
-      className={actionButtonClass}
-      type="button"
-      aria-label="Copy message"
-      onClick={() => {
-        navigator.clipboard.writeText(props.text).then(
-          () => {
-            setCopied(true);
-            setTimeout(() => {
-              setCopied(false);
-            }, 1500);
-          },
-          () => undefined,
-        );
-      }}
-    >
-      {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-      {copied ? "Copied" : "Copy"}
-    </button>
-  );
-}
 
 export function MessageRenderer(props: { role: string; content: string; reasoning: string; onRegenerate?: () => void }) {
   const { onRegenerate } = props;
@@ -41,7 +15,7 @@ export function MessageRenderer(props: { role: string; content: string; reasonin
           <pre className="whitespace-pre-wrap wrap-break-word bg-transparent font-sans text-sm text-foreground">{props.content}</pre>
         </div>
         <div className="flex items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-          <CopyButton text={props.content} />
+          <CopyButton text={props.content} className={actionButtonClass} ariaLabel="Copy prompt" />
         </div>
       </div>
     );

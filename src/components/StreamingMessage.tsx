@@ -1,4 +1,5 @@
 import { Brain, ChevronDown, SquareStop } from "lucide-react";
+import { closeOpenFences, renderMarkdown } from "../lib/markdown";
 
 export function StreamingMessage(props: {
   reasoning: string;
@@ -20,9 +21,9 @@ export function StreamingMessage(props: {
           </pre>
         </details>
       ) : null}
-      <pre className="whitespace-pre-wrap wrap-break-word bg-transparent text-sm text-foreground">
-        {props.content}
-      </pre>
+      {props.content !== "" ? (
+        <div className="md-block">{renderMarkdown(closeOpenFences(props.content))}</div>
+      ) : null}
       {props.canStop ? (
         <button
           className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1 text-xs text-muted hover:bg-hover"

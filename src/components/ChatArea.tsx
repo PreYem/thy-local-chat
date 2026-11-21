@@ -53,6 +53,7 @@ function ChatArea(props: {
   });
   const [autoToast, setAutoToast] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
 
   const showOnboarding = cardState.settings.connectionTested === false;
@@ -87,6 +88,27 @@ function ChatArea(props: {
     stickRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM_PX;
   };
 
+  // Follow the bottom whenever the content grows or changes height (streaming tokens,
+  // code blocks growing, the streaming message being swapped for the final one),
+  // but only if the user hasn't scrolled up.
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    const content = contentRef.current;
+    if (scroller === null || content === null || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      if (stickRef.current) {
+        scroller.scrollTop = scroller.scrollHeight;
+      }
+    });
+    observer.observe(content);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  // Sending a message always jumps to the bottom.
   useEffect(() => {
     const node = scrollRef.current;
     if (node === null || showOnboarding) {
@@ -95,14 +117,9 @@ function ChatArea(props: {
     const last = props.messages.length > 0 ? props.messages[props.messages.length - 1] : null;
     if (last !== null && last.role === "user") {
       stickRef.current = true;
+      node.scrollTop = node.scrollHeight;
     }
-    if (stickRef.current) {
-      const max = node.scrollHeight - node.clientHeight;
-      if (node.scrollTop < max) {
-        node.scrollTop = node.scrollTop + Math.max(4, Math.ceil((max - node.scrollTop) / 4));
-      }
-    }
-  }, [props.messages, props.streaming, props.tool, props.error, showOnboarding]);
+  }, [props.messages, showOnboarding]);
 
   const runTest = (url: string, apiKey: string) => {
     setCardState((current) => {
@@ -122,8 +139,12 @@ function ChatArea(props: {
 
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-      <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-4 pt-6">
+      <div
+        ref={scrollRef}
+        onScroll={onScroll}
+        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [overflow-anchor:none]"
+      >
+        <div ref={contentRef} className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-4 pt-6">
           {showOnboarding ? (
             <OnboardingCard
               baseUrl={cardState.settings.baseUrl}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { ChatMessage } from "./lib/llmClient";
 import { connectionIssueHints, pickModel } from "./lib/llmClient";
 import { saveConversation, getConversation, nextConversationId, deleteConversation, clearAllConversations } from "./lib/storage";
@@ -40,7 +40,7 @@ function App() {
   const [streaming, setStreaming] = useState<StreamInfo | null>(null);
   const [errorCard, setErrorCard] = useState<ErrorInfo | null>(null);
   const [toolCard, setToolCard] = useState<ToolInfo | null>(null);
-  const [abort, setAbort] = useState<() => void>(() => void 0);
+  const abortRef = useRef<() => void>(() => undefined);
   const [settingsView, setSettingsView] = useState(window.location.pathname.indexOf("/settings") >= 0);
 
   const goHome = (): void => {
@@ -71,15 +71,13 @@ function App() {
   }, []);
 
   const toggleSettings = (): void => {
-    setSettingsView((current) => {
-      const next = !current;
-      if (next) {
-        goToSettings();
-      } else {
-        goHome();
-      }
-      return next;
-    });
+    const next = !settingsView;
+    setSettingsView(next);
+    if (next) {
+      goToSettings();
+    } else {
+      goHome();
+    }
   };
 
   const activeModel = (settings: Settings): string => {
@@ -128,11 +126,11 @@ function App() {
         setErrorCard({ hints: [text], message: "" });
       },
       onProvideAbort: (stop: () => void) => {
-        setAbort(stop);
+        abortRef.current = stop;
       },
       onDone: (appended: ChatMessage[]) => {
         setStreaming(null);
-        setAbort(() => void 0);
+        abortRef.current = () => undefined;
         setToolCard(null);
         if (appended.length === 0) {
           return;
@@ -143,7 +141,7 @@ function App() {
       },
       onError: (message: string) => {
         setStreaming(null);
-        setAbort(() => void 0);
+        abortRef.current = () => undefined;
         setToolCard(null);
         if (/aborted/i.test(message)) {
           setErrorCard({ hints: browserCanceledHints(), message: message });
@@ -155,6 +153,9 @@ function App() {
   };
 
   const sendUser = (text: string): void => {
+    if (streaming != null) {
+      return;
+    }
     const trimmed = text.trim();
     if (trimmed === "") {
       return;
@@ -185,7 +186,7 @@ function App() {
   };
 
   const regenerate = (index: number): void => {
-    if (chat === null) {
+    if (chat === null || streaming != null) {
       return;
     }
     const messages = chat.messages;
@@ -299,13 +300,19 @@ function App() {
             error={errorCard}
             tool={toolCard}
             canStop={streaming != null}
-            onStop={() => abort()}
+            onStop={() => abortRef.current()}
             onRegenerate={regenerate}
             showReasoning={thinkingLevel !== ""}
           />
         ) : null}
         {settingsView === false ? (
-          <InputBar onSend={sendUser} thinkingLevel={thinkingLevel} onThinking={handleThinking} canStop={streaming != null} onStop={() => abort()} />
+          <InputBar
+            onSend={sendUser}
+            thinkingLevel={thinkingLevel}
+            onThinking={handleThinking}
+            canStop={streaming != null}
+            onStop={() => abortRef.current()}
+          />
         ) : null}
       </main>
       <ThemeToggle />

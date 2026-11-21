@@ -34,13 +34,14 @@ function assistantMessage(reasoning: string, content: string): ChatMessage {
 
 async function loop(options: RunOptions, controller: AbortController): Promise<void> {
   const working: ChatMessage[] = [];
+  const thinkingOff = options.thinkingLevel === "";
   let systemText = options.systemPrompt;
   if (options.aboutUser !== "") {
     systemText = systemText === ""
       ? `About the user: ${options.aboutUser}`
       : `${systemText}\n\nAbout the user: ${options.aboutUser}`;
   }
-  if (options.thinkingLevel === "") {
+  if (thinkingOff) {
     const noThink = "Do not think or reason step by step. Give your first response directly, with no internal reasoning at all.";
     systemText = systemText === "" ? noThink : `${systemText}\n\n${noThink}`;
   }
@@ -86,12 +87,14 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
           paint();
         }
       },
-      onReasoning: (text: string) => {
-        reasoning += text;
-        if (note(Date.now())) {
-          paint();
-        }
-      },
+      onReasoning: thinkingOff
+        ? undefined
+        : (text: string) => {
+          reasoning += text;
+          if (note(Date.now())) {
+            paint();
+          }
+        },
     });
 
     if (result.aborted === true) {
@@ -129,7 +132,7 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
       continue;
     }
 
-    appended.push(assistantMessage(result.reasoning, result.content));
+    appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, result.content));
     options.onDone(appended);
     return;
   }

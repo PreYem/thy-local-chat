@@ -1,0 +1,18 @@
+ls:
+  .dir: regex:[a-z][a-z0-9-]*
+  .ts: regex:[a-z][a-zA-Z0-9._]*
+  .tsx: regex:[a-zA-Z][a-zA-Z0-9]*
+  .css: regex:[a-z][a-z0-9.-]*
+  .json: regex:[a-zA-Z][a-zA-Z0-9_-]*
+  .html: regex:[a-z]+
+  .bat: regex:[a-z][a-z-]*
+  .log: regex:[a-z][a-z-]*
+  .md: regex:[a-zA-Z]+
+  .png: regex:[a-z][a-z0-9_]*
+
+ignore:
+  - node_modules
+  - "**/node_modules"
+  - dist
+  - .git
+  - .opencode

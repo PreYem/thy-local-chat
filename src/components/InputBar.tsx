@@ -30,9 +30,14 @@ function InputBar(props: {
     if (empty || stopping) {
       return;
     }
-    textareaRef.current?.setAttribute("rows", "1");
+    const node = textareaRef.current;
+    node?.setAttribute("rows", "1");
     props.onSend(text);
     setText("");
+    if (node !== null) {
+      node.style.height = "auto";
+      node.style.height = `${Math.min(node.scrollHeight, 192)}px`;
+    }
   };
 
   return (
