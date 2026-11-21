@@ -1,9 +1,15 @@
-import { useState, useEffect } from "react";
-import { listModels, normalizeBaseUrl, connectionIssueHints } from "../lib/llmClient";
+import { useState, useEffect, useRef } from "react";
+import type { ChatMessage } from "../lib/llmClient";
+import { listModels, normalizeBaseUrl } from "../lib/llmClient";
+import { testConnection } from "../lib/connection";
 import { loadSettings, saveSettings } from "../lib/storage";
 import type { Settings } from "../lib/storage";
 import { OnboardingCard } from "./OnboardingCard";
 import { ConnectionToast } from "./ConnectionToast";
+import { ErrorCard } from "./ErrorCard";
+import { MessageRenderer } from "./MessageRenderer";
+import { StreamingMessage } from "./StreamingMessage";
+import { ToolCard } from "./ToolCard";
 
 type CardState = {
   settings: Settings;
@@ -12,7 +18,33 @@ type CardState = {
   hints: string[];
 };
 
-function ChatArea() {
+type StreamInfo = {
+  id: number;
+  reasoning: string;
+  content: string;
+};
+
+type ErrorInfo = {
+  hints: string[];
+  message: string;
+};
+
+type ToolInfo = {
+  query: string;
+};
+
+const NEAR_BOTTOM_PX = 80;
+
+function ChatArea(props: {
+  messages: ChatMessage[];
+  streaming: StreamInfo | null;
+  error: ErrorInfo | null;
+  tool: ToolInfo | null;
+  canStop: boolean;
+  onStop: () => void;
+  onRegenerate: (index: number) => void;
+  showReasoning: boolean;
+}) {
   const [cardState, setCardState] = useState<CardState>({
     settings: loadSettings(),
     status: "idle",
@@ -20,6 +52,10 @@ function ChatArea() {
     hints: [],
   });
   const [autoToast, setAutoToast] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stickRef = useRef(true);
+
+  const showOnboarding = cardState.settings.connectionTested === false;
 
   useEffect(() => {
     const saved = loadSettings();
@@ -43,53 +79,94 @@ function ChatArea() {
     );
   }, []);
 
+  const onScroll = (): void => {
+    const node = scrollRef.current;
+    if (node === null) {
+      return;
+    }
+    stickRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM_PX;
+  };
+
+  useEffect(() => {
+    const node = scrollRef.current;
+    if (node === null || showOnboarding) {
+      return;
+    }
+    const last = props.messages.length > 0 ? props.messages[props.messages.length - 1] : null;
+    if (last !== null && last.role === "user") {
+      stickRef.current = true;
+    }
+    if (stickRef.current) {
+      const max = node.scrollHeight - node.clientHeight;
+      if (node.scrollTop < max) {
+        node.scrollTop = node.scrollTop + Math.max(4, Math.ceil((max - node.scrollTop) / 4));
+      }
+    }
+  }, [props.messages, props.streaming, props.tool, props.error, showOnboarding]);
+
   const runTest = (url: string, apiKey: string) => {
     setCardState((current) => {
       return { ...current, status: "testing", models: [], hints: [] };
     });
     const saved0 = loadSettings();
     const key = apiKey === "" ? saved0.apiKey : apiKey;
-    void listModels(url, key).then(
-      (models) => {
-        const saved = loadSettings();
-        const tested: Settings = {
-          ...saved,
-          baseUrl: normalizeBaseUrl(url),
-          apiKey: key,
-          connectionTested: true,
-        };
-        void saveSettings(tested);
-        setCardState((current) => {
+    void testConnection(url, key, true, (ok, models, hints, tested) => {
+      setCardState((current) => {
+        if (ok && tested != null) {
           return { ...current, settings: tested, status: "ok", models: models };
-        });
-      },
-      (_error) => {
-        setCardState((current) => {
-          return { ...current, status: "fail", hints: connectionIssueHints(url) };
-        });
-      },
-    );
+        }
+        return { ...current, status: "fail", hints: hints };
+      });
+    });
   };
 
-  const showOnboarding = cardState.settings.connectionTested === false;
-
   return (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 py-6">
-        {showOnboarding ? (
-          <OnboardingCard
-            baseUrl={cardState.settings.baseUrl}
-            apiKey={cardState.settings.apiKey}
-            status={cardState.status}
-            models={cardState.models}
-            hints={cardState.hints}
-            onTest={runTest}
-          />
-        ) : null}
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+      <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-4 pt-6">
+          {showOnboarding ? (
+            <OnboardingCard
+              baseUrl={cardState.settings.baseUrl}
+              apiKey={cardState.settings.apiKey}
+              status={cardState.status}
+              models={cardState.models}
+              hints={cardState.hints}
+              onTest={runTest}
+            />
+          ) : null}
+          {showOnboarding === false
+            ? props.messages.map((message, index) => {
+                const role = message.role ?? "";
+                if (role === "tool") {
+                  return null;
+                }
+                const content = message.content ?? "";
+                const reasoning = props.showReasoning ? (message.reasoning ?? "") : "";
+                const canRegenerate = role === "assistant" && index > 0 && props.messages[index - 1].role === "user";
+                return (
+                  <MessageRenderer
+                    key={`msg-${index}`}
+                    role={role}
+                    content={content}
+                    reasoning={reasoning}
+                    onRegenerate={canRegenerate ? () => props.onRegenerate(index) : undefined}
+                  />
+                );
+              })
+            : null}
+          {showOnboarding === false && props.tool != null ? <ToolCard query={props.tool.query} /> : null}
+          {showOnboarding === false && props.streaming != null ? (
+            <StreamingMessage
+              reasoning={props.showReasoning ? props.streaming.reasoning : ""}
+              content={props.streaming.content}
+              canStop={props.canStop}
+              onStop={props.onStop}
+            />
+          ) : null}
+          {showOnboarding === false && props.error != null ? <ErrorCard hints={props.error.hints} message={props.error.message} /> : null}
+        </div>
       </div>
-      {showOnboarding === false && autoToast ? (
-        <ConnectionToast baseUrl={cardState.settings.baseUrl} />
-      ) : null}
+      {showOnboarding === false && autoToast ? <ConnectionToast baseUrl={cardState.settings.baseUrl} /> : null}
     </div>
   );
 }

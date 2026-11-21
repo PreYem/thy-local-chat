@@ -47,6 +47,13 @@ export function connectionIssueHints(baseUrl: string): string[] {
 
 let fetchedModels: string[] = [];
 
+export function pickModel(current: string): string {
+  if (current !== "") {
+    return current;
+  }
+  return fetchedModels.length > 0 ? fetchedModels[0] : "";
+}
+
 export function exportedModelList(): string[] {
   return fetchedModels;
 }
@@ -80,6 +87,7 @@ export interface ChatRequest {
   tools?: unknown;
   temperature?: number;
   maxTokens?: number;
+  reasoningEffort?: string;
   abortController?: AbortController;
   onToken?: (text: string) => void;
   onReasoning?: (text: string) => void;
@@ -108,6 +116,9 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   if (request.tools !== undefined) {
     body.tools = request.tools;
   }
+  if (request.reasoningEffort !== undefined && request.reasoningEffort !== "") {
+    body.reasoning_effort = request.reasoningEffort;
+  }
 
   let response: Response;
   try {
@@ -115,7 +126,6 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
       method: "POST",
       headers: buildHeaders(request.apiKey ?? ""),
       body: JSON.stringify(body),
-      signal: request.abortController?.signal,
     });
   } catch (error) {
     if (request.abortController?.aborted === true) {

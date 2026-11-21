@@ -51,3 +51,102 @@ body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
+
+.md-block {
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.md-block > * {
+  margin-top: 0;
+}
+
+.md-block :where(p) {
+  margin: 0 0 0.75rem;
+}
+
+.md-block :where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 1rem 0 0.4rem;
+}
+
+.md-block :where(h1) { font-size: 1.4rem; }
+.md-block :where(h2) { font-size: 1.2rem; }
+.md-block :where(h3) { font-size: 1.1rem; }
+
+.md-block :where(ul, ol) {
+  margin: 0 0 0.75rem;
+  padding-left: 1.5rem;
+}
+
+.md-block :where(ul) { list-style: disc; }
+.md-block :where(ol) { list-style: decimal; }
+
+.md-block :where(li) {
+  margin: 0.15rem 0;
+}
+
+.md-block :where(blockquote) {
+  margin: 0.75rem 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 2px solid var(--border);
+  color: var(--muted);
+}
+
+.md-block :where(a) {
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+}
+
+.md-block :where(hr) {
+  border: 1px solid var(--border);
+}
+
+.md-block :where(table) {
+  border-collapse: collapse;
+  margin: 0 0 0.75rem;
+}
+
+.md-block :where(th, td) {
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.5rem;
+}
+
+.thy-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.thy-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: var(--primary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.thy-slider::-moz-range-track {
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.thy-slider::-moz-range-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: var(--primary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}

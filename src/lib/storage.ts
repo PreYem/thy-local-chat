@@ -18,6 +18,8 @@ export interface Settings {
   maxTokens: number;
   webSearchEnabled: boolean;
   searxngUrl: string;
+  thinkingLevel: string;
+  aboutUser: string;
   connectionTested: boolean;
 }
 
@@ -30,6 +32,8 @@ const DEFAULT_SETTINGS: Settings = {
   maxTokens: 4096,
   webSearchEnabled: false,
   searxngUrl: "",
+  thinkingLevel: "",
+  aboutUser: "",
   connectionTested: false,
 };
 
@@ -73,6 +77,17 @@ export async function getConversation(id: string): Promise<Conversation | undefi
   }
 }
 
+export async function nextConversationId(): Promise<string> {
+  const stamp = Date.now();
+  const existing = await listConversations();
+  for (const conversation of existing) {
+    if (conversation.id === `chat-${stamp}`) {
+      return `chat-${stamp}-${existing.length}`;
+    }
+  }
+  return `chat-${stamp}`;
+}
+
 export async function saveConversation(conversation: Conversation): Promise<boolean> {
   try {
     const db = await openConversationDb();
@@ -87,6 +102,16 @@ export async function deleteConversation(id: string): Promise<boolean> {
   try {
     const db = await openConversationDb();
     await db.delete(STORE, id);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function clearAllConversations(): Promise<boolean> {
+  try {
+    const db = await openConversationDb();
+    await db.clear(STORE);
     return true;
   } catch {
     return false;

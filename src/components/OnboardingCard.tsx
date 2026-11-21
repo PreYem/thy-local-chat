@@ -22,7 +22,7 @@ function OnboardingCard(props: {
   const effectiveKey = typedKey === "" ? props.apiKey : typedKey;
 
   return (
-    <div className="mx-auto mt-10 flex w-full max-w-xl flex-col gap-4 rounded-xl border border-border bg-surface p-5">
+    <div data-onboarding="1" className="mx-auto mt-10 flex w-full max-w-xl flex-col gap-4 rounded-xl border border-border bg-surface p-5">
       <p className="text-sm leading-relaxed text-muted">{headingText}</p>
 
       <div className="flex flex-col gap-1.5">

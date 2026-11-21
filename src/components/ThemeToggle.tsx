@@ -2,20 +2,17 @@ import { Sun, Moon } from "lucide-react";
 import { useTheme } from "../lib/theme";
 
 export function ThemeToggle() {
-  const state = useTheme();
+  const { theme, toggleTheme } = useTheme();
+  const dark = theme === "dark";
 
   return (
     <button
-      className="flex w-full cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-muted transition-colors hover:bg-hover"
+      className="fixed right-4 top-4 z-20 flex size-7 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:bg-hover hover:text-foreground"
       type="button"
-      aria-label="Toggle theme"
-      onClick={() => state.toggleTheme()}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => toggleTheme()}
     >
-      {state.theme === "dark" ? (
-        <Sun className="size-4" />
-      ) : (
-        <Moon className="size-4" />
-      )}
+      {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
     </button>
   );
 }

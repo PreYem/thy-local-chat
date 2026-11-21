@@ -1,0 +1,151 @@
+import { chatStream } from "./llmClient";
+import type { ChatMessage, ToolCall } from "./llmClient";
+import { WEB_SEARCH_TOOL, parseSearchQuery, webSearch } from "./webSearch";
+
+const MAX_TOOL_ROUNDS = 5;
+
+export interface RunOptions {
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  systemPrompt: string;
+  temperature: number;
+  maxTokens: number;
+  history: ChatMessage[];
+  webSearchEnabled: boolean;
+  searxngUrl: string;
+  thinkingLevel: string;
+  aboutUser: string;
+  onPaint: (reasoning: string, content: string) => void;
+  onTool: (query: string) => void;
+  onToolDone: () => void;
+  onNote: (text: string) => void;
+  onProvideAbort: (stop: () => void) => void;
+  onDone: (appended: ChatMessage[]) => void;
+  onError: (message: string) => void;
+}
+
+function assistantMessage(reasoning: string, content: string): ChatMessage {
+  if (reasoning !== "") {
+    return { role: "assistant", content: content, reasoning: reasoning };
+  }
+  return { role: "assistant", content: content };
+}
+
+async function loop(options: RunOptions, controller: AbortController): Promise<void> {
+  const working: ChatMessage[] = [];
+  let systemText = options.systemPrompt;
+  if (options.aboutUser !== "") {
+    systemText = systemText === ""
+      ? `About the user: ${options.aboutUser}`
+      : `${systemText}\n\nAbout the user: ${options.aboutUser}`;
+  }
+  if (options.thinkingLevel === "") {
+    const noThink = "Do not think or reason step by step. Give your first response directly, with no internal reasoning at all.";
+    systemText = systemText === "" ? noThink : `${systemText}\n\n${noThink}`;
+  }
+  if (systemText !== "") {
+    working.push({ role: "system", content: systemText });
+  }
+  for (const message of options.history) {
+    working.push(message);
+  }
+  const appended: ChatMessage[] = [];
+  const tools = options.webSearchEnabled && options.searxngUrl !== "" ? [WEB_SEARCH_TOOL] : undefined;
+  let rounds = 0;
+
+  while (true) {
+    let reasoning = "";
+    let content = "";
+    let lastPaint = 0;
+    const paint = () => {
+      options.onPaint(reasoning, content);
+    };
+    const note = (now: number): boolean => {
+      if (now - lastPaint < 180) {
+        return false;
+      }
+      lastPaint = now;
+      return true;
+    };
+    paint();
+
+    const result = await chatStream({
+      baseUrl: options.baseUrl,
+      apiKey: options.apiKey,
+      model: options.model,
+      messages: working,
+      temperature: options.temperature,
+      maxTokens: options.maxTokens,
+      reasoningEffort: options.thinkingLevel,
+      tools: tools,
+      abortController: controller,
+      onToken: (text: string) => {
+        content += text;
+        if (note(Date.now())) {
+          paint();
+        }
+      },
+      onReasoning: (text: string) => {
+        reasoning += text;
+        if (note(Date.now())) {
+          paint();
+        }
+      },
+    });
+
+    if (result.aborted === true) {
+      if (content !== "" || reasoning !== "") {
+        appended.push(assistantMessage(reasoning, content));
+      }
+      options.onDone(appended);
+      return;
+    }
+
+    const calls: ToolCall[] | null = result.toolCalls;
+    if (calls != null && tools == undefined) {
+      options.onNote("The model answered with a tool call, but web search is turned off - turn it on in the Settings modal to allow searches.");
+      options.onDone(appended);
+      return;
+    }
+    if (calls != null && rounds < MAX_TOOL_ROUNDS) {
+      rounds += 1;
+      const assistantTurn: ChatMessage = { role: "assistant", content: result.content, tool_calls: calls };
+      working.push(assistantTurn);
+      appended.push(assistantTurn);
+      for (const call of calls) {
+        const query = parseSearchQuery(call);
+        options.onTool(query === "" ? "(no query)" : query);
+        const outcome = await webSearch(query, options.searxngUrl);
+        options.onToolDone();
+        const toolTurn: ChatMessage = {
+          role: "tool",
+          tool_call_id: call.id,
+          content: outcome.summary,
+        };
+        working.push(toolTurn);
+        appended.push(toolTurn);
+      }
+      continue;
+    }
+
+    appended.push(assistantMessage(result.reasoning, result.content));
+    options.onDone(appended);
+    return;
+  }
+}
+
+export function run(options: RunOptions): void {
+  const controller = new AbortController();
+  options.onProvideAbort(() => void controller.abort());
+  void loop(options, controller).then(
+    () => void 0,
+    (error) => {
+      const message =
+        typeof error === "object" && error !== null
+          ? String((error as { message?: unknown }).message ?? "")
+          : String(error);
+      options.onError(message);
+    },
+  );
+}
