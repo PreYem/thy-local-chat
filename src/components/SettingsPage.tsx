@@ -42,7 +42,7 @@ const barCard = "pointer-events-auto flex flex-wrap items-center gap-3 rounded-x
 function Section(props: { id: string; title: string; description?: string; danger?: boolean; children: ReactNode }) {
   const frame = props.danger ? "border-rose-200 dark:border-rose-900/60" : "border-border";
   return (
-    <section id={"settings-" + props.id} className={"flex scroll-mt-32 flex-col gap-4 rounded-xl border bg-surface p-5 " + frame}>
+    <section id={"settings-" + props.id} className={"flex scroll-mt-32 flex-col gap-4 rounded-xl border bg-surface p-4 md:p-5 " + frame}>
       <div className="flex flex-col gap-0.5">
         <h2 className="text-base font-semibold text-foreground">{props.title}</h2>
         {props.description ? <p className="text-sm text-muted">{props.description}</p> : null}
@@ -274,7 +274,7 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void; onCha
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-background">
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-3 pl-6 pr-16 pt-4">
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-2.5 pl-4 pr-14 pt-3 md:pb-3 md:pl-6 md:pr-16 md:pt-4">
             <div className="flex items-center gap-3">
               <button className={secondaryButton} type="button" onClick={requestClose}>
                 <ArrowLeft className="size-4" />

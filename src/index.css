@@ -38,9 +38,16 @@
   --color-primary-foreground: var(--primary-foreground);
 }
 
-html { color-scheme: light; }
-html.dark { color-scheme: dark; }
-body { background-color: var(--background); color: var(--foreground); }
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
 
 html,
 body {
@@ -48,8 +55,16 @@ body {
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    "Noto Sans",
+    sans-serif;
 }
 
 .md-block {
@@ -71,17 +86,27 @@ body {
   margin: 1rem 0 0.4rem;
 }
 
-.md-block :where(h1) { font-size: 1.4rem; }
-.md-block :where(h2) { font-size: 1.2rem; }
-.md-block :where(h3) { font-size: 1.1rem; }
+.md-block :where(h1) {
+  font-size: 1.4rem;
+}
+.md-block :where(h2) {
+  font-size: 1.2rem;
+}
+.md-block :where(h3) {
+  font-size: 1.1rem;
+}
 
 .md-block :where(ul, ol) {
   margin: 0 0 0.75rem;
   padding-left: 1.5rem;
 }
 
-.md-block :where(ul) { list-style: disc; }
-.md-block :where(ol) { list-style: decimal; }
+.md-block :where(ul) {
+  list-style: disc;
+}
+.md-block :where(ol) {
+  list-style: decimal;
+}
 
 .md-block :where(li) {
   margin: 0.15rem 0;
@@ -156,8 +181,12 @@ body {
 }
 
 @keyframes thy-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -174,4 +203,57 @@ body {
   .thy-fresh-input {
     transform: none;
   }
+}
+
+@media (hover: none) {
+  .thy-actions {
+    opacity: 0.55;
+  }
+
+  .thy-actions:focus-within {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .thy-slider {
+    height: 0.6rem;
+  }
+
+  .thy-slider::-webkit-slider-thumb {
+    width: 2rem;
+    height: 2rem;
+    margin-top: -0.7rem;
+  }
+
+  .thy-slider::-moz-range-track {
+    height: 0.6rem;
+  }
+
+  .thy-slider::-moz-range-thumb {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+.md-block {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.md-block :where(pre) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.md-block :where(table) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.md-block :where(img, video) {
+  max-width: 100%;
+  height: auto;
 }

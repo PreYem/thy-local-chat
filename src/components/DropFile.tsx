@@ -8,7 +8,7 @@ function hasFiles(dataTransfer: DataTransfer | null): boolean {
   return Array.from(dataTransfer.types).includes("Files");
 }
 
-function DropFile(props: { label: string; onFile: (file: File) => void; accept?: string }) {
+function DropFile(props: { label: string; onFile: (file: File) => void; accept?: string; compact?: boolean }) {
   const accept = props.accept ?? ".json,.zip";
   const extensions = accept
     .split(",")
@@ -66,7 +66,9 @@ function DropFile(props: { label: string; onFile: (file: File) => void; accept?:
   };
 
   const zoneClass =
-    "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition-all duration-150 focus-visible:border-muted focus-visible:outline-hidden " +
+    "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed text-center transition-all duration-150 focus-visible:border-muted focus-visible:outline-hidden " +
+    (props.compact ? "px-3 py-3 min-h-16" : "px-4 py-8") +
+    " " +
     (dragging
       ? "scale-[1.01] border-primary bg-hover text-foreground ring-4 ring-primary/10"
       : "border-border text-muted hover:border-muted hover:bg-hover");

@@ -55,16 +55,18 @@ function CodeBlock(props: { children?: ReactNode; node?: unknown }) {
   const language = languageOf(props.node);
 
   return (
-    <div className="relative my-4 w-full overflow-clip rounded-xl border border-[#30363d] bg-[#0d1117]">
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#30363d] bg-[#161b22] px-4 py-1.5">
-        <span className="font-mono text-xs text-[#8b949e]">{language}</span>
+    <div className="relative my-3 w-full overflow-clip rounded-lg border border-[#30363d] bg-[#0d1117] sm:my-4 sm:rounded-xl">
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#30363d] bg-[#161b22] px-3 py-0.5 sm:px-4 sm:py-1.5">
+        <span className="font-mono text-[11px] text-[#8b949e] sm:text-xs">{language}</span>
         <CopyButton
           text={codeText}
-          className="flex w-fit cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-[#8b949e] transition-colors hover:bg-white/10 hover:text-white"
+          className="flex w-fit cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] text-[#8b949e] transition-colors hover:bg-white/10 hover:text-white sm:text-xs"
           ariaLabel="Copy code"
         />
       </div>
-      <pre className="m-0 overflow-x-auto bg-[#0d1117] font-mono">{props.children}</pre>
+      <pre className="m-0 overflow-x-auto bg-[#0d1117] font-mono text-xs leading-relaxed sm:text-[0.95rem] sm:leading-[1.65] [&_code]:p-3! sm:[&_code]:p-4!">
+        {props.children}
+      </pre>
     </div>
   );
 }

@@ -63,21 +63,21 @@ function PrivacyBanner() {
   return (
     <section
       aria-label="Privacy and local AI information"
-      className="relative isolate w-full overflow-hidden rounded-2xl border border-border bg-linear-to-br from-surface to-hover/40 p-5 shadow-sm sm:p-6"
+      className="relative isolate w-full overflow-hidden rounded-2xl border border-border bg-linear-to-br from-surface to-hover/40 p-4 shadow-sm sm:p-6"
     >
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 size-64 rounded-full bg-emerald-500/10 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 -z-10 size-56 rounded-full bg-primary/5 blur-3xl" />
 
-      <div className="relative flex flex-col gap-5">
-        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
+      <div className="relative flex flex-col gap-4 sm:gap-5">
+        <div className="flex items-center gap-3 sm:gap-5">
           <div className="relative shrink-0">
             <img
-              className="size-16 rounded-2xl border border-border bg-background object-cover p-1 shadow-md sm:size-18"
+              className="size-12 rounded-2xl border border-border bg-background object-cover p-1 shadow-md sm:size-18"
               src="/thy_local_chat_logo.png"
               alt="Thy Local Chat logo"
             />
-            <span className="absolute -bottom-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full border-2 border-surface bg-emerald-500 text-white shadow-sm">
-              <ShieldCheck className="size-3.5" />
+            <span className="absolute -bottom-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full border-2 border-surface bg-emerald-500 text-white shadow-sm sm:size-6">
+              <ShieldCheck className="size-3 sm:size-3.5" />
             </span>
           </div>
 
@@ -86,19 +86,21 @@ function PrivacyBanner() {
               <span className="size-1.5 rounded-full bg-emerald-500" />
               Private by design
             </span>
-            <h2 className="mt-1 text-xl font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">
+            <h2 className="mt-1 text-balance text-lg font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">
               Your AI. Your machine. Your conversations.
             </h2>
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
-              Chat runs in your browser and connects directly to the model server on your own computer.
-            </p>
           </div>
         </div>
 
+        <p className="max-w-xl text-sm leading-relaxed text-muted">
+          Chat runs in your browser and connects directly to the model server on your own computer.
+        </p>
+
+        {/* Compact rows on phones, three columns from sm up. */}
         <ul className="grid gap-2 sm:grid-cols-3">
           {PRIVACY_FEATURES.map((feature) => {
             return (
-              <li key={feature.title} className="flex items-start gap-3 rounded-xl border border-border bg-background/60 p-3">
+              <li key={feature.title} className="flex items-start gap-3 rounded-xl border border-border bg-background/60 p-2.5 sm:p-3">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-hover text-foreground">{feature.icon}</span>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">{feature.title}</p>
@@ -109,7 +111,8 @@ function PrivacyBanner() {
           })}
         </ul>
 
-        <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+        {/* Keyboard shortcut is meaningless on touch devices. */}
+        <p className="hidden flex-wrap items-center gap-1.5 text-xs text-muted sm:flex">
           <Keyboard className="size-3.5" />
           New chat:
           <kbd className={kbdClass}>Ctrl</kbd>+<kbd className={kbdClass}>Alt</kbd>+<kbd className={kbdClass}>N</kbd>
@@ -261,7 +264,11 @@ function ChatArea(props: {
       <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [overflow-anchor:none]">
         <div
           ref={contentRef}
-          className={"mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-4 pt-6 " + (showBanner ? "min-h-full justify-start pt-[10vh]" : "")}
+          className={
+            "mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-3 px-3 pb-4 pt-4 sm:gap-4 sm:px-4 sm:pt-6 " +
+            "pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:pl-4 sm:pr-4 " +
+            (showBanner ? "min-h-full justify-start pt-4 sm:pt-[10vh]" : "")
+          }
         >
           {/* Fresh chat welcome banner */}
           {showBanner ? <PrivacyBanner /> : null}

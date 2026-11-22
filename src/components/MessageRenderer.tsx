@@ -14,7 +14,7 @@ export function MessageRenderer(props: { role: string; content: string; reasonin
         <div className="w-fit max-w-[85%] rounded-2xl border border-border bg-surface px-4 py-2.5">
           <pre className="whitespace-pre-wrap wrap-break-word bg-transparent font-sans text-sm text-foreground">{props.content}</pre>
         </div>
-        <div className="flex items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <div className="thy-actions flex items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
           <CopyButton text={props.content} className={actionButtonClass} ariaLabel="Copy prompt" />
         </div>
       </div>
@@ -36,7 +36,7 @@ export function MessageRenderer(props: { role: string; content: string; reasonin
 
       {props.content !== "" ? <div className="md-block">{renderMarkdown(props.content)}</div> : null}
 
-      <div className="flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+      <div className="thy-actions flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
         <CopyButton text={props.content} />
         {onRegenerate != null ? (
           <button className={actionButtonClass} type="button" aria-label="Regenerate" onClick={onRegenerate}>

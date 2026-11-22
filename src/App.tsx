@@ -324,7 +324,7 @@ function App() {
   };
 
   return (
-    <div className="relative flex h-screen w-full items-stretch overflow-hidden bg-background text-foreground">
+    <div className="relative flex h-dvh w-full items-stretch overflow-hidden flex-col md:flex-row bg-background text-foreground">
       <Sidebar
         onToggleSettings={toggleSettings}
         onNewChat={startNewChat}
