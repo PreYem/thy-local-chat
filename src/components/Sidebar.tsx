@@ -232,7 +232,12 @@ function Sidebar(props: {
             onOpenConversation={props.onOpenConversation}
             onToggleArchive={props.onToggleArchive}
             onOpenMenu={openMenu}
-            onToggleSettings={props.onToggleSettings}
+            onToggleSettings={() => {
+              if (listOpen) {
+                setListOpen(false);
+              }
+              props.onToggleSettings();
+            }}
             onToggleArchived={() => {
               setArchivedView((viewed) => !viewed);
             }}
