@@ -98,7 +98,71 @@ export function closeOpenFences(text: string): string {
   return working;
 }
 
-export function renderMarkdown(text: string) {
+function splitWords(value: string): unknown[] {
+  const parts: unknown[] = [];
+  for (const piece of value.split(/(\s+)/)) {
+    if (piece === "") {
+      continue;
+    }
+    if (/^\s+$/.test(piece)) {
+      parts.push({ type: "text", value: piece });
+    } else {
+      parts.push({
+        type: "element",
+        tagName: "span",
+        properties: { className: ["fade-word"] },
+        children: [{ type: "text", value: piece }],
+      });
+    }
+  }
+  return parts;
+}
+
+function fadeChildren(node: unknown): void {
+  const element = node as { tagName?: unknown; children?: unknown };
+  const children = element.children;
+  if (!Array.isArray(children)) {
+    return;
+  }
+  const tagName = element.tagName;
+  if (tagName === "pre" || tagName === "code") {
+    return;
+  }
+  const next: unknown[] = [];
+  for (const child of children) {
+    if (typeof child === "string") {
+      next.push(child);
+      continue;
+    }
+    const childNode = child as { type?: unknown };
+    if (childNode.type === "text") {
+      const value = String((childNode as { value?: unknown }).value ?? "");
+      for (const piece of splitWords(value)) {
+        next.push(piece);
+      }
+    } else {
+      next.push(child);
+      fadeChildren(child);
+    }
+  }
+  element.children = next;
+}
+
+function rehypeFadeWords() {
+  return (tree: unknown) => {
+    fadeChildren(tree);
+  };
+}
+
+export function renderMarkdown(text: string, options?: { animate?: boolean }) {
+  if (options != null && options.animate === true) {
+    return Markdown({
+      children: text,
+      remarkPlugins: [gfm],
+      rehypePlugins: [[highlight, { detect: true }], rehypeFadeWords],
+      components: { pre: CodeBlock },
+    });
+  }
   return Markdown({
     children: text,
     remarkPlugins: [gfm],

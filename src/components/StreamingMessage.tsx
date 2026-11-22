@@ -1,5 +1,6 @@
 import { Brain, ChevronDown, SquareStop } from "lucide-react";
 import { closeOpenFences, renderMarkdown } from "../lib/markdown";
+import { useSmoothText } from "../lib/useSmoothText";
 
 export function StreamingMessage(props: {
   reasoning: string;
@@ -7,6 +8,7 @@ export function StreamingMessage(props: {
   canStop: boolean;
   onStop: () => void;
 }) {
+  const shown = useSmoothText(props.content, props.canStop);
   return (
     <div className="flex w-full flex-col gap-2">
       {props.reasoning !== "" ? (
@@ -21,8 +23,8 @@ export function StreamingMessage(props: {
           </pre>
         </details>
       ) : null}
-      {props.content !== "" ? (
-        <div className="md-block">{renderMarkdown(closeOpenFences(props.content))}</div>
+      {shown !== "" ? (
+        <div className="md-block">{renderMarkdown(closeOpenFences(shown), { animate: true })}</div>
       ) : null}
       {props.canStop ? (
         <button

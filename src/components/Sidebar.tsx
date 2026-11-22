@@ -48,11 +48,15 @@ function Sidebar(props: {
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [renaming, setRenaming] = useState<MenuState | null>(null);
   const [listRefresh, setListRefresh] = useState(0);
+  const [archivedView, setArchivedView] = useState(false);
 
   useEffect(() => {
     void listConversations().then(
       (all) => {
         setConversations(all);
+        if (archivedView && all.every((c) => c.archived !== true)) {
+          setArchivedView(false);
+        }
       },
       () => {
         setConversations([]);
@@ -104,7 +108,7 @@ function Sidebar(props: {
   const renamingConversation = renaming === null ? null : (conversations.find((c) => c.id === renaming.id) ?? null);
 
   const pinnedList = conversations.filter((c) => c.pinned === true).sort((a, b) => (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0));
-  const archivedList = conversations.filter((c) => c.archived === true && c.pinned !== true);
+  const archivedList = conversations.filter((c) => c.archived === true);
   const regularList = conversations.filter((c) => c.pinned !== true && c.archived !== true);
 
   const conversationRow = (conversation: Conversation, kind: RowKind) => {
@@ -113,7 +117,6 @@ function Sidebar(props: {
 
     const rowClass =
       "group flex items-center rounded-md transition-colors " +
-      (kind === "archived" && !active && !targeted ? "opacity-60 hover:opacity-100 " : "") +
       (targeted
         ? "bg-hover text-foreground ring-1 ring-muted"
         : active
@@ -148,6 +151,17 @@ function Sidebar(props: {
         >
           {leadingIcon}
           <span className="truncate">{conversation.title}</span>
+        </button>
+        <button
+          className="mr-1 flex shrink-0 cursor-pointer items-center rounded-md p-1 transition-colors text-muted hover:bg-hover hover:text-foreground"
+          type="button"
+          title={kind === "archived" ? "Unarchive chat" : "Archive chat"}
+          aria-label={kind === "archived" ? "Unarchive chat" : "Archive chat"}
+          onClick={() => {
+            props.onToggleArchive(conversation.id);
+          }}
+        >
+          <Archive className="size-3.5" />
         </button>
         <button
           className={dotsClass}
@@ -190,32 +204,61 @@ function Sidebar(props: {
         }}
       />
 
-      {pinnedList.length === 0 ? null : (
-        <div className="flex shrink-0 flex-col rounded-lg border border-border bg-surface p-1">
-          <SectionLabel icon={<Pin className="size-3" />} label="Pinned" count={pinnedList.length} />
-          <div className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">
-            {pinnedList.map((conversation) => conversationRow(conversation, "pinned"))}
-          </div>
+      {archivedView ? (
+        <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+          {archivedList.length === 0 ? (
+            <p className="px-2 py-1 text-sm text-muted">No archived conversations</p>
+          ) : (
+            <>
+              <SectionLabel icon={<Archive className="size-3" />} label="Archived" count={archivedList.length} />
+              {archivedList.map((conversation) => conversationRow(conversation, "archived"))}
+            </>
+          )}
         </div>
+      ) : (
+        <>
+          {pinnedList.length === 0 ? null : (
+            <div className="flex shrink-0 flex-col rounded-lg border border-border bg-surface p-1">
+              <SectionLabel icon={<Pin className="size-3" />} label="Pinned" count={pinnedList.length} />
+              <div className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">
+                {pinnedList.map((conversation) => conversationRow(conversation, "pinned"))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+            {conversations.length === 0 ? <p className="px-2 py-1 text-sm text-muted">No conversations yet</p> : null}
+
+            {regularList.length === 0 ? null : (
+              <>
+                <SectionLabel icon={<MessageSquareText className="size-3" />} label="Your Chat History" />
+                {regularList.map((conversation) => conversationRow(conversation, "regular"))}
+              </>
+            )}
+          </div>
+        </>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
-        {conversations.length === 0 ? <p className="px-2 py-1 text-sm text-muted">No conversations yet</p> : null}
-
-        {regularList.length === 0 ? null : (
+      <button
+        className="flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover"
+        type="button"
+        aria-label={archivedView ? "Show active chats" : "Show archived chats (" + archivedList.length + ")"}
+        onClick={() => {
+          setArchivedView((viewed) => !viewed);
+        }}
+      >
+        {archivedView ? (
           <>
-            <SectionLabel icon={<MessageSquareText className="size-3" />} label="Your Chat History" />
-            {regularList.map((conversation) => conversationRow(conversation, "regular"))}
+            <MessageSquareText className="size-4" />
+            Active chats
+          </>
+        ) : (
+          <>
+            <Archive className="size-4" />
+            Archived chats ({archivedList.length})
           </>
         )}
-
-        {archivedList.length === 0 ? null : (
-          <div className="mt-2 flex flex-col gap-0.5 border-t border-border pt-2">
-            <SectionLabel icon={<Archive className="size-3" />} label="Archived" count={archivedList.length} />
-            {archivedList.map((conversation) => conversationRow(conversation, "archived"))}
-          </div>
-        )}
-      </div>
+      </button>
 
       <button
         className="flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover"

@@ -150,3 +150,28 @@ body {
   border: 1px solid var(--border);
   cursor: pointer;
 }
+
+.fade-word {
+  animation: thy-fade-in 0.4s ease-out both;
+}
+
+@keyframes thy-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-word {
+    animation: none;
+  }
+}
+
+.thy-fresh-input {
+  transform: translateY(calc(50% - 50vh));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thy-fresh-input {
+    transform: none;
+  }
+}

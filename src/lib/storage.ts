@@ -134,11 +134,16 @@ export async function togglePin(id: string): Promise<boolean> {
       return false;
     }
     const pinned = (current as Conversation).pinned !== true;
-    await db.put(STORE, {
+    const updated: Conversation = {
       ...(current as Conversation),
       pinned: pinned,
       pinnedAt: Date.now(),
-    });
+    };
+    if (pinned === true) {
+      updated.archived = undefined;
+      updated.archivedAt = undefined;
+    }
+    await db.put(STORE, updated);
     return true;
   } catch {
     return false;
@@ -153,11 +158,16 @@ export async function toggleArchive(id: string): Promise<boolean> {
       return false;
     }
     const archived = (current as Conversation).archived !== true;
-    await db.put(STORE, {
+    const updated: Conversation = {
       ...(current as Conversation),
       archived: archived,
-      archivedAt: Date.now(),
-    });
+      archivedAt: archived ? Date.now() : undefined,
+    };
+    if (archived === true) {
+      updated.pinned = undefined;
+      updated.pinnedAt = undefined;
+    }
+    await db.put(STORE, updated);
     return true;
   } catch {
     return false;

@@ -11,7 +11,8 @@
     "dev:lan": "vite --host --port 24817 --strictPort",
     "build": "vite build",
     "preview": "vite preview --port 24417 --strictPort",
-    "preview:lan": "vite preview --host --port 24417 --strictPort"
+    "preview:lan": "vite preview --host --port 24417 --strictPort",
+    "dev-win" : "vite --port 5173 --strictPort"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",

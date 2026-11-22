@@ -10,6 +10,7 @@ function InputBar(props: {
   onThinking: (level: string) => void;
   canStop?: boolean;
   onStop?: () => void;
+  fresh?: boolean;
 }) {
   const activeModel = pickModel(loadSettings().model);
   const [text, setText] = useState("");
@@ -41,7 +42,7 @@ function InputBar(props: {
   };
 
   return (
-    <div className="shrink-0 px-4 pb-4 pt-2">
+    <div className={`shrink-0 px-4 pb-4 pt-2 transition-transform duration-350 ease-out ${props.fresh === true ? "thy-fresh-input" : ""}`}>
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 rounded-2xl border border-border bg-surface p-3 shadow-sm transition-colors focus-within:border-muted">
         <textarea
           ref={textareaRef}

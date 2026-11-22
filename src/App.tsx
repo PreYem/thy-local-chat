@@ -98,8 +98,8 @@ function App() {
           messages: messages,
           pinned: found === undefined ? undefined : found.pinned,
           pinnedAt: found === undefined ? undefined : found.pinnedAt,
-          archived: found === undefined ? undefined : found.archived,
-          archivedAt: found === undefined ? undefined : found.archivedAt,
+          archived: undefined,
+          archivedAt: undefined,
         }).then(() => {
           setChatListKey((current) => current + 1);
         });
@@ -349,6 +349,7 @@ function App() {
             onStop={() => abortRef.current()}
             onRegenerate={regenerate}
             showReasoning={thinkingLevel !== ""}
+            fresh={chat === null}
           />
         ) : null}
         {settingsView === false ? (
@@ -358,6 +359,7 @@ function App() {
             onThinking={handleThinking}
             canStop={streaming != null}
             onStop={() => abortRef.current()}
+            fresh={chat === null}
           />
         ) : null}
       </main>
