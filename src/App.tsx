@@ -7,6 +7,10 @@ import { browserCanceledHints, noModelHints } from "./lib/errorHints";
 import type { Settings } from "./lib/storage";
 import { run as chatRun } from "./lib/chatRunner";
 import { downloadConversation } from "./lib/exportMd";
+import type { ReactNode } from "react";
+import { Archive, Pin, Trash, FileDown, Pencil } from "lucide-react";
+import { Toast, TOAST_MS, TOAST_SLIDE_MS, TOAST_MAX } from "./components/Toast";
+import type { ToastItem } from "./components/Toast";
 
 import { Sidebar } from "./components/Sidebar";
 import { ChatArea } from "./components/ChatArea";
@@ -86,6 +90,57 @@ function App() {
 
   const [thinkingLevel, setThinkingLevel] = useState(loadSettings().thinkingLevel);
   const [chatListKey, setChatListKey] = useState(0);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const toastSeq = useRef(0);
+
+  const notify = (text: string, icon: ReactNode, tone: string): void => {
+    toastSeq.current = toastSeq.current + 1;
+    const id = toastSeq.current;
+    setToasts(
+      (list) => {
+        const next = list.concat([{ id: id, text: text, icon: icon, tone: tone, out: false, birth: Date.now(), outAt: 0 }]);
+        return next.length > TOAST_MAX ? next.slice(next.length - TOAST_MAX) : next;
+      },
+    );
+    void window.setTimeout(
+      () => {
+        setToasts(
+          (list) => {
+            return list.map((item) => item.id === id ? { ...item, out: true, outAt: Date.now() } : item);
+          },
+        );
+      },
+      TOAST_MS,
+    );
+    void window.setTimeout(
+      () => {
+        setToasts(
+          (list) => {
+            return list.filter((item) => item.id !== id);
+          },
+        );
+      },
+      TOAST_MS + TOAST_SLIDE_MS,
+    );
+  };
+
+  const dismissToast = (id: number): void => {
+    setToasts(
+      (list) => {
+        return list.map((item) => item.id === id ? { ...item, out: true, outAt: Date.now() } : item);
+      },
+    );
+    void window.setTimeout(
+      () => {
+        setToasts(
+          (list) => {
+            return list.filter((item) => item.id !== id);
+          },
+        );
+      },
+      TOAST_SLIDE_MS,
+    );
+  };
 
   const persist = (id: string, title: string, messages: ChatMessage[]): void => {
     void getConversation(id).then(
@@ -257,6 +312,7 @@ function App() {
       (found) => {
         if (found != null) {
           downloadConversation(found);
+          notify("Chat exported.", <FileDown className="size-4" />, "ok");
         }
       },
       () => void 0,
@@ -272,6 +328,7 @@ function App() {
     void deleteConversation(id).then(
       () => {
         setChatListKey((c) => c + 1);
+        notify("Chat deleted.", <Trash className="size-4" />, "bad");
       },
       () => void 0,
     );
@@ -284,6 +341,7 @@ function App() {
     void renameConversation(id, title).then(
       () => {
         setChatListKey((c) => c + 1);
+        notify("Chat renamed.", <Pencil className="size-4" />, "ok");
       },
       () => void 0,
     );
@@ -293,6 +351,14 @@ function App() {
     void togglePin(id).then(
       () => {
         setChatListKey((c) => c + 1);
+        void getConversation(id).then(
+          (found) => {
+            if (found !== undefined) {
+              notify(found.pinned === true ? "Chat pinned." : "Chat unpinned.", <Pin className="size-4" />, "ok");
+            }
+          },
+          () => void 0,
+        );
       },
       () => void 0,
     );
@@ -302,6 +368,14 @@ function App() {
     void toggleArchive(id).then(
       () => {
         setChatListKey((c) => c + 1);
+        void getConversation(id).then(
+          (found) => {
+            if (found !== undefined) {
+              notify(found.archived === true ? "Chat Archived" : "Chat Unarchived", <Archive className="size-4" />, "ok");
+            }
+          },
+          () => void 0,
+        );
       },
       () => void 0,
     );
@@ -318,6 +392,7 @@ function App() {
     void clearAllConversations().then(
       () => {
         setChatListKey((c) => c + 1);
+        notify("All saved chats erased.", <Trash className="size-4" />, "bad");
       },
       () => void 0,
     );
@@ -336,9 +411,10 @@ function App() {
         onToggleArchive={toggleArchiveChat}
         currentId={chat === null ? "" : chat.id}
         listKey={chatListKey}
+        notify={notify}
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {settingsView ? <SettingsPage onClose={toggleSettings} onCleared={clearAllChats} onChatsChanged={bumpChats} /> : null}
+        {settingsView ? <SettingsPage onClose={toggleSettings} onCleared={clearAllChats} onChatsChanged={bumpChats} notify={notify} /> : null}
         {settingsView === false ? (
           <ChatArea
             messages={chat === null ? [] : chat.messages}
@@ -364,6 +440,7 @@ function App() {
         ) : null}
       </main>
       <ThemeToggle />
+      <Toast toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

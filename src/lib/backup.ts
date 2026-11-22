@@ -65,10 +65,10 @@ async function importSingleJson(raw: string): Promise<RestoreResult> {
   return { message: "That JSON wasn't a conversation or settings.", chatsChanged: false, settingsRestored: false };
 }
 
-export async function downloadChatsZip(): Promise<void> {
+export async function downloadChatsZip(): Promise<boolean> {
   const all = await listConversations();
   if (all.length === 0) {
-    return;
+    return false;
   }
   const zip = JSZip();
   for (const record of all) {
@@ -80,6 +80,7 @@ export async function downloadChatsZip(): Promise<void> {
     },
     () => void 0,
   );
+  return true;
 }
 
 export function downloadSettingsJson(): void {

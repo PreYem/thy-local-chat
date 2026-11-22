@@ -97,7 +97,7 @@ function SliderField(props: {
   );
 }
 
-function SettingsPage(props: { onClose: () => void; onCleared: () => void; onChatsChanged: () => void }) {
+function SettingsPage(props: { onClose: () => void; onCleared: () => void; onChatsChanged: () => void; notify: (text: string, icon: ReactNode, tone: string) => void }) {
   const [saved] = useState(() => loadSettings());
   const storedModels = exportedModelList();
 
@@ -115,7 +115,6 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void; onCha
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [showKey, setShowKey] = useState(false);
-  const [backupMsg, setBackupMsg] = useState<string | null>(null);
 
   const [baseline, setBaseline] = useState({
     baseUrl: saved.baseUrl,
@@ -158,6 +157,7 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void; onCha
     setBaseline({ baseUrl, apiKey, model, systemPrompt, aboutUser, temperature, maxTokens });
     setConfirmLeave(false);
     setSavedFlag(true);
+    props.notify("Settings saved.", <Save className="size-4" />, "ok");
   };
 
   const discard = (): void => {
@@ -185,7 +185,7 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void; onCha
   const restore = (file: File): void => {
     void restoreBackupFile(file).then(
       (result) => {
-        setBackupMsg(result.message);
+        props.notify(result.message, <FileUp className="size-4" />, result.chatsChanged || result.settingsRestored ? "ok" : "bad");
         if (result.settingsRestored) {
           const loaded = loadSettings();
           setBaseUrl(loaded.baseUrl);
@@ -211,7 +211,7 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void; onCha
         }
       },
       () => {
-        setBackupMsg("Restore failed - the file could not be read.");
+        props.notify("Restore failed - the file could not be read.", <FileUp className="size-4" />, "bad");
       },
     );
   };
@@ -227,18 +227,6 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void; onCha
       clearTimeout(timer);
     };
   }, [savedFlag]);
-
-  useEffect(() => {
-    if (backupMsg === null) {
-      return;
-    }
-    const timer = setTimeout(() => {
-      setBackupMsg(null);
-    }, 6000);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [backupMsg]);
 
   // Ctrl/Cmd+S saves when there are unsaved changes.
   useEffect(() => {
@@ -449,13 +437,27 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void; onCha
                 className={secondaryButton}
                 type="button"
                 onClick={() => {
-                  void downloadChatsZip();
+                  void downloadChatsZip().then(
+                    (exported) => {
+                      if (exported) {
+                        props.notify("Chats exported (.zip)", <FileDown className="size-4" />, "ok");
+                      }
+                    },
+                    () => void 0,
+                  );
                 }}
               >
                 <FileDown className="size-4" />
                 Download chats (.zip)
               </button>
-              <button className={secondaryButton} type="button" onClick={downloadSettingsJson}>
+              <button
+                className={secondaryButton}
+                type="button"
+                onClick={() => {
+                  downloadSettingsJson();
+                  props.notify("Settings exported (.json)", <FileDown className="size-4" />, "ok");
+                }}
+              >
                 <FileDown className="size-4" />
                 Download settings (.json)
               </button>
@@ -463,7 +465,12 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void; onCha
                 className={secondaryButton}
                 type="button"
                 onClick={() => {
-                  void downloadBundleZip();
+                  void downloadBundleZip().then(
+                    () => {
+                      props.notify("Everything exported (.zip)", <FileDown className="size-4" />, "ok");
+                    },
+                    () => void 0,
+                  );
                 }}
               >
                 <FileDown className="size-4" />
@@ -474,12 +481,7 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void; onCha
             <p className="text-xs text-muted">
               Accepts thy-local-chat-settings.json, a single chat .json, or thy-local-chat-backup.zip. Chats whose id already exists are skipped.
             </p>
-            {backupMsg !== null ? (
-              <div className="flex items-start gap-2 rounded-lg bg-hover px-3 py-2 text-sm text-foreground">
-                <FileUp className="mt-0.5 size-4 shrink-0" />
-                <span className="flex-1">{backupMsg}</span>
-              </div>
-            ) : null}
+
           </Section>
 
           <Section id="danger" title="Danger zone" description="Saved chats live only in this browser." danger>

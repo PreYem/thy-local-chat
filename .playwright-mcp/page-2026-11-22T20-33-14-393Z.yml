@@ -1,0 +1,33 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - img "Thy Local Chat logo" [ref=e6]
+      - generic [ref=e7]: Thy Local Chat
+    - button "New chat" [ref=e8] [cursor=pointer]
+    - paragraph [ref=e13]: No conversations yet
+    - button "Show archived chats (0)" [ref=e14] [cursor=pointer]: Archived chats (0)
+    - button "Settings" [ref=e18] [cursor=pointer]
+  - main [ref=e22]:
+    - generic [ref=e26]:
+      - paragraph [ref=e27]: Thy Local Chat runs entirely in your browser and talks to a model running on your own computer. Start an OpenAI-compatible server (Ollama, LM Studio, llama.cpp, etc.) and type its address below, then press Test connection.
+      - generic [ref=e28]:
+        - generic [ref=e29]: Server address
+        - textbox "http://localhost:8080/v1" [ref=e30]
+      - generic [ref=e31]:
+        - generic [ref=e32]: API key (leave empty unless your server requires one)
+        - textbox [ref=e33]
+      - button "Test connection" [ref=e34] [cursor=pointer]
+    - generic [ref=e38]:
+      - generic [ref=e39]:
+        - textbox "Speak thy mind..." [active] [ref=e40]
+        - generic [ref=e41]:
+          - generic [ref=e42]:
+            - generic "No model selected" [ref=e43]
+            - radiogroup "Thinking level" [ref=e53]:
+              - radio "Off" [checked] [ref=e54] [cursor=pointer]
+              - radio "Low" [ref=e55] [cursor=pointer]
+              - radio "Med" [ref=e56] [cursor=pointer]
+              - radio "High" [ref=e57] [cursor=pointer]
+          - button "Send" [disabled] [ref=e58]
+      - paragraph [ref=e61]: Enter to send · Shift+Enter for a new line
+  - button "Switch to light mode" [ref=e62] [cursor=pointer]

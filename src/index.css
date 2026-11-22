@@ -199,6 +199,47 @@ body {
   transform: translateY(calc(50% - 50vh));
 }
 
+.thy-toast-in {
+  animation: thy-toast-slide 300ms ease-out;
+}
+
+@keyframes thy-toast-slide {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.thy-toast-out {
+  animation: thy-toast-out 300ms ease-in forwards;
+}
+
+@keyframes thy-toast-out {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thy-toast-in {
+    animation: none;
+  }
+
+  .thy-toast-out {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .thy-fresh-input {
     transform: none;

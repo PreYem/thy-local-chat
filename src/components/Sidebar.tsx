@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
+import type { ReactNode } from "react";
 import { listConversations } from "../lib/storage";
 import type { Conversation } from "../lib/storage";
 import { importConversationFile } from "../lib/importConversation";
-import { Menu, SquarePlus, Settings, Archive, MessageSquareText, Pin } from "lucide-react";
+import { Menu, SquarePlus, Settings, Archive, MessageSquareText, Pin, CircleCheck, TriangleAlert } from "lucide-react";
 import type { MenuState } from "./ChatMenu";
 import { ChatMenu } from "./ChatMenu";
 import { ChatImport } from "./ChatImport";
@@ -24,6 +25,7 @@ function Sidebar(props: {
   onToggleArchive: (id: string) => void;
   currentId: string;
   listKey: number;
+  notify: (text: string, icon: ReactNode, tone: string) => void;
 }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [menu, setMenu] = useState<MenuState | null>(null);
@@ -131,6 +133,14 @@ function Sidebar(props: {
   const pinnedList = conversations.filter((c) => c.pinned === true).sort((a, b) => (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0));
   const archivedList = conversations.filter((c) => c.archived === true);
   const regularList = conversations.filter((c) => c.pinned !== true && c.archived !== true);
+
+  const importResult = (message: string): void => {
+    if (message === "") {
+      props.notify("Conversation imported.", <CircleCheck className="size-4" />, "ok");
+    } else {
+      props.notify(message, <TriangleAlert className="size-4" />, "bad");
+    }
+  };
 
   const row = (conversation: Conversation, kind: "pinned" | "regular" | "archived") => {
     return ChatRow({
@@ -243,10 +253,15 @@ function Sidebar(props: {
             }}
             onImportFile={(file) => {
               void importConversationFile(file).then(
-                () => {
-                  setListRefresh((c) => c + 1);
+                (message) => {
+                  importResult(message);
+                  if (message === "") {
+                    setListRefresh((c) => c + 1);
+                  }
                 },
-                () => void 0,
+                () => {
+                  props.notify("Import failed - the file could not be read.", <TriangleAlert className="size-4" />, "bad");
+                },
               );
             }}
             onClose={() => {
@@ -282,6 +297,7 @@ function Sidebar(props: {
           onImported={() => {
             setListRefresh((c) => c + 1);
           }}
+          onResult={importResult}
         />
 
         {archivedView ? (

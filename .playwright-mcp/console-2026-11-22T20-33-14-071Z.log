@@ -1,0 +1,6 @@
+[     229ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:24817/node_modules/.vite/deps/react-dom-BjGAMRj3.js?v=ba8ecf90:17220
+[     318ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://localhost:8080/v1/models:1
+[     392ms] [VERBOSE] [DOM] Password field is not contained in a form: (More info: https://www.chromium.org/developers/design-documents/create-amazing-password-forms) %o @ http://localhost:24817/:1
+[   38821ms] [VERBOSE] [DOM] Password field is not contained in a form: (More info: https://www.chromium.org/developers/design-documents/create-amazing-password-forms) %o @ http://localhost:24817/settings:1
+[ 1140330ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:24817/node_modules/.vite/deps/react-dom-BjGAMRj3.js?v=ba8ecf90:17220
+[ 1140459ms] [VERBOSE] [DOM] Password field is not contained in a form: (More info: https://www.chromium.org/developers/design-documents/create-amazing-password-forms) %o @ http://localhost:24817/settings:1

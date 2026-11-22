@@ -1,0 +1,13 @@
+{
+  "baseUrl": "http://localhost:8080/v1",
+  "apiKey": "",
+  "model": "",
+  "systemPrompt": "",
+  "temperature": 0.7,
+  "maxTokens": 4096,
+  "webSearchEnabled": false,
+  "searxngUrl": "",
+  "thinkingLevel": "",
+  "aboutUser": "",
+  "connectionTested": false
+}

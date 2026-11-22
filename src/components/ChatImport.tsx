@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { importConversationFile } from "../lib/importConversation";
-import { FileDown, CircleCheck, TriangleAlert } from "lucide-react";
+import { FileDown } from "lucide-react";
 
-function ChatImport(props: { onImported: () => void }) {
+function ChatImport(props: { onImported: () => void; onResult: (message: string) => void }) {
   const [zone, setZone] = useState(false);
-  const [result, setResult] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,13 +32,13 @@ function ChatImport(props: { onImported: () => void }) {
       const file = transfer.files[0];
       void importConversationFile(file).then(
         (message) => {
-          setResult(message);
+          props.onResult(message);
           if (message === "") {
             props.onImported();
           }
         },
         () => {
-          setResult("Import failed - the file could not be read.");
+          props.onResult("Import failed - the file could not be read.");
         },
       );
     };
@@ -51,45 +50,21 @@ function ChatImport(props: { onImported: () => void }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (result === null) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      setResult(null);
-    }, 4000);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [result]);
-
   return (
-    <>
-      <div
-        ref={rootRef}
-        className={
-          "w-full h-10 rounded-lg border border-dashed border-muted mt-2 transition-colors " +
-          (zone ? "bg-hover" : "opacity-0")
-        }
-      >
-        {zone ? (
-          <div className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted">
-            <FileDown className="size-3.5" />
-            Drop a conversation .json here
-          </div>
-        ) : null}
-      </div>
-      {result !== null ? (
-        <div className={"flex items-center gap-2 px-2 py-1 text-xs " + (result === "" ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-400")}>
-          {result === "" ? (
-            <CircleCheck className="size-3.5 shrink-0" />
-          ) : (
-            <TriangleAlert className="size-3.5 shrink-0" />
-          )}
-          <span className="flex-1">{result === "" ? "Conversation imported." : result}</span>
+    <div
+      ref={rootRef}
+      className={
+        "w-full h-10 rounded-lg border border-dashed border-muted mt-2 transition-colors " +
+        (zone ? "bg-hover" : "opacity-0")
+      }
+    >
+      {zone ? (
+        <div className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted">
+          <FileDown className="size-3.5" />
+          Drop a conversation .json here
         </div>
       ) : null}
-    </>
+    </div>
   );
 }
 

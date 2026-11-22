@@ -1,0 +1,97 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - img "Thy Local Chat logo" [ref=e6]
+      - generic [ref=e7]: Thy Local Chat
+    - button "New chat" [ref=e8] [cursor=pointer]
+    - paragraph [ref=e13]: No conversations yet
+    - button "Show archived chats (0)" [ref=e14] [cursor=pointer]: Archived chats (0)
+    - button "Settings" [active] [ref=e18] [cursor=pointer]
+  - main [ref=e22]:
+    - generic [ref=e70]:
+      - generic [ref=e72]:
+        - generic [ref=e73]:
+          - button "Back to chat" [ref=e74] [cursor=pointer]
+          - heading "Settings" [level=1] [ref=e77]
+        - navigation "Settings sections" [ref=e78]:
+          - button "Connection" [ref=e79] [cursor=pointer]
+          - button "Model" [ref=e80] [cursor=pointer]
+          - button "Behavior" [ref=e81] [cursor=pointer]
+          - button "Generation" [ref=e82] [cursor=pointer]
+          - button "Backup" [ref=e83] [cursor=pointer]
+          - button "Danger zone" [ref=e84] [cursor=pointer]
+      - generic [ref=e85]:
+        - paragraph [ref=e86]: Everything stays in your browser. Changes are only stored when you press Save (or Ctrl+S).
+        - generic [ref=e87]:
+          - generic [ref=e88]:
+            - heading "Connection" [level=2] [ref=e89]
+            - paragraph [ref=e90]: The address of your local LLM server (OpenAI-compatible).
+          - generic [ref=e91]:
+            - generic [ref=e92]: Server address
+            - textbox "http://localhost:8080/v1" [ref=e93]
+          - generic [ref=e94]:
+            - generic [ref=e95]: API key
+            - generic [ref=e96]:
+              - textbox [ref=e97]
+              - button "Show API key" [ref=e98] [cursor=pointer]
+            - paragraph [ref=e102]: Optional. Stored only in this browser and sent only to the address above. Don't paste real cloud keys here.
+          - button "Test connection" [ref=e103] [cursor=pointer]
+        - generic [ref=e107]:
+          - generic [ref=e108]:
+            - heading "Model" [level=2] [ref=e109]
+            - paragraph [ref=e110]: No model yet. Test the connection to load the list.
+          - generic [ref=e111]:
+            - generic [ref=e112]: Model name
+            - textbox "e.g. qwen3.8-flash-next-coder-iq1_m" [ref=e113]
+            - paragraph [ref=e114]: Type the exact model id, or test the connection above to pick from a list.
+        - generic [ref=e115]:
+          - generic [ref=e116]:
+            - heading "Behavior" [level=2] [ref=e117]
+            - paragraph [ref=e118]: Instructions the model gets with every conversation.
+          - generic [ref=e119]:
+            - generic [ref=e120]: System prompt
+            - textbox [ref=e121]
+            - paragraph [ref=e122]: 0 characters. How the model should behave.
+          - generic [ref=e123]:
+            - generic [ref=e124]: About you
+            - textbox [ref=e125]
+            - paragraph [ref=e126]: Who you are, what to call you, background the model should remember.
+        - generic [ref=e127]:
+          - generic [ref=e128]:
+            - heading "Generation" [level=2] [ref=e129]
+            - paragraph [ref=e130]: Fine-tune how the model writes its replies.
+          - generic [ref=e131]:
+            - generic [ref=e132]:
+              - generic [ref=e133]: Temperature
+              - generic [ref=e134]: "0.7"
+            - slider [ref=e135] [cursor=pointer]: "0.7"
+            - generic [ref=e136]:
+              - generic [ref=e137]: "0"
+              - generic [ref=e138]: "2"
+            - paragraph [ref=e139]: Lower is more focused and predictable, higher is more creative.
+          - generic [ref=e140]:
+            - generic [ref=e141]:
+              - generic [ref=e142]: Max tokens
+              - generic [ref=e143]: 4,096
+            - slider [ref=e144] [cursor=pointer]: "4096"
+            - generic [ref=e145]:
+              - generic [ref=e146]: "256"
+              - generic [ref=e147]: 16,384
+            - paragraph [ref=e148]: The longest reply the model may write.
+        - generic [ref=e149]:
+          - generic [ref=e150]:
+            - heading "Backup & restore" [level=2] [ref=e151]
+            - paragraph [ref=e152]: Download your chats and settings, or restore them from a file.
+          - generic [ref=e153]:
+            - button "Download chats (.zip)" [ref=e154] [cursor=pointer]
+            - button "Download settings (.json)" [ref=e159] [cursor=pointer]
+            - button "Download everything (.zip)" [ref=e164] [cursor=pointer]
+          - button "Drop a backup file here" [ref=e170] [cursor=pointer]:
+            - generic: or click to choose a file
+          - paragraph [ref=e171]: Accepts thy-local-chat-settings.json, a single chat .json, or thy-local-chat-backup.zip. Chats whose id already exists are skipped.
+        - generic [ref=e172]:
+          - generic [ref=e173]:
+            - heading "Danger zone" [level=2] [ref=e174]
+            - paragraph [ref=e175]: Saved chats live only in this browser.
+          - button "Delete all saved chats" [ref=e176] [cursor=pointer]
+  - button "Switch to light mode" [ref=e62] [cursor=pointer]
