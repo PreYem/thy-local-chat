@@ -302,7 +302,7 @@ function Sidebar(props: {
         />
 
         {archivedView ? (
-          <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+          <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto rounded-lg border border-border bg-surface p-2">
             {archivedList.length === 0 ? (
               <p className="px-2 py-1 text-sm text-muted">No archived conversations</p>
             ) : (

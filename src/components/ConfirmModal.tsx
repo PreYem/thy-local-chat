@@ -5,7 +5,7 @@ import { Trash, TriangleAlert, Check } from "lucide-react";
 export const MODAL_ANIM_MS = 180;
 
 const panelBase =
-  "flex w-fit flex-col gap-3 rounded-xl border border-border bg-surface px-5 py-4 text-sm shadow-2xl";
+  "flex w-fit flex-col gap-4 rounded-xl border border-border bg-surface px-7 py-6 text-base shadow-2xl";
 
 function toneIconClass(tone: string): string {
   if (tone === "warn") {
@@ -29,12 +29,12 @@ function toneButtonClass(tone: string): string {
 
 function toneIcon(tone: string): ReactNode {
   if (tone === "warn") {
-    return <TriangleAlert className="size-4 shrink-0" />;
+    return <TriangleAlert className="size-5 shrink-0" />;
   }
   if (tone === "ok") {
-    return <Check className="size-4 shrink-0" />;
+    return <Check className="size-5 shrink-0" />;
   }
-  return <Trash className="size-4 shrink-0" />;
+  return <Trash className="size-5 shrink-0" />;
 }
 
 export function ConfirmModal(props: {
@@ -48,6 +48,7 @@ export function ConfirmModal(props: {
 }) {
   const done = useRef(false);
   const yesButtonRef = useRef<HTMLButtonElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (yesButtonRef.current !== null) {
@@ -86,8 +87,14 @@ export function ConfirmModal(props: {
 
   return (
     <div
-      className={"fixed inset-0 z-55 flex items-center justify-center bg-background/70 " + (closing ? "thy-banner-fade" : "thy-modal-backdrop")}
+      ref={backdropRef}
+      className={"fixed inset-0 z-55 cursor-pointer flex items-center justify-center bg-background/70 " + (closing ? "thy-banner-fade" : "thy-modal-backdrop")}
       style={animStyle}
+      onClick={(event) => {
+        if (event.target === backdropRef.current) {
+          decideNo();
+        }
+      }}
     >
       <div
         className={panelBase + " " + (closing ? "thy-modal-close" : "thy-modal-open")}
@@ -97,13 +104,13 @@ export function ConfirmModal(props: {
       >
         <div className="flex items-center gap-2">
           <span className={toneIconClass(props.tone)}>{toneIcon(props.tone)}</span>
-          <span className="flex-1">{props.message}</span>
+          <span className="flex-1 text-base font-medium text-foreground">{props.message}</span>
         </div>
-        <p className="text-xs text-muted">Enter confirms · Esc cancels</p>
-        <div className="flex items-center gap-2">
+        <p className="text-sm text-muted">This action is irreversible.</p>
+        <div className="flex items-center gap-3">
           <button
             ref={yesButtonRef}
-            className={"flex w-fit cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 " + toneButtonClass(props.tone)}
+            className={"flex w-fit cursor-pointer items-center gap-2 rounded-lg px-5 py-2.5 text-base font-medium text-white transition-opacity hover:opacity-90 " + toneButtonClass(props.tone)}
             type="button"
             onClick={decideYes}
           >
@@ -111,7 +118,7 @@ export function ConfirmModal(props: {
             {props.confirmLabel}
           </button>
           <button
-            className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2 text-sm text-foreground transition-colors hover:bg-hover"
+            className="flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-base text-foreground transition-colors hover:bg-hover"
             type="button"
             onClick={decideNo}
           >

@@ -87,7 +87,7 @@ function MobilePanel(props: {
             </div>
           )}
 
-          <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain">
+        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface p-2">
             {props.conversations.length === 0 ? <p className="px-2 py-1 text-sm text-muted">No conversations yet</p> : null}
             {regularList.length === 0 ? null : (
               <>
