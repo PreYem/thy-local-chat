@@ -239,6 +239,49 @@ body {
   }
 }
 
+.thy-modal-open {
+  animation: thy-modal-open 180ms ease-out backwards;
+}
+
+@keyframes thy-modal-open {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.thy-modal-backdrop {
+  animation: thy-modal-backdrop 180ms ease-out backwards;
+}
+
+@keyframes thy-modal-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.thy-modal-close {
+  animation: thy-modal-close 180ms ease-in forwards;
+}
+
+@keyframes thy-modal-close {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+}
+
 .thy-toast-in {
   animation: thy-toast-slide 300ms ease-out;
 }
@@ -290,6 +333,19 @@ body {
   }
 
   .thy-banner-fade {
+    animation: none;
+    opacity: 0;
+  }
+
+  .thy-modal-open {
+    animation: none;
+  }
+
+  .thy-modal-backdrop {
+    animation: none;
+  }
+
+  .thy-modal-close {
     animation: none;
     opacity: 0;
   }

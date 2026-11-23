@@ -17,6 +17,14 @@ import { ChatArea } from "./components/ChatArea";
 import { InputBar } from "./components/InputBar";
 import { SettingsPage } from "./components/SettingsPage";
 import { ThemeToggle } from "./components/ThemeToggle";
+import { ConfirmModal, MODAL_ANIM_MS } from "./components/ConfirmModal";
+
+type ConfirmModalState = {
+  message: string;
+  tone: string;
+  confirmLabel: string;
+  closingAt: number;
+};
 
 type ChatRecord = {
   id: string;
@@ -140,6 +148,56 @@ function App() {
       },
       TOAST_SLIDE_MS,
     );
+  };
+
+  const [confirmModal, setConfirmModal] = useState<ConfirmModalState | null>(null);
+  const confirmCallbacks = useRef(() => void 0);
+  const confirmAt = useRef(0);
+
+  const askConfirm = (message: string, tone: string, confirmLabel: string, onYes: () => void): void => {
+    if (confirmModal !== null && confirmModal.closingAt === 0) {
+      return;
+    }
+    confirmCallbacks.current = onYes;
+    confirmAt.current = Date.now();
+    setConfirmModal({ message: message, tone: tone, confirmLabel: confirmLabel, closingAt: 0 });
+  };
+
+  const closeConfirm = (): void => {
+    setConfirmModal(
+      (current) => {
+        return current === null || current.closingAt !== 0 ? current : { ...current, closingAt: Date.now() };
+      },
+    );
+    void window.setTimeout(
+      () => {
+        setConfirmModal(
+          (current) => {
+            if (current === null || current.closingAt === 0) {
+              return current;
+            }
+            return current.closingAt <= Date.now() - MODAL_ANIM_MS ? null : current;
+          },
+        );
+      },
+      MODAL_ANIM_MS,
+    );
+  };
+
+  const confirmYes = (): void => {
+    if (confirmModal === null || confirmModal.closingAt !== 0) {
+      return;
+    }
+    const callback = confirmCallbacks.current;
+    closeConfirm();
+    callback();
+  };
+
+  const confirmNo = (): void => {
+    if (confirmModal === null || confirmModal.closingAt !== 0) {
+      return;
+    }
+    closeConfirm();
   };
 
   const persist = (id: string, title: string, messages: ChatMessage[]): void => {
@@ -319,7 +377,7 @@ function App() {
     );
   };
 
-  const deleteChatById = (id: string): void => {
+  const performDeleteChat = (id: string): void => {
     if (chat != null && chat.id === id) {
       setChat(null);
       setErrorCard(null);
@@ -413,7 +471,7 @@ function App() {
         onToggleSettings={toggleSettings}
         onNewChat={startNewChat}
         onOpenConversation={openConversation}
-        onDeleteConversation={deleteChatById}
+        onDeleteConversation={(id) => askConfirm("Delete this chat permanently", "danger", "Yes, delete", () => void performDeleteChat(id))}
         onExportConversation={exportConversation}
         onRename={renameChatById}
         onTogglePin={togglePinChat}
@@ -423,7 +481,7 @@ function App() {
         notify={notify}
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {settingsView ? <SettingsPage onClose={toggleSettings} onCleared={clearAllChats} onChatsChanged={bumpChats} notify={notify} /> : null}
+        {settingsView ? <SettingsPage onClose={toggleSettings} onCleared={clearAllChats} onChatsChanged={bumpChats} notify={notify} onAskClear={(onYes) => askConfirm("Delete all chat history permanently", "danger", "Yes, delete all", onYes)} /> : null}
         {settingsView === false ? (
           <ChatArea
             messages={chat === null ? [] : chat.messages}
@@ -451,6 +509,17 @@ function App() {
         ) : null}
       </main>
       <ThemeToggle />
+      {confirmModal === null ? null : (
+        <ConfirmModal
+          message={confirmModal.message}
+          tone={confirmModal.tone}
+          confirmLabel={confirmModal.confirmLabel}
+          openAt={confirmAt.current}
+          closingAt={confirmModal.closingAt}
+          onYes={confirmYes}
+          onNo={confirmNo}
+        />
+      )}
       <Toast toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
