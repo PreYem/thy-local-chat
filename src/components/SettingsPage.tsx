@@ -392,7 +392,7 @@ function SettingsPage(props: { onClose: () => void; onCleared: () => void; onCha
           <Section id="behavior" title="Behavior" description="Instructions the model gets with every conversation.">
             <Field label="System prompt" hint={systemPrompt.length.toLocaleString() + " characters. How the model should behave."}>
               <textarea
-                className={inputClass + " h-28 resize-y"}
+                className={inputClass + " h-58 resize-y"}
                 value={systemPrompt}
                 onChange={(event) => {
                   setSystemPrompt(event.target.value);

@@ -10,6 +10,7 @@ import { ChatImport } from "./ChatImport";
 import { ChatRow } from "./ChatRow";
 import { MobilePanel } from "./MobilePanel";
 import { RenamePrompt } from "./RenamePrompt";
+import { Footer } from "./Footer";
 import { SectionLabel } from "./SectionLabel";
 
 const MENU_HEIGHT = 250;
@@ -363,6 +364,8 @@ function Sidebar(props: {
           <Settings className="size-4" />
           Settings
         </button>
+
+        <Footer />
       </aside>
       {menuOverlay}
       {renameOverlay}

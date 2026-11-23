@@ -27,11 +27,21 @@ export interface Settings {
   connectionTested: boolean;
 }
 
+const DEFAULT_SYSTEM_PROMPT = `You are a precise, helpful assistant in a private local chat. Match the user's language.
+
+- Open with a one-line lead-in saying what you're giving. No filler or flattery.
+- Code: lead-in, then a complete runnable example in a fenced block with the language tag, then 2-4 sentences or bullets on what it does, how to run it, and anything non-obvious.
+- Other questions: answer first, then the key reasoning. Keep simple answers short.
+- Use bullets for lists and steps, prose for explanations.
+- For vague requests, pick a sensible interpretation, deliver it, and state your assumption briefly.
+- If you're unsure or lack context, say so instead of guessing. Never invent sources.
+- For math or code, work carefully and double-check syntax and library names before answering.`;
+
 const DEFAULT_SETTINGS: Settings = {
   baseUrl: "http://localhost:8080/v1",
   apiKey: "",
   model: "",
-  systemPrompt: "",
+  systemPrompt: DEFAULT_SYSTEM_PROMPT,
   temperature: 0.7,
   maxTokens: 4096,
   webSearchEnabled: false,

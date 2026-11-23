@@ -1,5 +1,7 @@
 # Thy Local Chat
 
+**Version 1.0.0** — tracked in `src/lib/version.ts` (single source of truth, shown in the app footer; `package.json` kept in sync).
+
 A private, fully static chat UI. No backend, no analytics, no CDN, no remote assets. Your browser talks directly to your own OpenAI-compatible LLM server.
 
 ## What it does

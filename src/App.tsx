@@ -385,6 +385,9 @@ function App() {
     setChatListKey((c) => c + 1);
   };
 
+  const freshRef = useRef(chat === null);
+  const animAt = useRef(0);
+
   const clearAllChats = (): void => {
     setChat(null);
     setErrorCard(null);
@@ -397,6 +400,12 @@ function App() {
       () => void 0,
     );
   };
+
+  const freshNow = chat === null;
+  if (freshNow !== freshRef.current) {
+    freshRef.current = freshNow;
+    animAt.current = Date.now();
+  }
 
   return (
     <div className="relative flex h-dvh w-full items-stretch overflow-hidden flex-col md:flex-row bg-background text-foreground">
@@ -426,6 +435,7 @@ function App() {
             onRegenerate={regenerate}
             showReasoning={thinkingLevel !== ""}
             fresh={chat === null}
+            bannerOutAt={animAt.current}
           />
         ) : null}
         {settingsView === false ? (
@@ -436,6 +446,7 @@ function App() {
             canStop={streaming != null}
             onStop={() => abortRef.current()}
             fresh={chat === null}
+            animAt={animAt.current}
           />
         ) : null}
       </main>

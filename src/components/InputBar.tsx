@@ -10,6 +10,8 @@ const isTouch = (): boolean => window.matchMedia("(pointer: coarse)").matches;
 // Cap the textarea at 30% of the viewport on small screens so the keyboard never leaves no room for the chat.
 const maxTextareaHeight = (): number => Math.min(192, Math.round(window.innerHeight * 0.3));
 
+const INPUT_ANIM_MS = 300;
+
 function InputBar(props: {
   onSend: (text: string) => void;
   thinkingLevel: string;
@@ -17,7 +19,9 @@ function InputBar(props: {
   canStop?: boolean;
   onStop?: () => void;
   fresh?: boolean;
+  animAt?: number;
 }) {
+  const animElapsed = Date.now() - (props.animAt === undefined ? 0 : props.animAt);
   const activeModel = pickModel(loadSettings().model);
   const [text, setText] = useState("");
   const [touch] = useState(isTouch);
@@ -49,7 +53,10 @@ function InputBar(props: {
   };
 
   return (
-    <div className={`shrink-0 px-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] pt-2 ... sm:px-4 sm:pb-4 ...`}>
+    <div className={
+      (props.fresh === true ? "thy-input-fresh " : animElapsed < INPUT_ANIM_MS ? "thy-input-stow " : "") +
+      `shrink-0 px-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] pt-2 ... sm:px-4 sm:pb-4 ...`
+    } style={{ animationDelay: `-${Math.min(Math.max(animElapsed, 0), INPUT_ANIM_MS)}ms` }}>
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 rounded-2xl border border-border bg-surface p-2.5 shadow-sm transition-colors focus-within:border-muted sm:p-3">
         <textarea
           ref={textareaRef}

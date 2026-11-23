@@ -3,7 +3,7 @@ import { renderMarkdown } from "../lib/markdown";
 import { CopyButton } from "./CopyButton";
 
 const actionButtonClass =
-  "flex w-fit cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-foreground";
+  "flex w-fit cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] text-muted transition-colors hover:bg-hover hover:text-foreground";
 
 export function MessageRenderer(props: { role: string; content: string; reasoning: string; onRegenerate?: () => void }) {
   const { onRegenerate } = props;
@@ -14,8 +14,8 @@ export function MessageRenderer(props: { role: string; content: string; reasonin
         <div className="w-fit max-w-[85%] rounded-2xl border border-border bg-surface px-4 py-2.5">
           <pre className="whitespace-pre-wrap wrap-break-word bg-transparent font-sans text-sm text-foreground">{props.content}</pre>
         </div>
-        <div className="thy-actions flex items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-          <CopyButton text={props.content} className={actionButtonClass} ariaLabel="Copy prompt" />
+        <div className="thy-actions flex items-center">
+          <CopyButton text={props.content} className={actionButtonClass} iconClassName="size-3" ariaLabel="Copy prompt" />
         </div>
       </div>
     );
@@ -36,11 +36,11 @@ export function MessageRenderer(props: { role: string; content: string; reasonin
 
       {props.content !== "" ? <div className="md-block">{renderMarkdown(props.content)}</div> : null}
 
-      <div className="thy-actions flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-        <CopyButton text={props.content} />
+      <div className="thy-actions flex items-center gap-1">
+        <CopyButton text={props.content} className={actionButtonClass} iconClassName="size-3" />
         {onRegenerate != null ? (
           <button className={actionButtonClass} type="button" aria-label="Regenerate" onClick={onRegenerate}>
-            <Repeat className="size-3.5" />
+            <Repeat className="size-3" />
             Regenerate
           </button>
         ) : null}
