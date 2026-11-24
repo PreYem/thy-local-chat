@@ -1,7 +1,7 @@
 import { chatStream } from "./llmClient";
 import type { ChatMessage, ToolCall } from "./llmClient";
 import { WEB_SEARCH_TOOL, parseSearchQuery, webSearch } from "./webSearch";
-import { TITLE_DIRECTIVE, extractTitleLine, hideTitleLine } from "./autoRename";
+import { TITLE_DIRECTIVE, extractTitleLine, fallbackTitle, hideTitleLine } from "./autoRename";
 
 const MAX_TOOL_ROUNDS = 5;
 
@@ -146,7 +146,7 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
     if (result.content !== "" || (!thinkingOff && result.reasoning !== "")) {
       if (options.titleDirective) {
         const titleLine = extractTitleLine(result.content);
-        options.onTitle(titleLine.title);
+        options.onTitle(titleLine.title ?? fallbackTitle(titleLine.stripped));
         appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, titleLine.stripped));
       } else {
         appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, result.content));
