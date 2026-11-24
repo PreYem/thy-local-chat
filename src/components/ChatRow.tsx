@@ -131,7 +131,7 @@ function ChatRow(props: {
           props.onPin();
         }}
       >
-        <Pin className={"size-3.5 " + (props.conversation.pinned && " rotate-45 fill-current ")} />
+        <Pin className={"size-3.5 " + (props.conversation.pinned === true && "rotate-45 fill-current")} />
       </button>
       <button
         className={dotsClass}

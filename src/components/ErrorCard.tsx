@@ -13,7 +13,7 @@ export function ErrorCard(props: { hints: string[]; message: string }) {
         })}
       </ul>
       {props.message !== "" ? (
-        <pre className="bg-transparent whitespace-pre-wrap break-words text-xs text-rose-800 dark:text-rose-300">
+        <pre className="bg-transparent whitespace-pre-wrap wrap-break-word text-xs text-rose-800 dark:text-rose-300">
           {props.message}
         </pre>
       ) : null}
