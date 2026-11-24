@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { listConversations } from "../lib/storage";
 import type { Conversation } from "../lib/storage";
@@ -9,7 +9,8 @@ import { ChatMenu } from "./ChatMenu";
 import { ChatImport } from "./ChatImport";
 import { ChatRow } from "./ChatRow";
 import { MobilePanel } from "./MobilePanel";
-import { RenamePrompt } from "./RenamePrompt";
+import { RenameModal } from "./RenamePrompt";
+import { MODAL_ANIM_MS } from "./ConfirmModal";
 import { Footer } from "./Footer";
 import { SectionLabel } from "./SectionLabel";
 
@@ -32,7 +33,8 @@ function Sidebar(props: {
 }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [menu, setMenu] = useState<MenuState | null>(null);
-  const [renaming, setRenaming] = useState<MenuState | null>(null);
+  const [renameState, setRenameState] = useState<{ id: string; openAt: number; closingAt: number } | null>(null);
+  const renameRef = useRef<{ id: string; openAt: number; closingAt: number } | null>(null);
   const [listRefresh, setListRefresh] = useState(0);
   const [archivedView, setArchivedView] = useState(false);
   const [narrow, setNarrow] = useState(window.matchMedia("(max-width: 767px)").matches);
@@ -96,7 +98,7 @@ function Sidebar(props: {
       setListOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && renameState === null) {
         close();
       }
     };
@@ -110,7 +112,7 @@ function Sidebar(props: {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = previousOverflow;
     };
-  }, [listOpen]);
+  }, [listOpen, renameState === null]);
 
   const openMenu = (id: string, row: HTMLElement) => {
     if (menu !== null && menu.id === id) {
@@ -131,7 +133,21 @@ function Sidebar(props: {
   };
 
   const menuConversation = menu === null ? null : (conversations.find((c) => c.id === menu.id) ?? null);
-  const renamingConversation = renaming === null ? null : (conversations.find((c) => c.id === renaming.id) ?? null);
+  const renamingConversation = renameState === null ? null : (conversations.find((c) => c.id === renameState.id) ?? null);
+  renameRef.current = renameState;
+
+  const closeRename = (): void => {
+    if (renameState === null || renameState.closingAt !== 0) {
+      return;
+    }
+    const closingAt = Date.now();
+    setRenameState({ id: renameState.id, openAt: renameState.openAt, closingAt });
+    window.setTimeout(() => {
+      if (renameRef.current !== null && renameRef.current.closingAt === closingAt) {
+        setRenameState(null);
+      }
+    }, MODAL_ANIM_MS);
+  };
 
   const pinnedList = conversations.filter((c) => c.pinned === true).sort((a, b) => (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0));
   const archivedList = conversations.filter((c) => c.archived === true);
@@ -177,7 +193,7 @@ function Sidebar(props: {
           props.onExportConversation(menu.id);
         }}
         onRename={() => {
-          setRenaming(menu);
+          setRenameState({ id: menu.id, openAt: Date.now(), closingAt: 0 });
         }}
         onPin={() => {
           props.onTogglePin(menu.id);
@@ -195,19 +211,17 @@ function Sidebar(props: {
     ) : null;
 
   const renameOverlay =
-    renaming !== null && renamingConversation !== null ? (
-      <RenamePrompt
-        left={renaming.left}
-        top={renaming.rectTop}
-        width={renaming.width}
+    renameState !== null && renamingConversation !== null ? (
+      <RenameModal
         currentTitle={renamingConversation.title}
+        openAt={renameState.openAt}
+        closingAt={renameState.closingAt}
+        initialId={renameState.id}
         onCommit={(title) => {
-          props.onRename(renaming.id, title);
-          setRenaming(null);
+          props.onRename(renameState.id, title);
+          closeRename();
         }}
-        onCancel={() => {
-          setRenaming(null);
-        }}
+        onCancel={closeRename}
       />
     ) : null;
 
