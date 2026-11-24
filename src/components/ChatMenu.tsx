@@ -35,7 +35,11 @@ function ChatMenu(props: {
       <div
         className="fixed z-40 flex flex-col gap-0.5 rounded-lg border border-border bg-surface p-1 text-xs shadow-xl"
         role="menu"
-        style={props.state.flipUp ? { left: props.state.left, width: props.state.width, bottom: props.state.bottom } : { left: props.state.left, width: props.state.width, top: props.state.top }}
+        style={
+          props.state.flipUp
+            ? { left: props.state.left, width: props.state.width, bottom: props.state.bottom }
+            : { left: props.state.left, width: props.state.width, top: props.state.top }
+        }
       >
         <span
           className={
@@ -70,18 +74,7 @@ function ChatMenu(props: {
           <Pencil className="size-3.5" />
           Rename
         </button>
-        <button
-          className={menuItemClass}
-          type="button"
-          role="menuitem"
-          onClick={() => {
-            props.onPin();
-            props.onClose();
-          }}
-        >
-          <Pin className="size-3.5" />
-          {props.conversation.pinned === true ? "Unpin" : "Pin"}
-        </button>
+
         <button
           className={menuItemClass}
           type="button"

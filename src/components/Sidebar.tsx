@@ -27,6 +27,8 @@ function Sidebar(props: {
   currentId: string;
   listKey: number;
   notify: (text: string, icon: ReactNode, tone: string) => void;
+  titleTypingId: string;
+  titleTypingAt: number;
 }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [menu, setMenu] = useState<MenuState | null>(null);
@@ -144,22 +146,26 @@ function Sidebar(props: {
   };
 
   const row = (conversation: Conversation, kind: "pinned" | "regular" | "archived") => {
-    return ChatRow({
-      conversation: conversation,
-      kind: kind,
-      active: conversation.id === props.currentId,
-      targeted: menu !== null && menu.id === conversation.id,
-      touch: narrow,
-      onOpen: () => {
-        props.onOpenConversation(conversation.id);
-      },
-      onArchive: () => {
-        props.onToggleArchive(conversation.id);
-      },
-      onOpenMenu: (rowElement: HTMLElement) => {
-        openMenu(conversation.id, rowElement);
-      },
-    });
+    return (
+      <ChatRow
+        key={conversation.id}
+        conversation={conversation}
+        kind={kind}
+        active={conversation.id === props.currentId}
+        targeted={menu !== null && menu.id === conversation.id}
+        touch={narrow}
+        typingAt={props.titleTypingId === conversation.id ? props.titleTypingAt : 0}
+        onOpen={() => {
+          props.onOpenConversation(conversation.id);
+        }}
+        onPin={() => {
+          props.onTogglePin(conversation.id);
+        }}
+        onOpenMenu={(rowElement: HTMLElement) => {
+          openMenu(conversation.id, rowElement);
+        }}
+      />
+    );
   };
 
   const menuOverlay =
@@ -240,8 +246,10 @@ function Sidebar(props: {
             archivedView={archivedView}
             currentId={props.currentId}
             menuId={menu === null ? "" : menu.id}
+            titleTypingId={props.titleTypingId}
+            titleTypingAt={props.titleTypingAt}
             onOpenConversation={props.onOpenConversation}
-            onToggleArchive={props.onToggleArchive}
+            onTogglePin={props.onTogglePin}
             onOpenMenu={openMenu}
             onToggleSettings={() => {
               if (listOpen) {
@@ -279,7 +287,7 @@ function Sidebar(props: {
   return (
     <>
       {/* Slightly narrower on tablets so the chat area keeps room. */}
-      <aside className="flex h-full w-56 shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-3 lg:w-64">
+      <aside className="flex h-full w-61.5 shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-3 lg:w-70.5">
         <div className="flex items-center gap-2 px-2 py-1">
           <img className="size-6 shrink-0 rounded-md" src="/thy_local_chat_logo.png" alt="Thy Local Chat logo" />
           <span className="min-w-0 truncate font-semibold text-foreground">Thy Local Chat</span>

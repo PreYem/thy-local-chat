@@ -11,6 +11,7 @@ export interface Conversation {
   pinnedAt?: number;
   archived?: boolean;
   archivedAt?: number;
+  autoTitled?: boolean;
 }
 
 export interface Settings {
@@ -194,6 +195,7 @@ export async function renameConversation(id: string, title: string): Promise<boo
     const updated: Conversation = {
       ...(current as Conversation),
       title: title,
+      autoTitled: true,
     };
     await db.put(STORE, updated);
     return true;

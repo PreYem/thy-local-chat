@@ -44,6 +44,9 @@ export function conversationFrom(data: unknown): Conversation | null {
     record.archived = true;
     record.archivedAt = typeof archivedAt === "number" ? archivedAt : Date.now();
   }
+  if ((data as Conversation).autoTitled === true) {
+    record.autoTitled = true;
+  }
   return record;
 }
 

@@ -1,5 +1,9 @@
-import { MessageSquareText, Pin, Archive, MoreHorizontal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { MessageSquareText, Pin, MoreHorizontal, Archive, Dot } from "lucide-react";
 import type { Conversation } from "../lib/storage";
+
+const TYPE_DELAY_MS = 300;
+const FRESH_MS = 2000;
 
 function ChatRow(props: {
   conversation: Conversation;
@@ -7,10 +11,60 @@ function ChatRow(props: {
   active: boolean;
   targeted: boolean;
   touch: boolean;
+  typingAt: number;
   onOpen: () => void;
-  onArchive: () => void;
+  onPin: () => void;
   onOpenMenu: (row: HTMLElement) => void;
 }) {
+  const title = props.conversation.title;
+
+  const reduceMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isFresh = (): boolean => props.typingAt > 0 && Date.now() - props.typingAt < FRESH_MS;
+
+  // null = show the full title, number = characters typed so far
+  const [count, setCount] = useState<number | null>(() => (!reduceMotion && isFresh() && title.length > 0 ? 0 : null));
+  const timerRef = useRef<number | null>(null);
+  const startedForRef = useRef<string | null>(null);
+
+  const stopTimer = (): void => {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  // Start the animation once per title change, using our own clock.
+  useEffect(() => {
+    if (reduceMotion || title.length === 0 || !isFresh()) {
+      return;
+    }
+    if (startedForRef.current === title) {
+      return;
+    }
+    startedForRef.current = title;
+    stopTimer();
+    const perChar = Math.max(25, Math.min(55, 1800 / Math.max(1, title.length)));
+    const start = Date.now();
+    setCount(0);
+    timerRef.current = window.setInterval(() => {
+      const typed = Math.floor((Date.now() - start - TYPE_DELAY_MS) / perChar);
+      if (typed >= title.length) {
+        stopTimer();
+        setCount(null);
+      } else {
+        setCount(Math.max(0, typed));
+      }
+    }, 30);
+  }, [title, props.typingAt]);
+
+  // Clean up on unmount (also resets the guard so StrictMode re-runs work).
+  useEffect(() => {
+    return () => {
+      stopTimer();
+      startedForRef.current = null;
+    };
+  }, []);
+
   const rowClass =
     "group flex items-center rounded-md transition-colors " +
     (props.targeted
@@ -21,36 +75,41 @@ function ChatRow(props: {
 
   const dotsClass =
     "mr-1 flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity hover:text-foreground focus-visible:opacity-100 " +
-    (props.touch
-      ? "size-10 opacity-100 "
-      : "p-1 ") +
-    (props.targeted ? "text-foreground opacity-100" : props.active ? "text-muted opacity-100" : props.touch ? "" : "text-muted opacity-0 group-hover:opacity-100");
+    (props.touch ? "size-10 opacity-100 " : "p-1 ") +
+    (props.targeted
+      ? "text-foreground opacity-100"
+      : props.active
+        ? "text-muted opacity-100"
+        : props.touch
+          ? ""
+          : "text-muted opacity-0 group-hover:opacity-100");
 
-  const leadingIcon =
-    props.kind === "pinned" ? (
-      <Pin className="size-3.5 shrink-0" />
-    ) : props.kind === "archived" ? (
-      <Archive className="size-3.5 shrink-0" />
-    ) : (
-      <MessageSquareText className="size-3.5 shrink-0" />
-    );
+  const typing = count !== null;
+  const shown = typing ? title.slice(0, count) : title;
+
+  const titleNode = (
+    <span className="flex min-w-0 items-center">
+      <span className="truncate">{shown}</span>
+      {typing ? <span className="thy-caret ml-px inline-block h-4 w-0.5 shrink-0 bg-foreground" /> : null}
+    </span>
+  );
 
   return (
-    <div key={props.conversation.id} className={rowClass}>
+    <div className={rowClass}>
       <button
         className={
-          "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm " +
-          (props.active ? "font-medium" : "")
+          "flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs " + (props.active ? "font-medium" : "")
         }
         type="button"
-        title={props.conversation.title}
+        title={title}
         aria-current={props.active ? "true" : undefined}
+        aria-label={title}
         onClick={() => {
           props.onOpen();
         }}
       >
-        {leadingIcon}
-        <span className="truncate">{props.conversation.title}</span>
+        <Dot className={"size-4"} />
+        {titleNode}
       </button>
       <button
         className={
@@ -58,18 +117,18 @@ function ChatRow(props: {
           (props.touch ? "size-10" : "p-1")
         }
         type="button"
-        title={props.kind === "archived" ? "Unarchive chat" : "Archive chat"}
-        aria-label={props.kind === "archived" ? "Unarchive chat" : "Archive chat"}
+        title={props.conversation.pinned === true ? "Unpin chat" : "Pin chat"}
+        aria-label={props.conversation.pinned === true ? "Unpin chat" : "Pin chat"}
         onClick={() => {
-          props.onArchive();
+          props.onPin();
         }}
       >
-        <Archive className="size-3.5" />
+        <Pin className={"size-3.5 " + (props.conversation.pinned && " rotate-45 fill-current ")} />
       </button>
       <button
         className={dotsClass}
         type="button"
-        aria-label={"Actions for " + props.conversation.title}
+        aria-label={"Actions for " + title}
         aria-haspopup="menu"
         aria-expanded={props.targeted}
         onClick={(event) => {

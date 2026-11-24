@@ -13,34 +13,40 @@ function MobilePanel(props: {
   currentId: string;
   menuId: string;
   onOpenConversation: (id: string) => void;
-  onToggleArchive: (id: string) => void;
+  onTogglePin: (id: string) => void;
   onOpenMenu: (id: string, row: HTMLElement) => void;
   onToggleSettings: () => void;
   onToggleArchived: () => void;
   onImportFile: (file: File) => void;
   onClose: () => void;
+  titleTypingId: string;
+  titleTypingAt: number;
 }) {
   const pinnedList = props.conversations.filter((c) => c.pinned === true).sort((a, b) => (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0));
   const archivedList = props.conversations.filter((c) => c.archived === true);
   const regularList = props.conversations.filter((c) => c.pinned !== true && c.archived !== true);
 
   const row = (conversation: Conversation, kind: "pinned" | "regular" | "archived") => {
-    return ChatRow({
-      conversation: conversation,
-      kind: kind,
-      active: conversation.id === props.currentId,
-      targeted: props.menuId === conversation.id,
-      touch: true,
-      onOpen: () => {
-        props.onOpenConversation(conversation.id);
-      },
-      onArchive: () => {
-        props.onToggleArchive(conversation.id);
-      },
-      onOpenMenu: (rowElement: HTMLElement) => {
-        props.onOpenMenu(conversation.id, rowElement);
-      },
-    });
+    return (
+      <ChatRow
+        key={conversation.id}
+        conversation={conversation}
+        kind={kind}
+        active={conversation.id === props.currentId}
+        targeted={props.menuId === conversation.id}
+        touch={true}
+        typingAt={props.titleTypingId === conversation.id ? props.titleTypingAt : 0}
+        onOpen={() => {
+          props.onOpenConversation(conversation.id);
+        }}
+        onPin={() => {
+          props.onTogglePin(conversation.id);
+        }}
+        onOpenMenu={(rowElement: HTMLElement) => {
+          props.onOpenMenu(conversation.id, rowElement);
+        }}
+      />
+    );
   };
 
   return (

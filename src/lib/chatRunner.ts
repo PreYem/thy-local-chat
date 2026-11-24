@@ -1,6 +1,7 @@
 import { chatStream } from "./llmClient";
 import type { ChatMessage, ToolCall } from "./llmClient";
 import { WEB_SEARCH_TOOL, parseSearchQuery, webSearch } from "./webSearch";
+import { TITLE_DIRECTIVE, extractTitleLine, hideTitleLine } from "./autoRename";
 
 const MAX_TOOL_ROUNDS = 5;
 
@@ -16,6 +17,8 @@ export interface RunOptions {
   searxngUrl: string;
   thinkingLevel: string;
   aboutUser: string;
+  titleDirective: boolean;
+  onTitle: (title: string | null) => void;
   onPaint: (reasoning: string, content: string) => void;
   onTool: (query: string) => void;
   onToolDone: () => void;
@@ -45,6 +48,9 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
     const noThink = "Do not think or reason step by step. Give your first response directly, with no internal reasoning at all.";
     systemText = systemText === "" ? noThink : `${systemText}\n\n${noThink}`;
   }
+  if (options.titleDirective) {
+    systemText = systemText === "" ? TITLE_DIRECTIVE : `${systemText}\n\n${TITLE_DIRECTIVE}`;
+  }
   if (systemText !== "") {
     working.push({ role: "system", content: systemText });
   }
@@ -60,7 +66,7 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
     let content = "";
     let lastPaint = 0;
     const paint = () => {
-      options.onPaint(reasoning, content);
+      options.onPaint(reasoning, options.titleDirective ? hideTitleLine(content) : content);
     };
     const note = (now: number): boolean => {
       if (now - lastPaint < 180) {
@@ -99,7 +105,7 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
 
     if (result.aborted === true) {
       if (content !== "" || reasoning !== "") {
-        appended.push(assistantMessage(reasoning, content));
+        appended.push(assistantMessage(reasoning, options.titleDirective ? hideTitleLine(content) : content));
       }
       options.onDone(appended);
       return;
@@ -138,7 +144,13 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
       return;
     }
     if (result.content !== "" || (!thinkingOff && result.reasoning !== "")) {
-      appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, result.content));
+      if (options.titleDirective) {
+        const titleLine = extractTitleLine(result.content);
+        options.onTitle(titleLine.title);
+        appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, titleLine.stripped));
+      } else {
+        appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, result.content));
+      }
     }
     options.onDone(appended);
     return;

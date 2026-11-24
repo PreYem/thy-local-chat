@@ -1,7 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import type { ChatMessage } from "./lib/llmClient";
 import { connectionIssueHints, pickModel } from "./lib/llmClient";
-import { saveConversation, getConversation, nextConversationId, deleteConversation, clearAllConversations, renameConversation, togglePin, toggleArchive } from "./lib/storage";
+import {
+  saveConversation,
+  getConversation,
+  nextConversationId,
+  deleteConversation,
+  clearAllConversations,
+  renameConversation,
+  togglePin,
+  toggleArchive,
+} from "./lib/storage";
 import { loadSettings, saveSettings } from "./lib/storage";
 import { browserCanceledHints, noModelHints } from "./lib/errorHints";
 import type { Settings } from "./lib/storage";
@@ -30,6 +39,7 @@ type ChatRecord = {
   id: string;
   title: string;
   messages: ChatMessage[];
+  autoTitled?: boolean;
 };
 
 type StreamInfo = {
@@ -53,16 +63,36 @@ function App() {
   const [errorCard, setErrorCard] = useState<ErrorInfo | null>(null);
   const [toolCard, setToolCard] = useState<ToolInfo | null>(null);
   const abortRef = useRef<() => void>(() => undefined);
+  const streamTokenRef = useRef(0);
+  const autoTitledRef = useRef(false);
+  const chatIdRef = useRef("");
+  const titleTypingIdRef = useRef("");
+  const titleTypingAtRef = useRef(0);
+  autoTitledRef.current = chat != null && chat.autoTitled === true;
+  chatIdRef.current = chat == null ? "" : chat.id;
   const [settingsView, setSettingsView] = useState(window.location.pathname.indexOf("/settings") >= 0);
 
   const goHome = (): void => {
-    history.pushState(null, "", "/");
+    window.history.pushState(null, "", "/");
   };
   const goToSettings = (): void => {
-    history.pushState(null, "", "/settings");
+    window.history.pushState(null, "", "/settings");
   };
   const goToChat = (id: string): void => {
-    history.pushState(null, "", `/chat/${encodeURIComponent(id)}`);
+    window.history.pushState(null, "", `/chat/${encodeURIComponent(id)}`);
+  };
+
+  const cancelStream = (): void => {
+    streamTokenRef.current = 0;
+    const stop = abortRef.current;
+    abortRef.current = () => undefined;
+    try {
+      stop();
+    } catch {
+      // ignore abort errors
+    }
+    setStreaming(null);
+    setToolCard(null);
   };
 
   const chatPathMatch = window.location.pathname.match(/^\/chat\/(.+)$/);
@@ -75,11 +105,68 @@ function App() {
     void getConversation(chatIdFromPath).then(
       (found) => {
         if (found != null) {
-          setChat({ id: found.id, title: found.title, messages: found.messages });
+          setChat({ id: found.id, title: found.title, messages: found.messages, autoTitled: found.autoTitled === true });
         }
       },
       () => void 0,
     );
+  }, []);
+
+  // Back / forward button support
+  useEffect(() => {
+    const onPop = (): void => {
+      const path = window.location.pathname;
+      if (path.indexOf("/settings") >= 0) {
+        setSettingsView(true);
+        return;
+      }
+      setSettingsView(false);
+      const match = path.match(/^\/chat\/(.+)$/);
+      if (match === null) {
+        streamTokenRef.current = 0;
+        const stop = abortRef.current;
+        abortRef.current = () => undefined;
+        try {
+          stop();
+        } catch {
+          // ignore
+        }
+        setStreaming(null);
+        setToolCard(null);
+        setErrorCard(null);
+        setChat(null);
+        return;
+      }
+      const id = decodeURIComponent(match[1]);
+      if (id === chatIdRef.current) {
+        return;
+      }
+      streamTokenRef.current = 0;
+      const stop = abortRef.current;
+      abortRef.current = () => undefined;
+      try {
+        stop();
+      } catch {
+        // ignore
+      }
+      setStreaming(null);
+      setToolCard(null);
+      setErrorCard(null);
+      void getConversation(id).then(
+        (found) => {
+          if (found != null) {
+            setChat({ id: found.id, title: found.title, messages: found.messages, autoTitled: found.autoTitled === true });
+          } else {
+            setChat(null);
+          }
+        },
+        () => void 0,
+      );
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+    };
   }, []);
 
   const toggleSettings = (): void => {
@@ -104,54 +191,35 @@ function App() {
   const notify = (text: string, icon: ReactNode, tone: string): void => {
     toastSeq.current = toastSeq.current + 1;
     const id = toastSeq.current;
-    setToasts(
-      (list) => {
-        const next = list.concat([{ id: id, text: text, icon: icon, tone: tone, out: false, birth: Date.now(), outAt: 0 }]);
-        return next.length > TOAST_MAX ? next.slice(next.length - TOAST_MAX) : next;
-      },
-    );
-    void window.setTimeout(
-      () => {
-        setToasts(
-          (list) => {
-            return list.map((item) => item.id === id ? { ...item, out: true, outAt: Date.now() } : item);
-          },
-        );
-      },
-      TOAST_MS,
-    );
-    void window.setTimeout(
-      () => {
-        setToasts(
-          (list) => {
-            return list.filter((item) => item.id !== id);
-          },
-        );
-      },
-      TOAST_MS + TOAST_SLIDE_MS,
-    );
+    setToasts((list) => {
+      const next = list.concat([{ id: id, text: text, icon: icon, tone: tone, out: false, birth: Date.now(), outAt: 0 }]);
+      return next.length > TOAST_MAX ? next.slice(next.length - TOAST_MAX) : next;
+    });
+    void window.setTimeout(() => {
+      setToasts((list) => {
+        return list.map((item) => (item.id === id ? { ...item, out: true, outAt: Date.now() } : item));
+      });
+    }, TOAST_MS);
+    void window.setTimeout(() => {
+      setToasts((list) => {
+        return list.filter((item) => item.id !== id);
+      });
+    }, TOAST_MS + TOAST_SLIDE_MS);
   };
 
   const dismissToast = (id: number): void => {
-    setToasts(
-      (list) => {
-        return list.map((item) => item.id === id ? { ...item, out: true, outAt: Date.now() } : item);
-      },
-    );
-    void window.setTimeout(
-      () => {
-        setToasts(
-          (list) => {
-            return list.filter((item) => item.id !== id);
-          },
-        );
-      },
-      TOAST_SLIDE_MS,
-    );
+    setToasts((list) => {
+      return list.map((item) => (item.id === id ? { ...item, out: true, outAt: Date.now() } : item));
+    });
+    void window.setTimeout(() => {
+      setToasts((list) => {
+        return list.filter((item) => item.id !== id);
+      });
+    }, TOAST_SLIDE_MS);
   };
 
   const [confirmModal, setConfirmModal] = useState<ConfirmModalState | null>(null);
-  const confirmCallbacks = useRef(() => void 0);
+  const confirmCallbacks = useRef<() => void>(() => void 0);
   const confirmAt = useRef(0);
 
   const askConfirm = (message: string, tone: string, confirmLabel: string, onYes: () => void): void => {
@@ -164,24 +232,15 @@ function App() {
   };
 
   const closeConfirm = (): void => {
-    setConfirmModal(
-      (current) => {
-        return current === null || current.closingAt !== 0 ? current : { ...current, closingAt: Date.now() };
-      },
-    );
-    void window.setTimeout(
-      () => {
-        setConfirmModal(
-          (current) => {
-            if (current === null || current.closingAt === 0) {
-              return current;
-            }
-            return current.closingAt <= Date.now() - MODAL_ANIM_MS ? null : current;
-          },
-        );
-      },
-      MODAL_ANIM_MS,
-    );
+    setConfirmModal((current) => {
+      return current === null || current.closingAt !== 0 ? current : { ...current, closingAt: Date.now() };
+    });
+    void window.setTimeout(() => {
+      setConfirmModal((current) => {
+        // Remove the modal once the close animation has finished.
+        return current === null || current.closingAt === 0 ? current : null;
+      });
+    }, MODAL_ANIM_MS);
   };
 
   const confirmYes = (): void => {
@@ -200,7 +259,7 @@ function App() {
     closeConfirm();
   };
 
-  const persist = (id: string, title: string, messages: ChatMessage[]): void => {
+  const persist = (id: string, title: string, messages: ChatMessage[], markTitled: boolean): void => {
     void getConversation(id).then(
       (found) => {
         void saveConversation({
@@ -211,8 +270,9 @@ function App() {
           messages: messages,
           pinned: found === undefined ? undefined : found.pinned,
           pinnedAt: found === undefined ? undefined : found.pinnedAt,
-          archived: undefined,
-          archivedAt: undefined,
+          archived: found === undefined ? undefined : found.archived,
+          archivedAt: found === undefined ? undefined : found.archivedAt,
+          autoTitled: markTitled === true ? true : found === undefined ? undefined : found.autoTitled,
         }).then(() => {
           setChatListKey((current) => current + 1);
         });
@@ -223,6 +283,11 @@ function App() {
 
   const runStream = (id: string, title: string, history: ChatMessage[], settings: Settings): void => {
     const streamId = Date.now();
+    streamTokenRef.current = streamId;
+    const isCurrent = (): boolean => streamTokenRef.current === streamId;
+    const hasAssistantYet = history.some((entry) => entry.role === "assistant");
+    const titleDirective = hasAssistantYet === false && autoTitledRef.current !== true;
+    let autoTitle: string | null = null;
     void chatRun({
       baseUrl: settings.baseUrl,
       apiKey: settings.apiKey,
@@ -236,21 +301,40 @@ function App() {
       searxngUrl: settings.searxngUrl,
       thinkingLevel: thinkingLevel,
       onPaint: (reasoning: string, content: string) => {
+        if (!isCurrent()) {
+          return;
+        }
         setStreaming({ id: streamId, reasoning: reasoning, content: content });
       },
       onTool: (query: string) => {
+        if (!isCurrent()) {
+          return;
+        }
         setToolCard({ query: query });
       },
       onToolDone: () => {
+        if (!isCurrent()) {
+          return;
+        }
         setToolCard(null);
       },
       onNote: (text: string) => {
+        if (!isCurrent()) {
+          return;
+        }
         setErrorCard({ hints: [text], message: "" });
       },
       onProvideAbort: (stop: () => void) => {
+        if (!isCurrent()) {
+          return;
+        }
         abortRef.current = stop;
       },
       onDone: (appended: ChatMessage[]) => {
+        if (!isCurrent()) {
+          return;
+        }
+        streamTokenRef.current = 0;
         setStreaming(null);
         abortRef.current = () => undefined;
         setToolCard(null);
@@ -258,10 +342,26 @@ function App() {
           return;
         }
         const finalMessages = history.concat(appended);
-        setChat({ id: id, title: title, messages: finalMessages });
-        persist(id, title, finalMessages);
+        const hasAssistant = finalMessages.some((entry) => entry.role === "assistant");
+        const attempt = titleDirective === true && hasAssistant === true;
+        const newTitle = attempt === true && autoTitle !== null ? autoTitle : title;
+        if (attempt === true && autoTitle !== null) {
+          titleTypingIdRef.current = id;
+          titleTypingAtRef.current = Date.now();
+        }
+        setChat({
+          id: id,
+          title: newTitle,
+          messages: finalMessages,
+          autoTitled: attempt === true || autoTitledRef.current === true ? true : undefined,
+        });
+        persist(id, newTitle, finalMessages, attempt);
       },
       onError: (message: string) => {
+        if (!isCurrent()) {
+          return;
+        }
+        streamTokenRef.current = 0;
         setStreaming(null);
         abortRef.current = () => undefined;
         setToolCard(null);
@@ -270,6 +370,10 @@ function App() {
           return;
         }
         setErrorCard({ hints: connectionIssueHints(settings.baseUrl), message: message });
+      },
+      titleDirective: titleDirective,
+      onTitle: (chatTitle: string | null) => {
+        autoTitle = chatTitle;
       },
     });
   };
@@ -287,14 +391,14 @@ function App() {
       setErrorCard({ hints: noModelHints(), message: "" });
       return;
     }
-    const history = chat === null ? [] : chat.messages;
-    const withUser = history.concat([{ role: "user", content: trimmed }]);
+    const prior = chat === null ? [] : chat.messages;
+    const withUser = prior.concat([{ role: "user", content: trimmed }]);
     const autoTitle = trimmed.length > 48 ? `${trimmed.slice(0, 48)}...` : trimmed;
     const go = (id: string, title: string): void => {
       setErrorCard(null);
-      setChat({ id: id, title: title, messages: withUser });
+      setChat({ id: id, title: title, messages: withUser, autoTitled: chat === null ? undefined : chat.autoTitled });
       goToChat(id);
-      persist(id, title, withUser);
+      persist(id, title, withUser, false);
       runStream(id, title, withUser, settings);
     };
     if (chat !== null) {
@@ -319,29 +423,32 @@ function App() {
     if (activeModel(settings) === "") {
       return;
     }
-    const history = messages.slice(0, index);
+    const prior = messages.slice(0, index);
     const id = chat.id;
     const title = chat.title;
-    setChat({ id: id, title: title, messages: history });
-    persist(id, title, history);
-    runStream(id, title, history, settings);
+    setErrorCard(null);
+    setChat({ id: id, title: title, messages: prior, autoTitled: chat.autoTitled });
+    persist(id, title, prior, false);
+    runStream(id, title, prior, settings);
   };
 
   const startNewChat = (): void => {
+    cancelStream();
+    setErrorCard(null);
     setChat(null);
     setSettingsView(false);
     goHome();
   };
 
   const openConversation = (id: string): void => {
+    cancelStream();
     setErrorCard(null);
-    setStreaming(null);
     setSettingsView(false);
     goToChat(id);
     void getConversation(id).then(
       (found) => {
         if (found != null) {
-          setChat({ id: found.id, title: found.title, messages: found.messages });
+          setChat({ id: found.id, title: found.title, messages: found.messages, autoTitled: found.autoTitled === true });
         }
       },
       () => void 0,
@@ -379,9 +486,10 @@ function App() {
 
   const performDeleteChat = (id: string): void => {
     if (chat != null && chat.id === id) {
+      cancelStream();
       setChat(null);
       setErrorCard(null);
-      setStreaming(null);
+      goHome();
     }
     void deleteConversation(id).then(
       () => {
@@ -394,7 +502,7 @@ function App() {
 
   const renameChatById = (id: string, title: string): void => {
     if (chat != null && chat.id === id) {
-      setChat({ id: id, title: title, messages: chat.messages });
+      setChat({ id: id, title: title, messages: chat.messages, autoTitled: true });
     }
     void renameConversation(id, title).then(
       () => {
@@ -429,7 +537,7 @@ function App() {
         void getConversation(id).then(
           (found) => {
             if (found !== undefined) {
-              notify(found.archived === true ? "Chat Archived" : "Chat Unarchived", <Archive className="size-4" />, "ok");
+              notify(found.archived === true ? "Chat archived." : "Chat unarchived.", <Archive className="size-4" />, "ok");
             }
           },
           () => void 0,
@@ -447,9 +555,9 @@ function App() {
   const animAt = useRef(0);
 
   const clearAllChats = (): void => {
+    cancelStream();
     setChat(null);
     setErrorCard(null);
-    setStreaming(null);
     void clearAllConversations().then(
       () => {
         setChatListKey((c) => c + 1);
@@ -471,7 +579,7 @@ function App() {
         onToggleSettings={toggleSettings}
         onNewChat={startNewChat}
         onOpenConversation={openConversation}
-        onDeleteConversation={(id) => askConfirm("Delete this chat permanently", "danger", "Yes, delete", () => void performDeleteChat(id))}
+        onDeleteConversation={(id) => askConfirm("Delete this chat permanently?", "danger", "Yes, delete", () => performDeleteChat(id))}
         onExportConversation={exportConversation}
         onRename={renameChatById}
         onTogglePin={togglePinChat}
@@ -479,9 +587,19 @@ function App() {
         currentId={chat === null ? "" : chat.id}
         listKey={chatListKey}
         notify={notify}
+        titleTypingId={titleTypingIdRef.current}
+        titleTypingAt={titleTypingAtRef.current}
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {settingsView ? <SettingsPage onClose={toggleSettings} onCleared={clearAllChats} onChatsChanged={bumpChats} notify={notify} onAskClear={(onYes) => askConfirm("Delete all chat history permanently", "danger", "Yes, delete all", onYes)} /> : null}
+        {settingsView ? (
+          <SettingsPage
+            onClose={toggleSettings}
+            onCleared={clearAllChats}
+            onChatsChanged={bumpChats}
+            notify={notify}
+            onAskClear={(onYes) => askConfirm("Delete all chat history permanently?", "danger", "Yes, delete all", onYes)}
+          />
+        ) : null}
         {settingsView === false ? (
           <ChatArea
             messages={chat === null ? [] : chat.messages}
