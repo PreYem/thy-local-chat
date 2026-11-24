@@ -102,34 +102,33 @@ function ChatArea(props: {
     stickRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM_PX;
   };
 
-  // Follow the bottom whenever the content grows or changes height.
-  // This includes streaming tokens and expanding code blocks.
+  // Ease the view toward the bottom instead of jumping, so the user bubble
+  // glides up smoothly while the assistant streams its reply.
   useEffect(() => {
     const scroller = scrollRef.current;
-    const content = contentRef.current;
 
-    if (scroller === null || content === null || typeof ResizeObserver === "undefined") {
+    if (scroller === null) {
       return;
     }
 
-    const observer = new ResizeObserver(() => {
-      if (stickRef.current) {
-        scroller.scrollTop = scroller.scrollHeight;
+    const tick = window.setInterval(() => {
+      if (stickRef.current === false) {
+        return;
       }
-    });
-
-    observer.observe(content);
+      const max = scroller.scrollHeight - scroller.clientHeight;
+      if (max > scroller.scrollTop) {
+        scroller.scrollTop = scroller.scrollTop + Math.max(4, Math.ceil((max - scroller.scrollTop) / 6));
+      }
+    }, 100);
 
     return () => {
-      observer.disconnect();
+      window.clearInterval(tick);
     };
   }, []);
 
-  // Sending a message always jumps to the bottom.
+  // Sending a message re-arms the follow (no instant jump).
   useEffect(() => {
-    const node = scrollRef.current;
-
-    if (node === null || showOnboarding) {
+    if (showOnboarding) {
       return;
     }
 
@@ -137,7 +136,6 @@ function ChatArea(props: {
 
     if (last !== null && last.role === "user") {
       stickRef.current = true;
-      node.scrollTop = node.scrollHeight;
     }
   }, [props.messages, showOnboarding]);
 
