@@ -84,6 +84,17 @@ function ChatRow(props: {
           ? ""
           : "text-muted opacity-0 group-hover:opacity-100");
 
+  const pinClass =
+    "mr-1 flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity hover:text-foreground focus-visible:opacity-100 " +
+    (props.touch ? "size-10 opacity-100 " : "p-1 ") +
+    (props.targeted
+      ? "text-foreground opacity-100"
+      : props.active
+        ? "text-muted opacity-100"
+        : props.touch
+          ? ""
+          : "text-muted opacity-0 group-hover:opacity-100");
+
   const typing = count !== null;
   const shown = typing ? title.slice(0, count) : title;
 
@@ -112,10 +123,7 @@ function ChatRow(props: {
         {titleNode}
       </button>
       <button
-        className={
-          "mr-1 flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors text-muted hover:bg-hover hover:text-foreground " +
-          (props.touch ? "size-10" : "p-1")
-        }
+        className={pinClass}
         type="button"
         title={props.conversation.pinned === true ? "Unpin chat" : "Pin chat"}
         aria-label={props.conversation.pinned === true ? "Unpin chat" : "Pin chat"}
