@@ -40,6 +40,27 @@ The browser enforces CORS between the page and your LLM server. If the connectio
 
 Vite 8, React 18, Tailwind CSS v4 (CSS-first, `src/index.css`), TypeScript throughout, lucide-react icons, react-markdown + remark-gfm + rehype-highlight, idb. State via `useState` only; every source file kept small.
 
+## Graphify (knowledge graph)
+
+This repo ships a pre-built knowledge graph in `graphify-out/` so an AI agent can answer codebase questions from a scoped subgraph instead of grepping/reading many files — that's how token usage stays low. Only `graph.json` and `GRAPH_REPORT.md` are committed; the local build cache (`cache/`, `manifest.json`, `.graphify_*`) is gitignored.
+
+### Fresh clone — get it working again
+
+The cache/manifest aren't in git, so a new machine re-extracts from scratch on the first run. To rebuild:
+
+```
+uv tool install graphifyy        # or: pip install graphifyy   (no API key needed for code)
+graphify .                       # full build: AST for code (free), semantic for docs
+```
+
+Then the graph is live in `graphify-out/` and the agent's fast path (graph.json exists → query it) kicks in automatically.
+
+### Daily use — reduce tokens
+
+- After editing code, run `graphify update .` (AST-only, free, fast) to keep nodes current.
+- Ask questions with `graphify query "<question>"` (scoped subgraph, token-capped) instead of raw grep/read. Also `graphify path "A" "B"` and `graphify explain "<concept>"`.
+- New/changed files fold in automatically on the next `update`/`--update`; you don't have to tell the agent about them.
+
 ## Privacy
 
 The site only ever requests: your LLM server address and (opt-in) your SearXNG URL. All data is local.
