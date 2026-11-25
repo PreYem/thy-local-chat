@@ -62,6 +62,8 @@ There is no Express anymore. The external LLM server (user's own, e.g. 127.0.0.1
 
 ## Decisions so far
 
+- Artifacts (2026-11-25): ALL browser-MCP screenshots, logs, snapshots go in gitignored `.playwright-mcp/` (already the MCP server's default output dir); when saving a NAMED screenshot, always prefix the filename with `.playwright-mcp/` (explicit names resolve against the workspace root otherwise). Root-level check PNGs moved there.
+- Browser MCP (2026-11-25): global opencode.jsonc playwright server switched from `--browser msedge` to `--browser firefox --executable-path "C:\Program Files\LibreWolf\librewolf.exe"` (user uses Librewolf, hates Chrome/Edge); takes effect on next opencode restart.
 - Ports: uncommon set 24817 (vite dev) / 24417 (vite preview); the old Express ports 24301/24300 are gone with the backend. Added dev-win.bat at project root on 5173 by explicit user request (port hardcoded inside the .bat; not an npm script).
 - React pinned to 18 (^18.3.1) because React 19 removed ReactDOM.render; mount via ReactDOM.render(<App />, #app-root div from index.html); entry is src/main.tsx (was .ts - renamed because ReactDOM.render(<App />) needs JSX; calling App() directly broke useState - "Invalid hook call").
 - Vite pinned ^8 (with @vitejs/plugin-react ^6.3.0, whose peer requires vite ^8). Vite 8 ignores top-level port/strictPort/proxy - they must live in the `server: { ... }` group in vite.config.ts.
