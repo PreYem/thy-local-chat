@@ -4,3 +4,10 @@ dist/
 vite-dev.log
 vite-dev-err.log
 .playwright-mcp/
+
+# graphify: keep the committed graph + report tracked, ignore local build cache/intermediates
+graphify-out/cache/
+graphify-out/manifest.json
+graphify-out/cost.json
+graphify-out/graph.html
+graphify-out/.graphify_*
