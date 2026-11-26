@@ -239,6 +239,19 @@ body {
   }
 }
 
+.thy-banner-in {
+  animation: thy-banner-in 300ms ease-out backwards;
+}
+
+@keyframes thy-banner-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .thy-modal-open {
   animation: thy-modal-open 180ms ease-out backwards;
 }
@@ -352,6 +365,10 @@ body {
 
   .thy-caret {
     display: none;
+  }
+
+  .thy-banner-in {
+    animation: none;
   }
 }
 

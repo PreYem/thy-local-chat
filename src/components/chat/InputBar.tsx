@@ -20,9 +20,8 @@ function InputBar(props: {
   onStop?: () => void;
   fresh?: boolean;
   animAt?: number;
+  onboarding?: boolean;
 }) {
-  const animElapsed = Date.now() - (props.animAt === undefined ? 0 : props.animAt);
-  const activeModel = pickModel(loadSettings().model);
   const [text, setText] = useState("");
   const [touch] = useState(isTouch);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -37,6 +36,15 @@ function InputBar(props: {
     node.style.height = "auto";
     node.style.height = `${Math.min(node.scrollHeight, maxTextareaHeight())}px`;
   }, [text]);
+
+  if (props.onboarding === true) {
+    return null;
+  }
+
+  const activeModel = pickModel(loadSettings().model);
+  const animElapsed = Date.now() - (props.animAt === undefined ? 0 : props.animAt);
+  const freshLift = props.fresh === true;
+  const liftElapsed = animElapsed;
 
   const send = (): void => {
     if (empty || stopping) {
@@ -54,9 +62,9 @@ function InputBar(props: {
 
   return (
     <div className={
-      (props.fresh === true ? "thy-input-fresh " : animElapsed < INPUT_ANIM_MS ? "thy-input-stow " : "") +
+      (freshLift ? "thy-input-fresh " : animElapsed < INPUT_ANIM_MS ? "thy-input-stow " : "") +
       `shrink-0 px-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] pt-2 ... sm:px-4 sm:pb-4 ...`
-    } style={{ animationDelay: `-${Math.min(Math.max(animElapsed, 0), INPUT_ANIM_MS)}ms` }}>
+    } style={{ animationDelay: `-${Math.min(Math.max(liftElapsed, 0), INPUT_ANIM_MS)}ms` }}>
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 rounded-2xl border border-border bg-surface p-2.5 shadow-sm transition-colors focus-within:border-muted sm:p-3">
         <textarea
           ref={textareaRef}

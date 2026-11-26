@@ -552,6 +552,21 @@ function App() {
   const freshRef = useRef(chat === null);
   const animAt = useRef(0);
 
+  // App-owned connection state (plan #21): sole source of truth for onboarding.
+  // A saved connection -> connected on the very first frame: no card, input present.
+  const connectedRef = useRef(loadSettings().connectionTested === true);
+  const connectedAtRef = useRef(0);
+  const onboardOutAtRef = useRef(0);
+  const [connectionKey, setConnectionKey] = useState(0);
+
+  const onConnectionSaved = (): void => {
+    connectedRef.current = true;
+    connectedAtRef.current = Date.now();
+    onboardOutAtRef.current = Date.now();
+    animAt.current = Date.now();
+    setConnectionKey((c) => c + 1);
+  };
+
   const clearAllChats = (): void => {
     cancelStream();
     setChat(null);
@@ -598,6 +613,9 @@ function App() {
         fresh={chat === null}
         animAt={animAt.current}
         bannerOutAt={animAt.current}
+        onboarding={connectedRef.current === false}
+        connectedAt={connectedAtRef.current}
+        onboardOutAt={onboardOutAtRef.current}
         thinkingLevel={thinkingLevel}
         showReasoning={thinkingLevel !== ""}
         onSend={sendUser}
@@ -609,6 +627,7 @@ function App() {
         onChatsChanged={bumpChats}
         onAskClear={(onYes) => askConfirm("Delete all chat history permanently?", "danger", "Yes, delete all", onYes)}
         notify={notify}
+        onConnectionSaved={onConnectionSaved}
       />
       <ThemeToggle />
       {confirmModal === null ? null : (

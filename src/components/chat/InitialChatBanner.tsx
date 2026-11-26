@@ -22,20 +22,24 @@ const kbdClass = "rounded-md border border-border bg-background px-1.5 py-0.5 fo
 
 const BANNER_FADE_MS = 300;
 
-function InitialChatBanner(props: { fadingAt?: number }) {
+function InitialChatBanner(props: { fadingAt?: number; enteredAt?: number }) {
   const fadingElapsed = props.fadingAt === undefined ? BANNER_FADE_MS + 1 : Date.now() - props.fadingAt;
   const fading = fadingElapsed < BANNER_FADE_MS;
+  const enterElapsed = props.enteredAt === undefined || props.enteredAt === 0 ? BANNER_FADE_MS + 1 : Date.now() - props.enteredAt;
+  const entering = enterElapsed < BANNER_FADE_MS;
   return (
     <section
       aria-label="Privacy and local AI information"
       className={
         "relative isolate w-full overflow-hidden rounded-2xl border border-border bg-linear-to-br from-surface to-hover/40 p-4 shadow-sm sm:p-6 " +
-        (fading ? "thy-banner-fade" : "")
+        (fading ? "thy-banner-fade" : entering ? "thy-banner-in" : "")
       }
       style={
         fading
           ? { animationDelay: `-${Math.min(fadingElapsed, BANNER_FADE_MS)}ms` }
-          : undefined
+          : entering
+            ? { animationDelay: `-${Math.min(enterElapsed, BANNER_FADE_MS)}ms` }
+            : undefined
       }
     >
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 size-64 rounded-full bg-emerald-500/10 blur-3xl" />

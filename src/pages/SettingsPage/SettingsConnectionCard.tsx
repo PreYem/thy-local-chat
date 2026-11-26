@@ -22,7 +22,7 @@ export function SettingsConnectionCard(props: {
           className={inputClass}
           type="text"
           value={props.baseUrl}
-          placeholder="http://localhost:8080/v1"
+          placeholder="localhost:3000/v1"
           onChange={(event) => {
             props.setBaseUrl(event.target.value);
           }}

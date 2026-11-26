@@ -39,7 +39,7 @@ const DEFAULT_SYSTEM_PROMPT = `You are a precise, helpful assistant in a private
 - For math or code, work carefully and double-check syntax and library names before answering.`;
 
 const DEFAULT_SETTINGS: Settings = {
-  baseUrl: "http://localhost:8080/v1",
+  baseUrl: "",
   apiKey: "",
   model: "",
   systemPrompt: DEFAULT_SYSTEM_PROMPT,

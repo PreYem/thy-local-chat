@@ -1,12 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import type { ChatMessage } from "../../lib/llmClient";
-import { listModels, normalizeBaseUrl } from "../../lib/llmClient";
 import { testConnection } from "../../lib/connection";
-import { loadSettings, saveSettings } from "../../lib/storage";
+import { loadSettings } from "../../lib/storage";
 import type { Settings } from "../../lib/storage";
 import { OnboardingCard } from "./OnboardingCard";
 import { InitialChatBanner } from "./InitialChatBanner";
-import { ConnectionAlert } from "./ConnectionAlert";
 import { ErrorCard } from "./ErrorCard";
 import { MessageRenderer } from "./MessageRenderer";
 import { StreamingMessage } from "./StreamingMessage";
@@ -47,6 +45,10 @@ function ChatArea(props: {
   showReasoning: boolean;
   fresh?: boolean;
   bannerOutAt?: number;
+  onboarding: boolean;
+  connectedAt: number;
+  onboardOutAt: number;
+  onConnectionSaved: () => void;
 }) {
   const [cardState, setCardState] = useState<CardState>({
     settings: loadSettings(),
@@ -55,42 +57,12 @@ function ChatArea(props: {
     hints: [],
   });
 
-  const [autoToast, setAutoToast] = useState(false);
-
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
 
-  const showOnboarding = cardState.settings.connectionTested === false;
-  const showBanner = props.fresh === true && showOnboarding === false;
-
-  useEffect(() => {
-    const saved = loadSettings();
-
-    void listModels(saved.baseUrl, saved.apiKey).then(
-      () => {
-        if (saved.connectionTested === false) {
-          const tested: Settings = {
-            ...saved,
-            baseUrl: normalizeBaseUrl(saved.baseUrl),
-            connectionTested: true,
-          };
-
-          void saveSettings(tested);
-
-          setCardState((current) => {
-            return {
-              ...current,
-              settings: tested,
-            };
-          });
-        }
-      },
-      () => {
-        setAutoToast(true);
-      },
-    );
-  }, []);
+  const showOnboarding = props.onboarding === true;
+  const showBanner = props.fresh === true && props.onboarding === false;
 
   const onScroll = (): void => {
     const node = scrollRef.current;
@@ -139,7 +111,7 @@ function ChatArea(props: {
     }
   }, [props.messages, showOnboarding]);
 
-  const runTest = (url: string, apiKey: string) => {
+  const setTesting = (): void => {
     setCardState((current) => {
       return {
         ...current,
@@ -148,11 +120,48 @@ function ChatArea(props: {
         hints: [],
       };
     });
+  };
+
+  // Test button: probe the endpoint and list its models. Never saves, never
+  // marks connectionTested - the onboarding screen stays.
+  const runTest = (url: string, apiKey: string) => {
+    setTesting();
+
+    const saved0 = loadSettings();
+    const key = apiKey === "" ? saved0.apiKey : apiKey;
+
+    void testConnection(url, key, false, (ok, models, hints) => {
+      setCardState((current) => {
+        if (ok) {
+          return {
+            ...current,
+            status: "ok",
+            models,
+          };
+        }
+
+        return {
+          ...current,
+          status: "fail",
+          hints,
+        };
+      });
+    });
+  };
+
+  // Save button: probe and, on success, persist (connectionTested -> true),
+  // which hides onboarding and shows the welcome banner.
+  const runSave = (url: string, apiKey: string) => {
+    setTesting();
 
     const saved0 = loadSettings();
     const key = apiKey === "" ? saved0.apiKey : apiKey;
 
     void testConnection(url, key, true, (ok, models, hints, tested) => {
+      if (ok && tested != null) {
+        props.onConnectionSaved();
+      }
+
       setCardState((current) => {
         if (ok && tested != null) {
           return {
@@ -184,7 +193,7 @@ function ChatArea(props: {
           }
         >
           {/* Fresh chat welcome banner (fades out for BANNER window when chat starts) */}
-          {showBanner ? <InitialChatBanner /> : null}
+          {showBanner ? <InitialChatBanner enteredAt={props.connectedAt} /> : null}
           {showBanner === false && showOnboarding === false && props.bannerOutAt != null && Date.now() - props.bannerOutAt < 300 ? (
             <InitialChatBanner fadingAt={props.bannerOutAt} />
           ) : null}
@@ -198,6 +207,21 @@ function ChatArea(props: {
               models={cardState.models}
               hints={cardState.hints}
               onTest={runTest}
+              onSave={runSave}
+            />
+          ) : null}
+
+          {/* Onboarding fade-out window (card fades away for 300ms after Save) */}
+          {showOnboarding === false && props.onboardOutAt != null && props.onboardOutAt !== 0 && Date.now() - props.onboardOutAt < 300 ? (
+            <OnboardingCard
+              baseUrl={cardState.settings.baseUrl}
+              apiKey={cardState.settings.apiKey}
+              status={cardState.status}
+              models={cardState.models}
+              hints={cardState.hints}
+              onTest={runTest}
+              onSave={runSave}
+              fadingAt={props.onboardOutAt}
             />
           ) : null}
 
@@ -245,9 +269,6 @@ function ChatArea(props: {
           {showOnboarding === false && props.error != null ? <ErrorCard hints={props.error.hints} message={props.error.message} /> : null}
         </div>
       </div>
-
-      {/* Connection notification */}
-      {showOnboarding === false && autoToast && cardState.status !== "ok" ? <ConnectionAlert baseUrl={cardState.settings.baseUrl} /> : null}
     </div>
   );
 }

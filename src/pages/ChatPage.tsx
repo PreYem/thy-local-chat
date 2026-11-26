@@ -29,6 +29,9 @@ function ChatPage(props: {
   fresh: boolean;
   animAt: number;
   bannerOutAt: number;
+  onboarding: boolean;
+  connectedAt: number;
+  onboardOutAt: number;
   thinkingLevel: string;
   showReasoning: boolean;
   onSend: (text: string) => void;
@@ -40,6 +43,7 @@ function ChatPage(props: {
   onChatsChanged: () => void;
   onAskClear: (onYes: () => void) => void;
   notify: (text: string, icon: ReactNode, tone: string) => void;
+  onConnectionSaved: () => void;
 }) {
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -64,6 +68,10 @@ function ChatPage(props: {
           showReasoning={props.showReasoning}
           fresh={props.fresh}
           bannerOutAt={props.bannerOutAt}
+          onboarding={props.onboarding}
+          connectedAt={props.connectedAt}
+          onboardOutAt={props.onboardOutAt}
+          onConnectionSaved={props.onConnectionSaved}
         />
       ) : null}
       {props.settingsView === false ? (
@@ -75,6 +83,7 @@ function ChatPage(props: {
           onStop={props.onStop}
           fresh={props.fresh}
           animAt={props.animAt}
+          onboarding={props.onboarding}
         />
       ) : null}
     </main>
