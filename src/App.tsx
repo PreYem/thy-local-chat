@@ -663,6 +663,16 @@ function App() {
     generatingByStream[streamId] = streams[streamId].id;
   }
 
+  const viewedStream = chat === null || streams[chat.id] == null ? null : streams[chat.id];
+  const statusText =
+    viewedStream === null
+      ? ""
+      : viewedStream.content !== ""
+        ? "Answering"
+        : viewedStream.reasoning !== ""
+          ? "Thinking"
+          : "Reading the prompt";
+
   return (
     <div className="relative flex h-dvh w-full items-stretch overflow-hidden flex-col md:flex-row bg-background text-foreground">
       <Sidebar
@@ -688,6 +698,8 @@ function App() {
         error={errorCard}
         tool={chat !== null && toolCards[chat.id] != null ? toolCards[chat.id] : null}
         canStop={chat !== null && streams[chat.id] != null}
+        status={statusText}
+        statusAt={viewedStream === null ? 0 : viewedStream.id}
         fresh={chat === null}
         animAt={animAt.current}
         bannerOutAt={animAt.current}

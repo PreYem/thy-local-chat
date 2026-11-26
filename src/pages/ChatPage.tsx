@@ -26,6 +26,8 @@ function ChatPage(props: {
   error: ErrorInfo | null;
   tool: ToolInfo | null;
   canStop: boolean;
+  status: string;
+  statusAt: number;
   fresh: boolean;
   animAt: number;
   bannerOutAt: number;
@@ -79,8 +81,8 @@ function ChatPage(props: {
           onSend={props.onSend}
           thinkingLevel={props.thinkingLevel}
           onThinking={props.onThinking}
-          canStop={props.canStop}
-          onStop={props.onStop}
+          status={props.status}
+          statusAt={props.statusAt}
           fresh={props.fresh}
           animAt={props.animAt}
           onboarding={props.onboarding}

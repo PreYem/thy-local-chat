@@ -102,15 +102,15 @@
     "semantic_hash": "e8b2d2fdd83bf7a2125376b3c7430647"
   },
   "src/App.tsx": {
-    "mtime": 1795722546.1374729,
-    "seen": 1795722589.9714398,
-    "ast_hash": "117cf929586af0db3e9b97f48e94c12d",
+    "mtime": 1795729465.6342666,
+    "seen": 1795729490.0621715,
+    "ast_hash": "a14676bb803c42a3d1b3917626e2e0ba",
     "semantic_hash": ""
   },
   "src/lib/autoRename.ts": {
-    "mtime": 1795727838.593079,
-    "seen": 1795728422.4512131,
-    "ast_hash": "c5e723688652a7461e49139d9c6ee783",
+    "mtime": 1795729326.276472,
+    "seen": 1795729490.0622382,
+    "ast_hash": "a8e691ee2674f7947f8201f8dd510aa1",
     "semantic_hash": ""
   },
   "src/lib/backup.ts": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "src/components/sidebar/ChatRow.tsx": {
-    "mtime": 1795728404.3504722,
-    "seen": 1795728422.4511938,
-    "ast_hash": "606c91a5ec51502180ab244bb9c39e0e",
+    "mtime": 1795728558.6830935,
+    "seen": 1795729490.0622225,
+    "ast_hash": "051fc4171b93c0cb537598be87e970f1",
     "semantic_hash": ""
   },
   "src/components/sidebar/Footer.tsx": {

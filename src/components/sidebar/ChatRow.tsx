@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageSquareText, Pin, MoreHorizontal, Archive, Dot, Loader } from "lucide-react";
+import { Pin, MoreHorizontal, Dot, Loader, LoaderPinwheel } from "lucide-react";
 import type { Conversation } from "../../lib/storage";
 
 const TYPE_DELAY_MS = 300;
@@ -109,7 +109,7 @@ function ChatRow(props: {
         className="thy-spinner ml-1 shrink-0 inline-block size-3.5"
         style={{ animationDelay: `-${(Date.now() - props.generatingAt) % SPIN_MS}ms` }}
       >
-        <Loader className="size-3.5 text-muted" />
+        <LoaderPinwheel className="size-3.5 text-muted" />
       </span>
     ) : null;
 

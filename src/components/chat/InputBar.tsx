@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUp, Loader } from "lucide-react";
 import { pickModel } from "../../lib/llmClient";
 import { ThinkingPicker } from "./ThinkingPicker";
 import { loadSettings } from "../../lib/storage";
@@ -16,8 +16,8 @@ function InputBar(props: {
   onSend: (text: string) => void;
   thinkingLevel: string;
   onThinking: (level: string) => void;
-  canStop?: boolean;
-  onStop?: () => void;
+  status?: string;
+  statusAt?: number;
   fresh?: boolean;
   animAt?: number;
   onboarding?: boolean;
@@ -26,7 +26,8 @@ function InputBar(props: {
   const [touch] = useState(isTouch);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const empty = text.trim() === "";
-  const stopping = props.canStop === true;
+  const status = props.status ?? "";
+  const working = status !== "";
 
   useEffect(() => {
     const node = textareaRef.current;
@@ -47,7 +48,7 @@ function InputBar(props: {
   const liftElapsed = animElapsed;
 
   const send = (): void => {
-    if (empty || stopping) {
+    if (empty || working) {
       return;
     }
     const node = textareaRef.current;
@@ -103,15 +104,17 @@ function InputBar(props: {
             <ThinkingPicker level={props.thinkingLevel} onSet={props.onThinking} />
           </div>
 
-          {stopping ? (
-            <button
-              className="flex size-11 md:size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90"
-              type="button"
-              aria-label="Stop generating"
-              onClick={() => props.onStop?.()}
-            >
-              <Square className="size-4 fill-current" />
-            </button>
+          {working ? (
+            <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
+              <span
+                aria-hidden="true"
+                className="mr-1 inline-block size-4 thy-spinner"
+                style={{ animationDelay: `-${(Date.now() - (props.statusAt ?? 0)) % 900}ms` }}
+              >
+                <Loader className="size-4 text-muted" />
+              </span>
+              {status}
+            </span>
           ) : (
             <button
               className="flex size-11 md:size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30"
