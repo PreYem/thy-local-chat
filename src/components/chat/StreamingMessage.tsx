@@ -1,6 +1,6 @@
 import { Brain, ChevronDown, SquareStop } from "lucide-react";
-import { closeOpenFences, renderMarkdown } from "../lib/markdown";
-import { useSmoothText } from "../lib/useSmoothText";
+import { closeOpenFences, renderMarkdown } from "./markdown";
+import { useSmoothText } from "../../lib/useSmoothText";
 
 export function StreamingMessage(props: {
   reasoning: string;

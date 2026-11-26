@@ -38,5 +38,5 @@ export function ThemeProvider(props: { children: () => unknown }) {
 
   currentThemeState = { theme: theme, toggleTheme: toggleTheme };
 
-  return <>{props.children()}</>;
+  return props.children();
 }

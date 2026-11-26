@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { importConversationFile } from "../lib/importConversation";
+import { importConversationFile } from "../../lib/importConversation";
 import { FileDown } from "lucide-react";
 
 function ChatImport(props: { onImported: () => void; onResult: (message: string) => void }) {

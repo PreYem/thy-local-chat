@@ -1,8 +1,8 @@
 import { Settings, Archive, MessageSquareText, Pin, X } from "lucide-react";
-import type { Conversation } from "../lib/storage";
+import type { Conversation } from "../../lib/storage";
 import { ChatRow } from "./ChatRow";
 import { SectionLabel } from "./SectionLabel";
-import { DropFile } from "./DropFile";
+import { DropFile } from "../global/DropFile";
 
 const sectionButton =
   "flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-hover";

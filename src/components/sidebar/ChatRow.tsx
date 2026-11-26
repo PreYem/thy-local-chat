@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageSquareText, Pin, MoreHorizontal, Archive, Dot } from "lucide-react";
-import type { Conversation } from "../lib/storage";
+import type { Conversation } from "../../lib/storage";
 
 const TYPE_DELAY_MS = 300;
 const FRESH_MS = 2000;
@@ -85,7 +85,7 @@ function ChatRow(props: {
           : "text-muted opacity-0 group-hover:opacity-100");
 
   const pinClass =
-    "mr-1 flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity hover:text-foreground focus-visible:opacity-100 " +
+    "ml-1 flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity hover:text-foreground focus-visible:opacity-100 " +
     (props.touch ? "size-10 opacity-100 " : "p-1 ") +
     (props.targeted
       ? "text-foreground opacity-100"

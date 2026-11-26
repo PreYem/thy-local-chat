@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from "react";
-import type { ChatMessage } from "../lib/llmClient";
-import { listModels, normalizeBaseUrl } from "../lib/llmClient";
-import { testConnection } from "../lib/connection";
-import { loadSettings, saveSettings } from "../lib/storage";
-import type { Settings } from "../lib/storage";
+import type { ChatMessage } from "../../lib/llmClient";
+import { listModels, normalizeBaseUrl } from "../../lib/llmClient";
+import { testConnection } from "../../lib/connection";
+import { loadSettings, saveSettings } from "../../lib/storage";
+import type { Settings } from "../../lib/storage";
 import { OnboardingCard } from "./OnboardingCard";
 import { InitialChatBanner } from "./InitialChatBanner";
-import { ConnectionToast } from "./ConnectionToast";
+import { ConnectionAlert } from "./ConnectionAlert";
 import { ErrorCard } from "./ErrorCard";
 import { MessageRenderer } from "./MessageRenderer";
 import { StreamingMessage } from "./StreamingMessage";
@@ -247,7 +247,7 @@ function ChatArea(props: {
       </div>
 
       {/* Connection notification */}
-      {showOnboarding === false && autoToast && cardState.status !== "ok" ? <ConnectionToast baseUrl={cardState.settings.baseUrl} /> : null}
+      {showOnboarding === false && autoToast && cardState.status !== "ok" ? <ConnectionAlert baseUrl={cardState.settings.baseUrl} /> : null}
     </div>
   );
 }

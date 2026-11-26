@@ -1,6 +1,7 @@
 import { Globe } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
-import { APP_VERSION } from "../lib/version";
+// Single source of truth for the app version (semver, shown in Footer). Keep package.json in sync.
+const APP_VERSION = "1.0.0";
 
 const iconLinkClass =
   "flex size-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 sm:size-8";

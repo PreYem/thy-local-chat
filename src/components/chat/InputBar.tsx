@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { ArrowUp, Square } from "lucide-react";
-import { pickModel } from "../lib/llmClient";
+import { pickModel } from "../../lib/llmClient";
 import { ThinkingPicker } from "./ThinkingPicker";
-import { loadSettings } from "../lib/storage";
+import { loadSettings } from "../../lib/storage";
 
 // Phones and tablets: no hardware Enter key to rely on, and no point in a shortcut hint.
 const isTouch = (): boolean => window.matchMedia("(pointer: coarse)").matches;

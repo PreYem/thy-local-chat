@@ -1,11 +1,15 @@
 import type { ReactNode } from "react";
 
-// Toast timing lives HERE - change these to tune the toast system.
+// Notification timing lives HERE - change these to tune the notification system.
+// NOTE: the internal hooks keep the "toast" name on purpose (TOAST_* constants,
+// .thy-toast-in/.thy-toast-out CSS classes + keyframes in index.css, and App's
+// `toasts` state + notify/dismissToast wiring). Do NOT rename those - they are
+// load-bearing for the negative-animationDelay resume logic.
 export const TOAST_MS = 2000;
 export const TOAST_SLIDE_MS = 300;
 export const TOAST_MAX = 3;
 
-export type ToastItem = {
+export type NotificationItem = {
   id: number;
   text: string;
   icon: ReactNode;
@@ -28,7 +32,7 @@ function toneClass(tone: string): string {
   return "text-foreground";
 }
 
-export function Toast(props: { toasts: ToastItem[]; onDismiss: (id: number) => void }) {
+export function Notification(props: { toasts: NotificationItem[]; onDismiss: (id: number) => void }) {
   if (props.toasts.length === 0) {
     return null;
   }

@@ -18,15 +18,13 @@ import { run as chatRun } from "./lib/chatRunner";
 import { downloadConversation } from "./lib/exportMd";
 import type { ReactNode } from "react";
 import { Archive, Pin, Trash, FileDown, Pencil } from "lucide-react";
-import { Toast, TOAST_MS, TOAST_SLIDE_MS, TOAST_MAX } from "./components/Toast";
-import type { ToastItem } from "./components/Toast";
+import { Notification, TOAST_MS, TOAST_SLIDE_MS, TOAST_MAX } from "./components/global/Notification";
+import type { NotificationItem } from "./components/global/Notification";
 
-import { Sidebar } from "./components/Sidebar";
-import { ChatArea } from "./components/ChatArea";
-import { InputBar } from "./components/InputBar";
-import { SettingsPage } from "./components/SettingsPage";
-import { ThemeToggle } from "./components/ThemeToggle";
-import { ConfirmModal, MODAL_ANIM_MS } from "./components/ConfirmModal";
+import { Sidebar } from "./components/sidebar/Sidebar";
+import { ChatPage } from "./pages/ChatPage";
+import { ThemeToggle } from "./components/global/ThemeToggle";
+import { ConfirmModal, MODAL_ANIM_MS } from "./components/global/ConfirmModal";
 
 type ConfirmModalState = {
   message: string;
@@ -185,7 +183,7 @@ function App() {
 
   const [thinkingLevel, setThinkingLevel] = useState(loadSettings().thinkingLevel);
   const [chatListKey, setChatListKey] = useState(0);
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [toasts, setToasts] = useState<NotificationItem[]>([]);
   const toastSeq = useRef(0);
 
   const notify = (text: string, icon: ReactNode, tone: string): void => {
@@ -590,42 +588,28 @@ function App() {
         titleTypingId={titleTypingIdRef.current}
         titleTypingAt={titleTypingAtRef.current}
       />
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {settingsView ? (
-          <SettingsPage
-            onClose={toggleSettings}
-            onCleared={clearAllChats}
-            onChatsChanged={bumpChats}
-            notify={notify}
-            onAskClear={(onYes) => askConfirm("Delete all chat history permanently?", "danger", "Yes, delete all", onYes)}
-          />
-        ) : null}
-        {settingsView === false ? (
-          <ChatArea
-            messages={chat === null ? [] : chat.messages}
-            streaming={streaming}
-            error={errorCard}
-            tool={toolCard}
-            canStop={streaming != null}
-            onStop={() => abortRef.current()}
-            onRegenerate={regenerate}
-            showReasoning={thinkingLevel !== ""}
-            fresh={chat === null}
-            bannerOutAt={animAt.current}
-          />
-        ) : null}
-        {settingsView === false ? (
-          <InputBar
-            onSend={sendUser}
-            thinkingLevel={thinkingLevel}
-            onThinking={handleThinking}
-            canStop={streaming != null}
-            onStop={() => abortRef.current()}
-            fresh={chat === null}
-            animAt={animAt.current}
-          />
-        ) : null}
-      </main>
+      <ChatPage
+        settingsView={settingsView}
+        messages={chat === null ? [] : chat.messages}
+        streaming={streaming}
+        error={errorCard}
+        tool={toolCard}
+        canStop={streaming != null}
+        fresh={chat === null}
+        animAt={animAt.current}
+        bannerOutAt={animAt.current}
+        thinkingLevel={thinkingLevel}
+        showReasoning={thinkingLevel !== ""}
+        onSend={sendUser}
+        onRegenerate={regenerate}
+        onStop={() => abortRef.current()}
+        onThinking={handleThinking}
+        onClose={toggleSettings}
+        onCleared={clearAllChats}
+        onChatsChanged={bumpChats}
+        onAskClear={(onYes) => askConfirm("Delete all chat history permanently?", "danger", "Yes, delete all", onYes)}
+        notify={notify}
+      />
       <ThemeToggle />
       {confirmModal === null ? null : (
         <ConfirmModal
@@ -638,7 +622,7 @@ function App() {
           onNo={confirmNo}
         />
       )}
-      <Toast toasts={toasts} onDismiss={dismissToast} />
+      <Notification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Pencil, X } from "lucide-react";
-import { MODAL_ANIM_MS } from "./ConfirmModal";
+import { MODAL_ANIM_MS } from "../global/ConfirmModal";
 
 const MAX_TITLE_LENGTH = 100;
 const WARN_AT = 80;
 
-export function RenameModal(props: {
+export function RenameChatModal(props: {
   currentTitle: string;
   openAt: number;
   closingAt: number;

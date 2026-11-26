@@ -1,16 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { listConversations } from "../lib/storage";
-import type { Conversation } from "../lib/storage";
-import { importConversationFile } from "../lib/importConversation";
+import { listConversations } from "../../lib/storage";
+import type { Conversation } from "../../lib/storage";
+import { importConversationFile } from "../../lib/importConversation";
 import { Menu, SquarePlus, Settings, Archive, MessageSquareText, Pin, CircleCheck, TriangleAlert } from "lucide-react";
 import type { MenuState } from "./ChatMenu";
 import { ChatMenu } from "./ChatMenu";
 import { ChatImport } from "./ChatImport";
 import { ChatRow } from "./ChatRow";
 import { MobilePanel } from "./MobilePanel";
-import { RenameModal } from "./RenamePrompt";
-import { MODAL_ANIM_MS } from "./ConfirmModal";
+import { RenameChatModal } from "./RenameChatModal";
+import { MODAL_ANIM_MS } from "../global/ConfirmModal";
 import { Footer } from "./Footer";
 import { SectionLabel } from "./SectionLabel";
 
@@ -212,7 +212,7 @@ function Sidebar(props: {
 
   const renameOverlay =
     renameState !== null && renamingConversation !== null ? (
-      <RenameModal
+      <RenameChatModal
         currentTitle={renamingConversation.title}
         openAt={renameState.openAt}
         closingAt={renameState.closingAt}
@@ -301,7 +301,7 @@ function Sidebar(props: {
   return (
     <>
       {/* Slightly narrower on tablets so the chat area keeps room. */}
-      <aside className="flex h-full w-61.5 shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-3 lg:w-70.5">
+      <aside className="flex h-full w-73.8 shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-3 lg:w-84.6">
         <div className="flex items-center gap-2 px-2 py-1">
           <img className="size-6 shrink-0 rounded-md" src="/thy_local_chat_logo.png" alt="Thy Local Chat logo" />
           <span className="min-w-0 truncate font-semibold text-foreground">Thy Local Chat</span>

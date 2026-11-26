@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
 import highlight from "rehype-highlight";
-import { CopyButton } from "../components/CopyButton";
+import { CopyButton } from "./CopyButton";
 import "highlight.js/styles/github-dark.css";
 
 function extractHastText(node: unknown): string {

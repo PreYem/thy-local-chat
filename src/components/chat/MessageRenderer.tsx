@@ -1,5 +1,5 @@
 import { Brain, ChevronDown, Repeat } from "lucide-react";
-import { renderMarkdown } from "../lib/markdown";
+import { renderMarkdown } from "./markdown";
 import { CopyButton } from "./CopyButton";
 
 const actionButtonClass =

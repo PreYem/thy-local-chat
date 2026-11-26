@@ -1,5 +1,5 @@
 import { FileDown, Pencil, Pin, Archive, Trash } from "lucide-react";
-import type { Conversation } from "../lib/storage";
+import type { Conversation } from "../../lib/storage";
 
 export type MenuState = {
   id: string;
