@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import type { ChatMessage } from "./lib/llmClient";
-import { connectionIssueHints, pickModel } from "./lib/llmClient";
+import { connectionIssueHints, pickModel, listModels } from "./lib/llmClient";
 import {
   saveConversation,
   getConversation,
@@ -15,6 +15,7 @@ import { loadSettings, saveSettings } from "./lib/storage";
 import { browserCanceledHints, noModelHints } from "./lib/errorHints";
 import type { Settings } from "./lib/storage";
 import { run as chatRun } from "./lib/chatRunner";
+import { requestTitle } from "./lib/autoRename";
 import { downloadConversation } from "./lib/exportMd";
 import type { ReactNode } from "react";
 import { Archive, Pin, Trash, FileDown, Pencil } from "lucide-react";
@@ -57,11 +58,11 @@ type ToolInfo = {
 
 function App() {
   const [chat, setChat] = useState<ChatRecord | null>(null);
-  const [streaming, setStreaming] = useState<StreamInfo | null>(null);
+  const [streams, setStreams] = useState<Record<string, StreamInfo>>({});
   const [errorCard, setErrorCard] = useState<ErrorInfo | null>(null);
-  const [toolCard, setToolCard] = useState<ToolInfo | null>(null);
-  const abortRef = useRef<() => void>(() => undefined);
-  const streamTokenRef = useRef(0);
+  const [toolCards, setToolCards] = useState<Record<string, ToolInfo>>({});
+  const abortRefs = useRef<Map<string, () => void>>(new Map());
+  const streamTokenRefs = useRef<Record<string, number>>({});
   const autoTitledRef = useRef(false);
   const chatIdRef = useRef("");
   const titleTypingIdRef = useRef("");
@@ -80,17 +81,41 @@ function App() {
     window.history.pushState(null, "", `/chat/${encodeURIComponent(id)}`);
   };
 
-  const cancelStream = (): void => {
-    streamTokenRef.current = 0;
-    const stop = abortRef.current;
-    abortRef.current = () => undefined;
-    try {
-      stop();
-    } catch {
-      // ignore abort errors
+  const cancelStreamFor = (id: string): void => {
+    if (id === "") {
+      return;
     }
-    setStreaming(null);
-    setToolCard(null);
+    streamTokenRefs.current[id] = 0;
+    const stop = abortRefs.current.get(id);
+    abortRefs.current.set(id, () => void 0);
+    if (stop != null) {
+      try {
+        stop();
+      } catch {
+        // ignore abort errors
+      }
+    }
+    setStreams((map) => {
+      const next = { ...map };
+      delete next[id];
+      return next;
+    });
+    setToolCards((map) => {
+      const next = { ...map };
+      delete next[id];
+      return next;
+    });
+  };
+
+  const stopCurrentStream = (): void => {
+    const id = chatIdRef.current;
+    if (id === "") {
+      return;
+    }
+    const stop = abortRefs.current.get(id);
+    if (stop != null) {
+      void stop();
+    }
   };
 
   const chatPathMatch = window.location.pathname.match(/^\/chat\/(.+)$/);
@@ -121,16 +146,6 @@ function App() {
       setSettingsView(false);
       const match = path.match(/^\/chat\/(.+)$/);
       if (match === null) {
-        streamTokenRef.current = 0;
-        const stop = abortRef.current;
-        abortRef.current = () => undefined;
-        try {
-          stop();
-        } catch {
-          // ignore
-        }
-        setStreaming(null);
-        setToolCard(null);
         setErrorCard(null);
         setChat(null);
         return;
@@ -139,16 +154,6 @@ function App() {
       if (id === chatIdRef.current) {
         return;
       }
-      streamTokenRef.current = 0;
-      const stop = abortRef.current;
-      abortRef.current = () => undefined;
-      try {
-        stop();
-      } catch {
-        // ignore
-      }
-      setStreaming(null);
-      setToolCard(null);
       setErrorCard(null);
       void getConversation(id).then(
         (found) => {
@@ -281,8 +286,8 @@ function App() {
 
   const runStream = (id: string, title: string, history: ChatMessage[], settings: Settings): void => {
     const streamId = Date.now();
-    streamTokenRef.current = streamId;
-    const isCurrent = (): boolean => streamTokenRef.current === streamId;
+    streamTokenRefs.current[id] = streamId;
+    const isCurrent = (): boolean => streamTokenRefs.current[id] === streamId;
     const hasAssistantYet = history.some((entry) => entry.role === "assistant");
     const titleDirective = hasAssistantYet === false && autoTitledRef.current !== true;
     let autoTitle: string | null = null;
@@ -302,40 +307,62 @@ function App() {
         if (!isCurrent()) {
           return;
         }
-        setStreaming({ id: streamId, reasoning: reasoning, content: content });
+        setStreams((map) => {
+          const next = { ...map };
+          next[id] = { id: streamId, reasoning: reasoning, content: content };
+          return next;
+        });
       },
       onTool: (query: string) => {
         if (!isCurrent()) {
           return;
         }
-        setToolCard({ query: query });
+        setToolCards((map) => {
+          const next = { ...map };
+          next[id] = { query: query };
+          return next;
+        });
       },
       onToolDone: () => {
         if (!isCurrent()) {
           return;
         }
-        setToolCard(null);
+        setToolCards((map) => {
+          const next = { ...map };
+          delete next[id];
+          return next;
+        });
       },
       onNote: (text: string) => {
         if (!isCurrent()) {
           return;
         }
-        setErrorCard({ hints: [text], message: "" });
+        if (chatIdRef.current === id) {
+          setErrorCard({ hints: [text], message: "" });
+        }
       },
       onProvideAbort: (stop: () => void) => {
         if (!isCurrent()) {
           return;
         }
-        abortRef.current = stop;
+        abortRefs.current.set(id, stop);
       },
       onDone: (appended: ChatMessage[]) => {
         if (!isCurrent()) {
           return;
         }
-        streamTokenRef.current = 0;
-        setStreaming(null);
-        abortRef.current = () => undefined;
-        setToolCard(null);
+        streamTokenRefs.current[id] = 0;
+        setStreams((map) => {
+          const next = { ...map };
+          delete next[id];
+          return next;
+        });
+        abortRefs.current.set(id, () => void 0);
+        setToolCards((map) => {
+          const next = { ...map };
+          delete next[id];
+          return next;
+        });
         if (appended.length === 0) {
           return;
         }
@@ -347,22 +374,62 @@ function App() {
           titleTypingIdRef.current = id;
           titleTypingAtRef.current = Date.now();
         }
-        setChat({
-          id: id,
-          title: newTitle,
-          messages: finalMessages,
-          autoTitled: attempt === true || autoTitledRef.current === true ? true : undefined,
-        });
+        if (chatIdRef.current === id) {
+          setChat({
+            id: id,
+            title: newTitle,
+            messages: finalMessages,
+            autoTitled: attempt === true || autoTitledRef.current === true ? true : undefined,
+          });
+        }
         persist(id, newTitle, finalMessages, attempt);
+        if (attempt === true && autoTitle === null) {
+          // The model ignored the inline TITLE directive - try one dedicated tiny call.
+          const userText = history.length > 0 ? history[history.length - 1].content : "";
+          const assistantText = appended
+            .filter((entry) => entry.role === "assistant")
+            .map((entry) => entry.content)
+            .join("\n");
+          void requestTitle(settings.baseUrl, settings.apiKey, activeModel(settings), userText, assistantText).then(
+            (lateTitle: string | null) => {
+              if (lateTitle === null) {
+                return;
+              }
+              titleTypingIdRef.current = id;
+              titleTypingAtRef.current = Date.now();
+              persist(id, lateTitle, finalMessages, true);
+              if (chatIdRef.current === id) {
+                setChat({
+                  id: id,
+                  title: lateTitle,
+                  messages: finalMessages,
+                  autoTitled: true,
+                });
+              }
+            },
+            () => void 0,
+          );
+        }
       },
       onError: (message: string) => {
         if (!isCurrent()) {
           return;
         }
-        streamTokenRef.current = 0;
-        setStreaming(null);
-        abortRef.current = () => undefined;
-        setToolCard(null);
+        streamTokenRefs.current[id] = 0;
+        setStreams((map) => {
+          const next = { ...map };
+          delete next[id];
+          return next;
+        });
+        abortRefs.current.set(id, () => void 0);
+        setToolCards((map) => {
+          const next = { ...map };
+          delete next[id];
+          return next;
+        });
+        if (chatIdRef.current !== id) {
+          return;
+        }
         if (/aborted/i.test(message)) {
           setErrorCard({ hints: browserCanceledHints(), message: message });
           return;
@@ -377,7 +444,7 @@ function App() {
   };
 
   const sendUser = (text: string): void => {
-    if (streaming != null) {
+    if (chat !== null && streams[chat.id] != null) {
       return;
     }
     const trimmed = text.trim();
@@ -391,7 +458,7 @@ function App() {
     }
     const prior = chat === null ? [] : chat.messages;
     const withUser = prior.concat([{ role: "user", content: trimmed }]);
-    const autoTitle = trimmed.length > 48 ? `${trimmed.slice(0, 48)}...` : trimmed;
+    const autoTitle = trimmed.length > 200 ? trimmed.slice(0, 200).trim() : trimmed;
     const go = (id: string, title: string): void => {
       setErrorCard(null);
       setChat({ id: id, title: title, messages: withUser, autoTitled: chat === null ? undefined : chat.autoTitled });
@@ -410,7 +477,7 @@ function App() {
   };
 
   const regenerate = (index: number): void => {
-    if (chat === null || streaming != null) {
+    if (chat === null || streams[chat.id] != null) {
       return;
     }
     const messages = chat.messages;
@@ -431,7 +498,6 @@ function App() {
   };
 
   const startNewChat = (): void => {
-    cancelStream();
     setErrorCard(null);
     setChat(null);
     setSettingsView(false);
@@ -439,7 +505,6 @@ function App() {
   };
 
   const openConversation = (id: string): void => {
-    cancelStream();
     setErrorCard(null);
     setSettingsView(false);
     goToChat(id);
@@ -458,18 +523,6 @@ function App() {
     void saveSettings({ ...loadSettings(), thinkingLevel: level });
   };
 
-  useEffect(() => {
-    const handler = (event: KeyboardEvent) => {
-      if (event.ctrlKey && event.altKey && (event.key === "n" || event.key === "N")) {
-        startNewChat();
-      }
-    };
-    document.addEventListener("keydown", handler);
-    return () => {
-      document.removeEventListener("keydown", handler);
-    };
-  }, []);
-
   const exportConversation = (id: string): void => {
     void getConversation(id).then(
       (found) => {
@@ -484,7 +537,7 @@ function App() {
 
   const performDeleteChat = (id: string): void => {
     if (chat != null && chat.id === id) {
-      cancelStream();
+      cancelStreamFor(id);
       setChat(null);
       setErrorCard(null);
       goHome();
@@ -567,8 +620,26 @@ function App() {
     setConnectionKey((c) => c + 1);
   };
 
+  // Saved connection: warm the llmClient model-list cache at load so the model
+  // name under the input and the send guard have a value after a page refresh
+  // (replaces the model-cache side effect of the dropped plan #3 auto-test;
+  // NEVER touches connectionTested).
+  useEffect(() => {
+    if (connectedRef.current === false) {
+      return;
+    }
+    const saved = loadSettings();
+    if (saved.baseUrl === "") {
+      return;
+    }
+    void listModels(saved.baseUrl, saved.apiKey).then(
+      () => void 0,
+      () => void 0,
+    );
+  }, []);
+
   const clearAllChats = (): void => {
-    cancelStream();
+    cancelStreamFor(chatIdRef.current);
     setChat(null);
     setErrorCard(null);
     void clearAllConversations().then(
@@ -586,6 +657,12 @@ function App() {
     animAt.current = Date.now();
   }
 
+  // id -> stream start stamp, for the sidebar "still generating" spinner.
+  const generatingByStream: Record<string, number> = {};
+  for (const streamId in streams) {
+    generatingByStream[streamId] = streams[streamId].id;
+  }
+
   return (
     <div className="relative flex h-dvh w-full items-stretch overflow-hidden flex-col md:flex-row bg-background text-foreground">
       <Sidebar
@@ -600,16 +677,17 @@ function App() {
         currentId={chat === null ? "" : chat.id}
         listKey={chatListKey}
         notify={notify}
+        generating={generatingByStream}
         titleTypingId={titleTypingIdRef.current}
         titleTypingAt={titleTypingAtRef.current}
       />
       <ChatPage
         settingsView={settingsView}
         messages={chat === null ? [] : chat.messages}
-        streaming={streaming}
+        streaming={chat !== null && streams[chat.id] != null ? streams[chat.id] : null}
         error={errorCard}
-        tool={toolCard}
-        canStop={streaming != null}
+        tool={chat !== null && toolCards[chat.id] != null ? toolCards[chat.id] : null}
+        canStop={chat !== null && streams[chat.id] != null}
         fresh={chat === null}
         animAt={animAt.current}
         bannerOutAt={animAt.current}
@@ -620,7 +698,7 @@ function App() {
         showReasoning={thinkingLevel !== ""}
         onSend={sendUser}
         onRegenerate={regenerate}
-        onStop={() => abortRef.current()}
+        onStop={stopCurrentStream}
         onThinking={handleThinking}
         onClose={toggleSettings}
         onCleared={clearAllChats}

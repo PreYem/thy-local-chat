@@ -21,6 +21,7 @@ function MobilePanel(props: {
   onClose: () => void;
   titleTypingId: string;
   titleTypingAt: number;
+  generating: Record<string, number>;
 }) {
   const pinnedList = props.conversations.filter((c) => c.pinned === true).sort((a, b) => (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0));
   const archivedList = props.conversations.filter((c) => c.archived === true);
@@ -35,6 +36,7 @@ function MobilePanel(props: {
         active={conversation.id === props.currentId}
         targeted={props.menuId === conversation.id}
         touch={true}
+        generatingAt={props.generating[conversation.id] ?? 0}
         typingAt={props.titleTypingId === conversation.id ? props.titleTypingAt : 0}
         onOpen={() => {
           props.onOpenConversation(conversation.id);

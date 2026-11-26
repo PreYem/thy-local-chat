@@ -252,6 +252,16 @@ body {
   }
 }
 
+.thy-spinner {
+  animation: thy-spin 900ms linear infinite;
+}
+
+@keyframes thy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .thy-modal-open {
   animation: thy-modal-open 180ms ease-out backwards;
 }
@@ -368,6 +378,10 @@ body {
   }
 
   .thy-banner-in {
+    animation: none;
+  }
+
+  .thy-spinner {
     animation: none;
   }
 }

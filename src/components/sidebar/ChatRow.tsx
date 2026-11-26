@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageSquareText, Pin, MoreHorizontal, Archive, Dot } from "lucide-react";
+import { MessageSquareText, Pin, MoreHorizontal, Archive, Dot, Loader } from "lucide-react";
 import type { Conversation } from "../../lib/storage";
 
 const TYPE_DELAY_MS = 300;
 const FRESH_MS = 2000;
+const SPIN_MS = 900;
 
 function ChatRow(props: {
   conversation: Conversation;
@@ -12,11 +13,14 @@ function ChatRow(props: {
   targeted: boolean;
   touch: boolean;
   typingAt: number;
+  generatingAt: number;
   onOpen: () => void;
   onPin: () => void;
   onOpenMenu: (row: HTMLElement) => void;
 }) {
   const title = props.conversation.title;
+  const DISPLAY_MAX = 40;
+  const displayTitle = title.length > DISPLAY_MAX ? `${title.slice(0, DISPLAY_MAX).trimEnd()}...` : title;
 
   const reduceMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isFresh = (): boolean => props.typingAt > 0 && Date.now() - props.typingAt < FRESH_MS;
@@ -43,12 +47,12 @@ function ChatRow(props: {
     }
     startedForRef.current = title;
     stopTimer();
-    const perChar = Math.max(25, Math.min(55, 1800 / Math.max(1, title.length)));
+    const perChar = Math.max(25, Math.min(55, 1800 / Math.max(1, displayTitle.length)));
     const start = Date.now();
     setCount(0);
     timerRef.current = window.setInterval(() => {
       const typed = Math.floor((Date.now() - start - TYPE_DELAY_MS) / perChar);
-      if (typed >= title.length) {
+      if (typed >= displayTitle.length) {
         stopTimer();
         setCount(null);
       } else {
@@ -96,11 +100,22 @@ function ChatRow(props: {
           : "text-muted opacity-0 group-hover:opacity-100");
 
   const typing = count !== null;
-  const shown = typing ? title.slice(0, count) : title;
+  const shown = typing ? displayTitle.slice(0, count) : displayTitle;
+
+  const spinnerNode =
+    props.generatingAt > 0 ? (
+      <span
+        aria-hidden="true"
+        className="thy-spinner ml-1 shrink-0 inline-block size-3.5"
+        style={{ animationDelay: `-${(Date.now() - props.generatingAt) % SPIN_MS}ms` }}
+      >
+        <Loader className="size-3.5 text-muted" />
+      </span>
+    ) : null;
 
   const titleNode = (
     <span className="flex min-w-0 items-center">
-      <span className="truncate">{shown}</span>
+      <span className="truncate min-w-0">{shown}</span>
       {typing ? <span className="thy-caret ml-px inline-block h-4 w-0.5 shrink-0 bg-foreground" /> : null}
     </span>
   );
@@ -121,6 +136,7 @@ function ChatRow(props: {
       >
         <Dot className={"size-4"} />
         {titleNode}
+        {spinnerNode}
       </button>
       <button
         className={pinClass}

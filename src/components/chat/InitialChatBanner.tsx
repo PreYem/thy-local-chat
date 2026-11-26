@@ -1,4 +1,4 @@
-import { Cpu, Keyboard, Lock, Monitor, ShieldCheck } from "lucide-react";
+import { Cpu, Lock, Monitor, ShieldCheck } from "lucide-react";
 
 const PRIVACY_FEATURES = [
   {
@@ -17,8 +17,6 @@ const PRIVACY_FEATURES = [
     text: "No analytics. Chats are saved only in this browser.",
   },
 ];
-
-const kbdClass = "rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground";
 
 const BANNER_FADE_MS = 300;
 
@@ -86,12 +84,6 @@ function InitialChatBanner(props: { fadingAt?: number; enteredAt?: number }) {
             );
           })}
         </ul>
-
-        <p className="hidden flex-wrap items-center gap-1.5 text-xs text-muted sm:flex">
-          <Keyboard className="size-3.5" />
-          New chat:
-          <kbd className={kbdClass}>Ctrl</kbd>+<kbd className={kbdClass}>Alt</kbd>+<kbd className={kbdClass}>N</kbd>
-        </p>
       </div>
     </section>
   );

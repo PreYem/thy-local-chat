@@ -1,7 +1,7 @@
 import { chatStream } from "./llmClient";
 import type { ChatMessage, ToolCall } from "./llmClient";
 import { WEB_SEARCH_TOOL, parseSearchQuery, webSearch } from "./webSearch";
-import { TITLE_DIRECTIVE, extractTitleLine, fallbackTitle, hideTitleLine } from "./autoRename";
+import { TITLE_DIRECTIVE, extractTitleLine, hideTitleLine } from "./autoRename";
 
 const MAX_TOOL_ROUNDS = 5;
 
@@ -40,22 +40,27 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
   const thinkingOff = options.thinkingLevel === "";
   let systemText = options.systemPrompt;
   if (options.aboutUser !== "") {
-    systemText = systemText === ""
-      ? `About the user: ${options.aboutUser}`
-      : `${systemText}\n\nAbout the user: ${options.aboutUser}`;
+    systemText = systemText === "" ? `About the user: ${options.aboutUser}` : `${systemText}\n\nAbout the user: ${options.aboutUser}`;
   }
   if (thinkingOff) {
     const noThink = "Do not think or reason step by step. Give your first response directly, with no internal reasoning at all.";
     systemText = systemText === "" ? noThink : `${systemText}\n\n${noThink}`;
   }
-  if (options.titleDirective) {
-    systemText = systemText === "" ? TITLE_DIRECTIVE : `${systemText}\n\n${TITLE_DIRECTIVE}`;
-  }
+  // The title directive is NOT added to the system prompt any more.
+  // It is sent once, in the last user message, where small models follow it best.
   if (systemText !== "") {
     working.push({ role: "system", content: systemText });
   }
   for (const message of options.history) {
     working.push(message);
+  }
+  if (options.titleDirective) {
+    for (let i = working.length - 1; i >= 0; i -= 1) {
+      if (working[i].role === "user") {
+        working[i] = { ...working[i], content: `${working[i].content}\n\n${TITLE_DIRECTIVE}` };
+        break;
+      }
+    }
   }
   const appended: ChatMessage[] = [];
   const tools = options.webSearchEnabled && options.searxngUrl !== "" ? [WEB_SEARCH_TOOL] : undefined;
@@ -96,11 +101,11 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
       onReasoning: thinkingOff
         ? undefined
         : (text: string) => {
-          reasoning += text;
-          if (note(Date.now())) {
-            paint();
-          }
-        },
+            reasoning += text;
+            if (note(Date.now())) {
+              paint();
+            }
+          },
     });
 
     if (result.aborted === true) {
@@ -119,7 +124,9 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
     }
     if (calls != null && rounds < MAX_TOOL_ROUNDS) {
       rounds += 1;
-      const assistantTurn: ChatMessage = { role: "assistant", content: result.content, tool_calls: calls };
+      // Keep any stray TITLE line out of the stored tool-call turn.
+      const turnContent = options.titleDirective ? extractTitleLine(result.content).stripped : result.content;
+      const assistantTurn: ChatMessage = { role: "assistant", content: turnContent, tool_calls: calls };
       working.push(assistantTurn);
       appended.push(assistantTurn);
       for (const call of calls) {
@@ -146,7 +153,10 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
     if (result.content !== "" || (!thinkingOff && result.reasoning !== "")) {
       if (options.titleDirective) {
         const titleLine = extractTitleLine(result.content);
-        options.onTitle(titleLine.title ?? fallbackTitle(titleLine.stripped));
+        // Debug aid: shows what the model actually wrote at the end and what was parsed.
+        // Remove once the titles are reliable.
+        console.debug("[title]", { tail: result.content.slice(-160), extracted: titleLine.title });
+        options.onTitle(titleLine.title);
         appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, titleLine.stripped));
       } else {
         appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, result.content));
@@ -163,10 +173,7 @@ export function run(options: RunOptions): void {
   void loop(options, controller).then(
     () => void 0,
     (error) => {
-      const message =
-        typeof error === "object" && error !== null
-          ? String((error as { message?: unknown }).message ?? "")
-          : String(error);
+      const message = typeof error === "object" && error !== null ? String((error as { message?: unknown }).message ?? "") : String(error);
       options.onError(message);
     },
   );

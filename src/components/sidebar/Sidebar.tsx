@@ -30,6 +30,7 @@ function Sidebar(props: {
   notify: (text: string, icon: ReactNode, tone: string) => void;
   titleTypingId: string;
   titleTypingAt: number;
+  generating: Record<string, number>;
 }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [menu, setMenu] = useState<MenuState | null>(null);
@@ -170,6 +171,7 @@ function Sidebar(props: {
         active={conversation.id === props.currentId}
         targeted={menu !== null && menu.id === conversation.id}
         touch={narrow}
+        generatingAt={props.generating[conversation.id] ?? 0}
         typingAt={props.titleTypingId === conversation.id ? props.titleTypingAt : 0}
         onOpen={() => {
           props.onOpenConversation(conversation.id);
@@ -262,6 +264,7 @@ function Sidebar(props: {
             menuId={menu === null ? "" : menu.id}
             titleTypingId={props.titleTypingId}
             titleTypingAt={props.titleTypingAt}
+            generating={props.generating}
             onOpenConversation={props.onOpenConversation}
             onTogglePin={props.onTogglePin}
             onOpenMenu={openMenu}
