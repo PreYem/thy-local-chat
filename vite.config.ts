@@ -6,7 +6,7 @@ const allowedHosts = ["dill-maker-unpledged.ngrok-free.dev"];
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: "./",
+  base: "/",
   server: {
     host: "0.0.0.0",
     port: 24817,
