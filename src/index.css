@@ -438,3 +438,35 @@ body {
   max-width: 100%;
   height: auto;
 }
+
+/* Thin, themed scrollbar. Add the "thin-scroll" class to any scrolling container. */
+.thin-scroll {
+  scrollbar-width: thin; /* Firefox, and Chromium without ::-webkit-scrollbar support */
+  scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
+}
+
+/* Chromium/Safari: full control (no arrows, rounded thumb).
+   The standard properties above must be reset or Chrome ignores these rules. */
+@supports selector(::-webkit-scrollbar) {
+  .thin-scroll {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .thin-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .thin-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .thin-scroll::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 9999px;
+  }
+  .thin-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, currentColor 55%, transparent);
+  }
+  .thin-scroll::-webkit-scrollbar-button {
+    display: none;
+  }
+}

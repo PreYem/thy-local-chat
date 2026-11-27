@@ -1,7 +1,7 @@
 # Graph Report - thy-local-chat  (2026-11-26)
 
 ## Corpus Check
-- 70 files · ~23,898 words
+- 70 files · ~23,909 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .log 3, (none) 2, .zip 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9a27cea5`
+- Built from commit: `ac1b70c4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

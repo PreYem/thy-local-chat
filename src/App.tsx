@@ -385,10 +385,10 @@ function App() {
         persist(id, newTitle, finalMessages, attempt);
         if (attempt === true && autoTitle === null) {
           // The model ignored the inline TITLE directive - try one dedicated tiny call.
-          const userText = history.length > 0 ? history[history.length - 1].content : "";
+          const userText = history.length > 0 ? history[history.length - 1].content ?? "" : "";
           const assistantText = appended
             .filter((entry) => entry.role === "assistant")
-            .map((entry) => entry.content)
+            .map((entry) => entry.content ?? "")
             .join("\n");
           void requestTitle(settings.baseUrl, settings.apiKey, activeModel(settings), userText, assistantText).then(
             (lateTitle: string | null) => {
@@ -668,7 +668,7 @@ function App() {
     viewedStream === null
       ? ""
       : viewedStream.content !== ""
-        ? "Answering"
+        ? ""
         : viewedStream.reasoning !== ""
           ? "Thinking"
           : "Reading the prompt";

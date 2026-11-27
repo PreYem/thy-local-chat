@@ -304,7 +304,7 @@ function Sidebar(props: {
   return (
     <>
       {/* Slightly narrower on tablets so the chat area keeps room. */}
-      <aside className="flex h-full w-73.8 shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-3 lg:w-84.6">
+      <aside className="flex h-full w-75 min-w-75 max-w-75 shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-3">
         <div className="flex items-center gap-2 px-2 py-1">
           <img className="size-6 shrink-0 rounded-md" src="/thy_local_chat_logo.png" alt="Thy Local Chat logo" />
           <span className="min-w-0 truncate font-semibold text-foreground">Thy Local Chat</span>
@@ -327,7 +327,7 @@ function Sidebar(props: {
         />
 
         {archivedView ? (
-          <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto rounded-lg border border-border bg-surface p-2">
+          <div className="thin-scroll flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-surface p-2">
             {archivedList.length === 0 ? (
               <p className="px-2 py-1 text-sm text-muted">No archived conversations</p>
             ) : (
@@ -342,11 +342,13 @@ function Sidebar(props: {
             {pinnedList.length === 0 ? null : (
               <div className="flex shrink-0 flex-col rounded-lg border border-border bg-surface p-1">
                 <SectionLabel icon={<Pin className="size-3" />} label="Pinned" count={pinnedList.length} />
-                <div className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">{pinnedList.map((conversation) => row(conversation, "pinned"))}</div>
+                <div className="thin-scroll flex max-h-44 flex-col gap-0.5 overflow-y-auto overflow-x-hidden">
+                  {pinnedList.map((conversation) => row(conversation, "pinned"))}
+                </div>
               </div>
             )}
 
-            <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+            <div className="thin-scroll flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden">
               {conversations.length === 0 ? <p className="px-2 py-1 text-sm text-muted">No conversations yet</p> : null}
 
               {regularList.length === 0 ? null : (

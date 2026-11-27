@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { ArrowUp, Loader } from "lucide-react";
+import { ArrowUp, LoaderPinwheel } from "lucide-react";
 import { pickModel } from "../../lib/llmClient";
 import { ThinkingPicker } from "./ThinkingPicker";
 import { loadSettings } from "../../lib/storage";
@@ -16,6 +16,7 @@ function InputBar(props: {
   onSend: (text: string) => void;
   thinkingLevel: string;
   onThinking: (level: string) => void;
+  busy?: boolean;
   status?: string;
   statusAt?: number;
   fresh?: boolean;
@@ -27,7 +28,7 @@ function InputBar(props: {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const empty = text.trim() === "";
   const status = props.status ?? "";
-  const working = status !== "";
+  const working = props.busy === true;
 
   useEffect(() => {
     const node = textareaRef.current;
@@ -104,14 +105,14 @@ function InputBar(props: {
             <ThinkingPicker level={props.thinkingLevel} onSet={props.onThinking} />
           </div>
 
-          {working ? (
+          {working && status !== "" ? (
             <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
               <span
                 aria-hidden="true"
-                className="mr-1 inline-block size-4 thy-spinner"
+                className="thy-spinner mr-1 shrink-0 inline-block size-3.5"
                 style={{ animationDelay: `-${(Date.now() - (props.statusAt ?? 0)) % 900}ms` }}
               >
-                <Loader className="size-4 text-muted" />
+                <LoaderPinwheel className="size-3.5 text-muted" />
               </span>
               {status}
             </span>

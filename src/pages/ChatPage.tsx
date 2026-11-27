@@ -81,6 +81,7 @@ function ChatPage(props: {
           onSend={props.onSend}
           thinkingLevel={props.thinkingLevel}
           onThinking={props.onThinking}
+          busy={props.canStop}
           status={props.status}
           statusAt={props.statusAt}
           fresh={props.fresh}
