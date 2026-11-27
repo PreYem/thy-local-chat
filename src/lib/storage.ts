@@ -1,3 +1,5 @@
+// IndexedDB (idb) store for Settings + Conversations: load/saveSettings, list/get/
+// save/remove conversations, pin/archive fields, and the autoTitled fire-once flag.
 import { openDB } from "idb";
 import type { ChatMessage } from "./llmClient";
 

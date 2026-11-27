@@ -1,3 +1,5 @@
+// Sidebar drop-file zone for .json conversation imports: listens for drops on its
+// root node and calls importConversationFile, reporting the result via onResult.
 import { useState, useEffect, useRef } from "react";
 import { importConversationFile } from "../../lib/importConversation";
 import { FileDown } from "lucide-react";

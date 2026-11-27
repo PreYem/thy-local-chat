@@ -1,3 +1,6 @@
+// Chat screen glue: forwards App's per-view state (messages, streaming maps resolved
+// to the viewed chat, status spinner stamps, callbacks) down to ChatArea + InputBar,
+// or SettingsPage when the settings view is open.
 import type { ReactNode } from "react";
 import type { ChatMessage } from "../lib/llmClient";
 import { SettingsPage } from "./SettingsPage/SettingsPage";

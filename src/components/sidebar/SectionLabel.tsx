@@ -1,3 +1,4 @@
+// Small section heading inside the sidebar list (icon + label + optional count pill).
 import type { ReactNode } from "react";
 
 export function SectionLabel(props: { icon: ReactNode; label: string; count?: number }) {

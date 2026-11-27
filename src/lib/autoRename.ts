@@ -1,3 +1,8 @@
+// Chat auto-title engine: TITLE_DIRECTIVE given to the model, regex extraction of
+// the "TITLE:" line (case-insensitive, end-anchored, markdown-tolerant), cleanTitle
+// validation (rejects code-ish/stopword titles, trims to <=6 words), fallbackTitle
+// from prose with ```-fence awareness, initialTitle prompt placeholder, and requestTitle
+// as one dedicated tiny chatStream call when the inline attempt finds nothing.
 import { chatStream } from "./llmClient";
 import type { ChatMessage } from "./llmClient";
 

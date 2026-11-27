@@ -1,3 +1,5 @@
+// Settings card: behavior toggles (system prompt / about-me fields) built on
+// SettingsPrimitives Section/Field helpers.
 import { Section, Field, inputClass } from "./SettingsPrimitives";
 
 export function SettingsBehaviorCard(props: {

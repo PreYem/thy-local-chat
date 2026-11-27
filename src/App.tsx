@@ -1,3 +1,7 @@
+// Sole state holder of the app: conversations/chat view, per-id stream maps
+// (streams/toolCards), abort + title + toast refs, connection/onboarding stamps
+// (App-owned refs driving negative-animationDelay resumes), persist() writes, and
+// wiring of ChatPage + Sidebar. Split candidate (>300 lines): see plan #25 step 3.
 import { useState, useEffect, useRef } from "react";
 import type { ChatMessage } from "./lib/llmClient";
 import { connectionIssueHints, pickModel, listModels } from "./lib/llmClient";

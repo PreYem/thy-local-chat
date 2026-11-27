@@ -1,3 +1,5 @@
+// Narrow-screen conversations panel (fixed full-height overlay): archived/pinned/
+// regular sections + section buttons; shares the ChatRow rendering with Sidebar.
 import { Settings, Archive, MessageSquareText, Pin, X } from "lucide-react";
 import type { Conversation } from "../../lib/storage";
 import { ChatRow } from "./ChatRow";

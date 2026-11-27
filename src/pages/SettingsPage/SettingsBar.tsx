@@ -1,3 +1,4 @@
+// Settings header bar (title + save indicator row rendered per settings screen).
 import { Save, CircleCheck } from "lucide-react";
 import { barShell, barCard, ghostButton, primaryButton } from "./SettingsPrimitives";
 

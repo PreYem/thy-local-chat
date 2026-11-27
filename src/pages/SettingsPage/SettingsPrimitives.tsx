@@ -1,3 +1,5 @@
+// Reusable settings form primitives (Section, Field, SliderField, inputClass) shared
+// by all the Settings cards so they keep one consistent look-and-behavior.
 import type { ReactNode } from "react";
 
 export const inputBase =

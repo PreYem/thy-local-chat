@@ -1,3 +1,5 @@
+// Conversation export: safeName (filesystem-safe title) and conversationToMarkdown
+// rendering messages as a single .md document for download.
 import type { ChatMessage } from "./llmClient";
 import type { Conversation } from "./storage";
 

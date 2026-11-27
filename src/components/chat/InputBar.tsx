@@ -1,3 +1,6 @@
+// Composer bar at the top of the chat: textarea + send button; while a stream
+// runs it shows the LoaderPinwheel phase spinner (status/statusAt props, busy prop
+// blocks sends) instead of the send button. Owns draft text state locally.
 import { useState, useRef, useEffect } from "react";
 import { ArrowUp, LoaderPinwheel } from "lucide-react";
 import { pickModel } from "../../lib/llmClient";

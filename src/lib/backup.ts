@@ -1,3 +1,5 @@
+// Full-app backup: zips all conversations + settings into a .zip download via JSZip,
+// and restore parsing back through storage/importConversation helpers.
 import { listConversations, loadSettings, saveSettings, getConversation, saveConversation } from "./storage";
 import { safeName } from "./exportMd";
 import { conversationFrom } from "./importConversation";

@@ -1,3 +1,5 @@
+// Generic confirm modal with tone (ok/bad/warn), icon and confirm/cancel actions;
+// open/close animation stamps (MODAL_ANIM_MS) shared with RenameChatModal.
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { Trash, TriangleAlert, Check } from "lucide-react";

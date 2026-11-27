@@ -1,3 +1,6 @@
+// The live streaming assistant message: collapsible reasoning box, smoothly
+// animated markdown body (useSmoothText), and a LoaderPinwheel while waiting for
+// the first token. canStop kept for layout parity; Stop itself lives elsewhere.
 import { Brain, ChevronDown, LoaderPinwheel } from "lucide-react";
 import { closeOpenFences, renderMarkdown } from "./markdown";
 import { useSmoothText } from "../../lib/useSmoothText";

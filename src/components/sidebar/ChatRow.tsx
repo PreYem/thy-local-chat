@@ -1,3 +1,6 @@
+// One sidebar chat row: title button (JS-truncated displayTitle max 60 chars + "...",
+// typewriter reveal on fresh titleTypingAt, LoaderPinwheel spinner while that chat's
+// stream is live via generatingAt stamp), pin + actions buttons. Hooks-safe component.
 import { useEffect, useRef, useState } from "react";
 import { Pin, MoreHorizontal, Dot, LoaderPinwheel } from "lucide-react";
 import type { Conversation } from "../../lib/storage";

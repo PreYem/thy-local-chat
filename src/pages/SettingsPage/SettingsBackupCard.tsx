@@ -1,3 +1,5 @@
+// Settings card for backup: triggers lib/backup.ts zip download of all data with
+// progress/result reporting via callbacks.
 import { FileDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { DropFile } from "../../components/global/DropFile";

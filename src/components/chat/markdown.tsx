@@ -1,3 +1,6 @@
+// Markdown renderer for assistant answers (react-markdown + remark-gfm) with
+// token-streaming helpers: closeOpenFences completes an unclosed ``` fence while
+// streaming, and animate mode reveals text gradually.
 import type { ReactNode } from "react";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";

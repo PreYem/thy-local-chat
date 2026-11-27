@@ -1,3 +1,7 @@
+// The chat turn loop: streams via llmClient, runs web-search tool rounds (max
+// MAX_TOOL_ROUNDS), paints reasoning/content back to App, injects the title
+// directive (system prompt + end of last user message) and reports the extracted
+// TITLE line via onTitle(null on miss). Abort-aware end to end.
 import { chatStream } from "./llmClient";
 import type { ChatMessage, ToolCall } from "./llmClient";
 import { WEB_SEARCH_TOOL, parseSearchQuery, webSearch } from "./webSearch";

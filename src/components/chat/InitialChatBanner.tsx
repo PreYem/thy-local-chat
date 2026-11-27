@@ -1,3 +1,5 @@
+// Welcome/privacy banner shown on the very first chat; fades out via props
+// (enteredAt/bannerOutAt stamps from App with the negative-animationDelay idiom).
 import { Cpu, Lock, Monitor, ShieldCheck } from "lucide-react";
 
 const PRIVACY_FEATURES = [

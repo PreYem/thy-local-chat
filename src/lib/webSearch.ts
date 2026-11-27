@@ -1,3 +1,5 @@
+// Web search tool definition for the model (WEB_SEARCH_TOOL schema), plus parseSearchQuery
+// and webSearch running the query against the user's SearXNG instance.
 import type { ToolCall } from "./llmClient";
 
 export const WEB_SEARCH_TOOL: unknown = {

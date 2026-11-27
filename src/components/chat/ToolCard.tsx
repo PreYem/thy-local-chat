@@ -1,3 +1,4 @@
+// One-line card shown while a web search tool call runs: globe icon + query text.
 import { Earth } from "lucide-react";
 
 function ToolCard(props: { query: string }) {

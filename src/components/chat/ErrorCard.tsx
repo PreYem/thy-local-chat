@@ -1,3 +1,5 @@
+// Red card listing likely causes of a chat failure (hints array + raw message).
+// Pure render of hints produced by lib/errorHints.ts and App.tsx error paths.
 import { CircleAlert } from "lucide-react";
 
 export function ErrorCard(props: { hints: string[]; message: string }) {
@@ -13,9 +15,7 @@ export function ErrorCard(props: { hints: string[]; message: string }) {
         })}
       </ul>
       {props.message !== "" ? (
-        <pre className="bg-transparent whitespace-pre-wrap wrap-break-word text-xs text-rose-800 dark:text-rose-300">
-          {props.message}
-        </pre>
+        <pre className="bg-transparent whitespace-pre-wrap wrap-break-word text-xs text-rose-800 dark:text-rose-300">{props.message}</pre>
       ) : null}
     </div>
   );

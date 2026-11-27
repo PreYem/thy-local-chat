@@ -1,3 +1,5 @@
+// Import one conversation: conversationFrom validates unknown JSON into a Conversation
+// (keeps autoTitled flag) and importConversationFile stores it under a fresh id.
 import { getConversation, saveConversation } from "./storage";
 import type { Conversation } from "./storage";
 import type { ChatMessage } from "./llmClient";

@@ -1,3 +1,5 @@
+// Status pill for the connection test (idle/testing/ok/fail) with model count
+// and failure hints; renders TestInfo produced by lib/connection.ts.
 import { CircleCheck, CircleAlert } from "lucide-react";
 
 type TestInfo = {

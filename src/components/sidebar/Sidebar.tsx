@@ -1,3 +1,6 @@
+// Desktop sidebar panel: loads conversation list from storage, renders pinned/
+// regular/archived sections with ChatRow rows, hosts ChatMenu popup placement,
+// import/export buttons, settings shortcut, and delegates to MobilePanel on narrow screens.
 import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { listConversations } from "../../lib/storage";
@@ -341,7 +344,7 @@ function Sidebar(props: {
           <>
             {pinnedList.length === 0 ? null : (
               <div className="flex shrink-0 flex-col rounded-lg border border-border bg-surface p-1">
-                <SectionLabel icon={<Pin className="size-3" />} label="Pinned" count={pinnedList.length} />
+                <SectionLabel icon={<Pin className="size-3 rotate-45 fill-current" />} label="Pinned" count={pinnedList.length} />
                 <div className="thin-scroll flex max-h-44 flex-col gap-0.5 overflow-y-auto overflow-x-hidden">
                   {pinnedList.map((conversation) => row(conversation, "pinned"))}
                 </div>

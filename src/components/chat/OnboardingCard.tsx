@@ -1,3 +1,5 @@
+// First-run onboarding card: LLM endpoint URL + API key form with save/test
+// actions; validates input client-side and reports via callbacks to App.
 import { useState } from "react";
 import { CircleAlert, CircleCheck, PlayCircle, Save } from "lucide-react";
 

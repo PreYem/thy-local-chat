@@ -1,4 +1,7 @@
+// App-wide light/dark theme hook: ThemeProvider + useTheme context so any component
+// can read (and the toggle flip) the current theme reactively.
 import { createContext, useState, useContext } from "react";
+import type { ReactNode } from "react";
 
 type Theme = "dark" | "light";
 
@@ -20,7 +23,7 @@ export function useTheme() {
   return useContext(themeContext)();
 }
 
-export function ThemeProvider(props: { children: () => unknown }) {
+export function ThemeProvider(props: { children: () => ReactNode }): ReactNode {
   const [theme, setTheme] = useState<Theme>(() => {
     return document.documentElement.classList.contains("dark") ? "dark" : "light";
   });

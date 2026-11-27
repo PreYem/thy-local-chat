@@ -1,3 +1,5 @@
+// Settings card: LLM endpoint URL, API key (eye/eye-off visibility) and test
+// action wired to lib/connection.ts testConnection.
 import { PlayCircle, Eye, EyeOff } from "lucide-react";
 import { testConnection } from "../../lib/connection";
 import { TestStatus } from "../../components/chat/TestStatus";

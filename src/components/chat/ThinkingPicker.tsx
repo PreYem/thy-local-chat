@@ -1,3 +1,5 @@
+// Small dropdown-style picker to choose the reasoning effort level (""/low/
+// medium/high); reports the chosen level to App via onSet callback.
 import { Brain } from "lucide-react";
 
 const options: { value: string; label: string }[] = [

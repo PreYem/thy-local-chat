@@ -1,3 +1,5 @@
+// One chat message bubble: role-styled markdown body, collapsible reasoning
+// (<details>), copy + regenerate action buttons. Rendered per index by ChatArea.
 import { Brain, ChevronDown, Repeat } from "lucide-react";
 import { renderMarkdown } from "./markdown";
 import { CopyButton } from "./CopyButton";

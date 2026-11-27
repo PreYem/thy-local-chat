@@ -1,3 +1,4 @@
+// Settings card: pick the active model from the fetched list (Check icon marks it).
 import { Check } from "lucide-react";
 import { Section, Field, inputClass } from "./SettingsPrimitives";
 

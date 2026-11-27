@@ -1,3 +1,5 @@
+// Connection test: probes an LLM endpoint (listModels), normalizes the base URL,
+// saves settings on success, and reports ok/models/hints through a callback.
 import { listModels, normalizeBaseUrl, connectionIssueHints } from "./llmClient";
 import { loadSettings, saveSettings } from "./storage";
 import type { Settings } from "./storage";

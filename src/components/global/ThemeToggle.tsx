@@ -1,3 +1,4 @@
+// Floating light/dark theme toggle button (uses lib/theme useTheme hook state).
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "../../lib/theme";
 

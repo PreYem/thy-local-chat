@@ -1,3 +1,6 @@
+// OpenAI-compatible client for the local LLM server: listModels with cached models,
+// normalizeBaseUrl, and chatStream (SSE parse with reasoning_content deltas, tool
+// calls, abort support, finish-reason hints).
 export interface ToolCall {
   id: string;
   type: string;

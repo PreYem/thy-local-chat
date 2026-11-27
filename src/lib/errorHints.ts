@@ -1,3 +1,5 @@
+// Static human-friendly cause lists for chat failures (browser-canceled, no model
+// selected, connection trouble) fed to ErrorCard.
 export function browserCanceledHints(): string[] {
   return [
     "The browser itself canceled this request (our Stop button was not involved).",

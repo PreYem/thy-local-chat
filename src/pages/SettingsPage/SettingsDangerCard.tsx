@@ -1,3 +1,5 @@
+// Settings card: destructive actions (delete conversation / clear all) guarded by
+// ConfirmModal-style flows reported through Sidebar callbacks.
 import { Trash, CircleCheck } from "lucide-react";
 import { Section } from "./SettingsPrimitives";
 

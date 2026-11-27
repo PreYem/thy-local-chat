@@ -1,3 +1,5 @@
+// Streaming-text smoother: reveals received markdown char-by-char at a readable
+// speed (accelerating/catch-up), never mid-```-fence, driving the animated answer.
 import { useState, useRef, useEffect } from "react";
 
 const MIN_SPEED = 65;

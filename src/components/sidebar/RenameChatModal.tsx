@@ -1,3 +1,5 @@
+// Rename modal: edit field over the conversation title (MAX_TITLE_LENGTH 100, warn
+// near the limit), reuses ConfirmModal's open/close animation timing constants.
 import { useEffect, useRef, useState } from "react";
 import { Pencil, X } from "lucide-react";
 import { MODAL_ANIM_MS } from "../global/ConfirmModal";

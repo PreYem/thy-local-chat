@@ -1,3 +1,5 @@
+// Settings screen: composes the settings cards, handles save/clear flow, close
+// callback and the danger-zone confirmations; heavy state lives in storage.ts.
 import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import { loadSettings, saveSettings, clearAllConversations } from "../../lib/storage";

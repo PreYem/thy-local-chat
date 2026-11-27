@@ -1,3 +1,6 @@
+// Toast notification stack: timing constants (TOAST_*), slide-in/out CSS resume
+// via negative animationDelay, and the render of App's `toasts` state (max 3).
+// Keep the internal "toast" naming - it is load-bearing (see inner comment).
 import type { ReactNode } from "react";
 
 // Notification timing lives HERE - change these to tune the notification system.
@@ -19,8 +22,7 @@ export type NotificationItem = {
   outAt: number;
 };
 
-const toastBase =
-  "flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm shadow-xl cursor-pointer";
+const toastBase = "flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm shadow-xl cursor-pointer";
 
 function toneClass(tone: string): string {
   if (tone === "ok") {
@@ -45,7 +47,7 @@ export function Notification(props: { toasts: NotificationItem[]; onDismiss: (id
             className={toastBase + " " + toneClass(item.tone) + " " + (item.out ? "thy-toast-out" : "thy-toast-in")}
             style={{
               animationDuration: `${TOAST_SLIDE_MS}ms`,
-              animationDelay: `-${Math.min(item.out ? item.outAt === 0 ? 0 : Date.now() - item.outAt : Date.now() - item.birth, TOAST_SLIDE_MS)}ms`,
+              animationDelay: `-${Math.min(item.out ? (item.outAt === 0 ? 0 : Date.now() - item.outAt) : Date.now() - item.birth, TOAST_SLIDE_MS)}ms`,
             }}
             onClick={() => {
               props.onDismiss(item.id);

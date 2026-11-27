@@ -1,3 +1,4 @@
+// Sidebar footer: author credit, portfolio/GitHub links, app version string.
 import { Globe } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 // Single source of truth for the app version (semver, shown in Footer). Keep package.json in sync.

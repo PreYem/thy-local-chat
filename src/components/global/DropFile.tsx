@@ -1,3 +1,5 @@
+// Drag-and-drop file import target: watches dragover/drop DataTransfer events for
+// file payloads, passes the dropped File to a callback, and shows drop-zone styling.
 import { useEffect, useRef, useState } from "react";
 import { FileCheck, Upload } from "lucide-react";
 

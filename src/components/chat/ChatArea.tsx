@@ -1,3 +1,6 @@
+// Chat viewport: stacks message list, tool card, streaming message, error card,
+// welcome banner/onboarding, connection hint and the header bar. Pure renderer -
+// all state arrives as props from App; renders InputBar above the message column.
 import { useState, useEffect, useRef } from "react";
 import type { ChatMessage } from "../../lib/llmClient";
 import { testConnection } from "../../lib/connection";
@@ -261,7 +264,6 @@ function ChatArea(props: {
               reasoning={props.showReasoning ? props.streaming.reasoning : ""}
               content={props.streaming.content}
               canStop={props.canStop}
-              onStop={props.onStop}
             />
           ) : null}
 

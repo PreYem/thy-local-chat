@@ -1,3 +1,5 @@
+// Chat row actions menu (export md, rename, pin, archive, delete): fixed-position
+// popup whose placement (MenuState incl. flipUp) is computed by Sidebar/ChatRow.
 import { FileDown, Pencil, Pin, Archive, Trash } from "lucide-react";
 import type { Conversation } from "../../lib/storage";
 

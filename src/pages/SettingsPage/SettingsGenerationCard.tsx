@@ -1,3 +1,4 @@
+// Settings card: generation sliders (temperature/max tokens) via SettingsPrimitives SliderField.
 import { Section, SliderField } from "./SettingsPrimitives";
 
 export function SettingsGenerationCard(props: {
