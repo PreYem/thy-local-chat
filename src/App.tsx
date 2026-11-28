@@ -21,6 +21,7 @@ import type { Settings } from "./lib/storage";
 import { run as chatRun } from "./lib/chatRunner";
 import { requestTitle } from "./lib/autoRename";
 import { downloadConversation } from "./lib/exportMd";
+import type { SearchResult } from "./lib/webSearch";
 import type { ReactNode } from "react";
 import { Archive, Pin, Trash, FileDown, Pencil } from "lucide-react";
 import { Notification, TOAST_MS, TOAST_SLIDE_MS, TOAST_MAX } from "./components/global/Notification";
@@ -58,6 +59,8 @@ type ErrorInfo = {
 
 type ToolInfo = {
   query: string;
+  provider: string;
+  results: SearchResult[];
 };
 
 function App() {
@@ -304,7 +307,7 @@ function App() {
       temperature: settings.temperature,
       maxTokens: settings.maxTokens,
       history: history,
-      webSearchEnabled: settings.webSearchEnabled,
+      searchProvider: settings.searchProvider,
       searxngUrl: settings.searxngUrl,
       thinkingLevel: thinkingLevel,
       onPaint: (reasoning: string, content: string) => {
@@ -323,17 +326,25 @@ function App() {
         }
         setToolCards((map) => {
           const next = { ...map };
-          next[id] = { query: query };
+          next[id] = { query: query, provider: settings.searchProvider, results: [] };
           return next;
         });
       },
-      onToolDone: () => {
+      onToolDone: (results: SearchResult[], failedSearch: boolean, hints: string[]) => {
         if (!isCurrent()) {
           return;
         }
+        if (failedSearch) {
+          if (chatIdRef.current === id) {
+            setErrorCard({ hints: hints, message: "The web search call failed." });
+          }
+        }
         setToolCards((map) => {
           const next = { ...map };
-          delete next[id];
+          const current = next[id];
+          if (current != null) {
+            next[id] = { query: current.query, provider: current.provider, results: results };
+          }
           return next;
         });
       },

@@ -6,6 +6,7 @@ import type { ChatMessage } from "../lib/llmClient";
 import { SettingsPage } from "./SettingsPage/SettingsPage";
 import { ChatArea } from "../components/chat/ChatArea";
 import { InputBar } from "../components/chat/InputBar";
+import type { SearchResult } from "../lib/webSearch";
 
 type StreamInfo = {
   id: number;
@@ -20,6 +21,8 @@ type ErrorInfo = {
 
 type ToolInfo = {
   query: string;
+  provider: string;
+  results: SearchResult[];
 };
 
 function ChatPage(props: {

@@ -12,7 +12,8 @@
     "build": "vite build",
     "preview": "vite preview --port 24417 --strictPort",
     "preview:lan": "vite preview --host --port 24417 --strictPort",
-    "dev-win": "vite --port 5173 --strictPort"
+    "dev-win": "vite --port 5173 --strictPort",
+    "xng": "powershell -NoProfile -Command \"cd searxng-local; $env:SEARXNG_SETTINGS_PATH=\\\"$PWD\\settings.yml\\\"; .venv\\Scripts\\python.exe -m searx.webapp\""
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",

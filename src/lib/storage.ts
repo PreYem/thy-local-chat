@@ -23,7 +23,7 @@ export interface Settings {
   systemPrompt: string;
   temperature: number;
   maxTokens: number;
-  webSearchEnabled: boolean;
+  searchProvider: string;
   searxngUrl: string;
   thinkingLevel: string;
   aboutUser: string;
@@ -47,7 +47,7 @@ const DEFAULT_SETTINGS: Settings = {
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   temperature: 0.7,
   maxTokens: 4096,
-  webSearchEnabled: false,
+  searchProvider: "wikipedia",
   searxngUrl: "",
   thinkingLevel: "",
   aboutUser: "",

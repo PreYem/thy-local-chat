@@ -10,6 +10,7 @@ import { SettingsConnectionCard } from "./SettingsConnectionCard";
 import { SettingsModelCard } from "./SettingsModelCard";
 import { SettingsBehaviorCard } from "./SettingsBehaviorCard";
 import { SettingsGenerationCard } from "./SettingsGenerationCard";
+import { SettingsSearchCard } from "./SettingsSearchCard";
 import { SettingsBackupCard } from "./SettingsBackupCard";
 import { SettingsDangerCard } from "./SettingsDangerCard";
 import { SettingsBar } from "./SettingsBar";
@@ -21,6 +22,7 @@ const NAV: { id: string; label: string }[] = [
   { id: "model", label: "Model" },
   { id: "behavior", label: "Behavior" },
   { id: "generation", label: "Generation" },
+  { id: "search", label: "Web search" },
   { id: "backup", label: "Backup" },
   { id: "danger", label: "Danger zone" },
 ];
@@ -41,6 +43,8 @@ function SettingsPage(props: {
   const [systemPrompt, setSystemPrompt] = useState(saved.systemPrompt);
   const [temperature, setTemperature] = useState(saved.temperature);
   const [maxTokens, setMaxTokens] = useState(saved.maxTokens);
+  const [searchProvider, setSearchProvider] = useState(saved.searchProvider);
+  const [searxngUrl, setSearxngUrl] = useState(saved.searxngUrl);
   const [aboutUser, setAboutUser] = useState(saved.aboutUser);
   const [test, setTest] = useState<TestInfo>({ status: "idle", models: [], hints: [] });
   const [testOk, setTestOk] = useState(false);
@@ -69,6 +73,8 @@ function SettingsPage(props: {
     aboutUser: saved.aboutUser,
     temperature: saved.temperature,
     maxTokens: saved.maxTokens,
+    searchProvider: saved.searchProvider,
+    searxngUrl: saved.searxngUrl,
   });
 
   const dirty =
@@ -78,7 +84,9 @@ function SettingsPage(props: {
     baseline.systemPrompt !== systemPrompt ||
     baseline.aboutUser !== aboutUser ||
     baseline.temperature !== temperature ||
-    baseline.maxTokens !== maxTokens;
+    baseline.maxTokens !== maxTokens ||
+    baseline.searchProvider !== searchProvider ||
+    baseline.searxngUrl !== searxngUrl;
 
   const models = test.models.length > 0 ? test.models : storedModels;
   const pickedModel = model === "" && models.length > 0 ? models[0] : model;
@@ -94,12 +102,14 @@ function SettingsPage(props: {
       model: model,
       temperature: temperature,
       maxTokens: maxTokens,
+      searchProvider: searchProvider,
+      searxngUrl: searxngUrl,
     };
     if (test.status !== "idle") {
       next.connectionTested = testOk;
     }
     void saveSettings(next);
-    setBaseline({ baseUrl, apiKey, model, systemPrompt, aboutUser, temperature, maxTokens });
+    setBaseline({ baseUrl, apiKey, model, systemPrompt, aboutUser, temperature, maxTokens, searchProvider, searxngUrl });
     setConfirmLeave(false);
     setSavedFlag(true);
     props.notify("Settings saved.", <Save className="size-4" />, "ok");
@@ -113,6 +123,8 @@ function SettingsPage(props: {
     setAboutUser(baseline.aboutUser);
     setTemperature(baseline.temperature);
     setMaxTokens(baseline.maxTokens);
+    setSearchProvider(baseline.searchProvider);
+    setSearxngUrl(baseline.searxngUrl);
   };
 
   const requestClose = (): void => {
@@ -140,6 +152,8 @@ function SettingsPage(props: {
           setAboutUser(loaded.aboutUser);
           setTemperature(loaded.temperature);
           setMaxTokens(loaded.maxTokens);
+          setSearchProvider(loaded.searchProvider);
+          setSearxngUrl(loaded.searxngUrl);
           setBaseline({
             baseUrl: loaded.baseUrl,
             apiKey: loaded.apiKey,
@@ -148,6 +162,8 @@ function SettingsPage(props: {
             aboutUser: loaded.aboutUser,
             temperature: loaded.temperature,
             maxTokens: loaded.maxTokens,
+            searchProvider: loaded.searchProvider,
+            searxngUrl: loaded.searxngUrl,
           });
           setSavedFlag(true);
         }
@@ -265,6 +281,12 @@ function SettingsPage(props: {
             maxTokens={maxTokens}
             setTemperature={setTemperature}
             setMaxTokens={setMaxTokens}
+          />
+          <SettingsSearchCard
+            searchProvider={searchProvider}
+            searxngUrl={searxngUrl}
+            setSearchProvider={setSearchProvider}
+            setSearxngUrl={setSearxngUrl}
           />
           <SettingsBackupCard
             notify={props.notify}

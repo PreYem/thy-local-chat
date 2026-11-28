@@ -4,7 +4,8 @@
 // TITLE line via onTitle(null on miss). Abort-aware end to end.
 import { chatStream } from "./llmClient";
 import type { ChatMessage, ToolCall } from "./llmClient";
-import { WEB_SEARCH_TOOL, parseSearchQuery, webSearch } from "./webSearch";
+import { WEB_SEARCH_TOOL, parseSearchQuery, runSearch } from "./webSearch";
+import type { SearchResult } from "./webSearch";
 import { TITLE_DIRECTIVE, extractTitleLine, hideTitleLine } from "./autoRename";
 
 const MAX_TOOL_ROUNDS = 5;
@@ -17,7 +18,7 @@ export interface RunOptions {
   temperature: number;
   maxTokens: number;
   history: ChatMessage[];
-  webSearchEnabled: boolean;
+  searchProvider: string;
   searxngUrl: string;
   thinkingLevel: string;
   aboutUser: string;
@@ -25,7 +26,7 @@ export interface RunOptions {
   onTitle: (title: string | null) => void;
   onPaint: (reasoning: string, content: string) => void;
   onTool: (query: string) => void;
-  onToolDone: () => void;
+  onToolDone: (results: SearchResult[], failed: boolean, hints: string[]) => void;
   onNote: (text: string) => void;
   onProvideAbort: (stop: () => void) => void;
   onDone: (appended: ChatMessage[]) => void;
@@ -67,7 +68,7 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
     }
   }
   const appended: ChatMessage[] = [];
-  const tools = options.webSearchEnabled && options.searxngUrl !== "" ? [WEB_SEARCH_TOOL] : undefined;
+  const tools = options.searchProvider !== "off" ? [WEB_SEARCH_TOOL] : undefined;
   let rounds = 0;
 
   while (true) {
@@ -122,7 +123,7 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
 
     const calls: ToolCall[] | null = result.toolCalls;
     if (calls != null && tools == undefined) {
-      options.onNote("The model answered with a tool call, but web search is turned off - turn it on in the Settings modal to allow searches.");
+      options.onNote("The model answered with a tool call, but web search is turned off - pick a provider (Wikipedia, SearXNG, or DuckDuckGo) in the Settings page to allow searches.");
       options.onDone(appended);
       return;
     }
@@ -136,8 +137,8 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
       for (const call of calls) {
         const query = parseSearchQuery(call);
         options.onTool(query === "" ? "(no query)" : query);
-        const outcome = await webSearch(query, options.searxngUrl);
-        options.onToolDone();
+        const outcome = await runSearch(query, options.searchProvider, options.searxngUrl);
+        options.onToolDone(outcome.results, outcome.failed, outcome.hints);
         const toolTurn: ChatMessage = {
           role: "tool",
           tool_call_id: call.id,

@@ -3,6 +3,8 @@ dist/
 .opencode/plans/
 vite-dev.log
 vite-dev-err.log
+dev-run.log
+preview.log
 .playwright-mcp/
 
 # graphify: keep the committed graph + report tracked, ignore local build cache/intermediates

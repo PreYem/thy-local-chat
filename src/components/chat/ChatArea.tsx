@@ -12,6 +12,7 @@ import { ErrorCard } from "./ErrorCard";
 import { MessageRenderer } from "./MessageRenderer";
 import { StreamingMessage } from "./StreamingMessage";
 import { ToolCard } from "./ToolCard";
+import type { SearchResult } from "../../lib/webSearch";
 
 type CardState = {
   settings: Settings;
@@ -33,6 +34,8 @@ type ErrorInfo = {
 
 type ToolInfo = {
   query: string;
+  provider: string;
+  results: SearchResult[];
 };
 
 const NEAR_BOTTOM_PX = 80;
@@ -256,7 +259,7 @@ function ChatArea(props: {
             : null}
 
           {/* Tool execution */}
-          {showOnboarding === false && props.tool != null ? <ToolCard query={props.tool.query} /> : null}
+          {showOnboarding === false && props.tool != null ? <ToolCard query={props.tool.query} provider={props.tool.provider} results={props.tool.results} /> : null}
 
           {/* Streaming response */}
           {showOnboarding === false && props.streaming != null ? (

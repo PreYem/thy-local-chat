@@ -1,5 +1,6 @@
-// Web search tool definition for the model (WEB_SEARCH_TOOL schema), plus parseSearchQuery
-// and webSearch running the query against the user's SearXNG instance.
+// Web search tool for the model: one provider-agnostic web_search schema plus
+// free-only executors (Wikipedia REST, self-hosted SearXNG JSON API, DuckDuckGo
+// Lite via the keyless r.jina.ai Reader proxy) and the runSearch dispatcher.
 import type { ToolCall } from "./llmClient";
 
 export const WEB_SEARCH_TOOL: unknown = {
@@ -7,7 +8,7 @@ export const WEB_SEARCH_TOOL: unknown = {
   function: {
     name: "web_search",
     description:
-      "Search the web with the user's own SearXNG instance. Returns up to 5 results as JSON: title, url, snippet.",
+      "Search the web. Returns up to 5 results as JSON: title, url, snippet.",
     parameters: {
       type: "object",
       properties: {
@@ -41,46 +42,170 @@ export function parseSearchQuery(call: ToolCall): string {
   }
 }
 
-export interface SearchOutcome {
-  summary: string;
-  failed: boolean;
+function stripHtml(value: string): string {
+  const noTags = value.replace(/<[^>]*>/g, "");
+  return noTags.replace(/\s+/g, " ").trim();
 }
 
-export async function webSearch(query: string, searxngUrl: string): Promise<SearchOutcome> {
+export interface SearchResult {
+  title: string;
+  url: string;
+  snippet: string;
+}
+
+export interface SearchOutcome {
+  provider: string;
+  summary: string;
+  failed: boolean;
+  results: SearchResult[];
+  hints: string[];
+}
+
+function noResults(provider: string): SearchOutcome {
+  return { provider: provider, summary: "Web search returned no results for this query.", failed: false, results: [], hints: [] };
+}
+
+function failed(provider: string, message: string, hints: string[]): SearchOutcome {
+  return { provider: provider, summary: message, failed: true, results: [], hints: hints };
+}
+
+function succeeded(provider: string, results: SearchResult[]): SearchOutcome {
+  const items = results.map((entry) => {
+    return { title: entry.title, url: entry.url, snippet: entry.snippet };
+  });
+  return { provider: provider, summary: JSON.stringify(items), failed: false, results: results, hints: [] };
+}
+
+async function wikiSearch(query: string): Promise<SearchOutcome> {
+  const url =
+    `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=5&origin=*`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      return failed("wikipedia", `Web search failed: Wikipedia answered ${response.status}.`, [
+        "Check your connection - the app calls en.wikipedia.org directly from the browser.",
+      ]);
+    }
+    const data = await response.json();
+    const pages = (data as { query?: { pages?: Record<string, unknown> } }).query?.pages;
+    const list: SearchResult[] = [];
+    if (pages != null) {
+      const entries: { index: number; pageId: string; title: string; snippet: string }[] = [];
+      for (const pageId in pages) {
+        const page = pages[pageId] as { title?: unknown; index?: unknown; snippet?: unknown };
+        entries.push({
+          index: typeof page.index === "number" ? page.index : 0,
+          pageId: pageId,
+          title: typeof page.title === "string" ? page.title : "",
+          snippet: typeof page.snippet === "string" ? stripHtml(String(page.snippet)) : "",
+        });
+      }
+      entries.sort((a, b) => a.index - b.index);
+      for (const entry of entries.slice(0, 5)) {
+        list.push({ title: entry.title, url: `https://en.wikipedia.org/?curid=${entry.pageId}`, snippet: entry.snippet.slice(0, 400) });
+      }
+    }
+    if (list.length === 0) {
+      return noResults("wikipedia");
+    }
+    return succeeded("wikipedia", list);
+  } catch {
+    return failed("wikipedia", "Web search failed: Wikipedia could not be reached.", [
+      "Check your connection - Wikipedia search runs in your browser against en.wikipedia.org.",
+      "A browser extension or ad blocker may be blocking the request.",
+    ]);
+  }
+}
+
+async function searxngSearch(query: string, searxngUrl: string): Promise<SearchOutcome> {
   const base = normalizeSearchUrl(searxngUrl);
   if (base === "") {
-    return { summary: "Web search failed: no SearXNG URL configured.", failed: true };
+    return failed("searxng", "Web search failed: no SearXNG URL configured in Settings.", [
+      "Open Settings > Web search and paste your instance base URL (e.g. http://localhost:4000).",
+    ]);
   }
   const url = `${base}/search?format=json&q=${encodeURIComponent(query)}`;
   try {
     const response = await fetch(url);
     if (!response.ok) {
-      return {
-        summary: `Web search failed: SearXNG answered ${response.status} for GET ${url}.`,
-        failed: true,
-      };
+      return failed("searxng", `Web search failed: SearXNG answered ${response.status} for GET ${url}.`, [
+        "Your instance must enable the JSON API (formats: [html, json]) in its settings.yml.",
+        "The instance must send Access-Control-Allow-Origin or the browser blocks the fetch.",
+      ]);
     }
     const data = await response.json();
     const raw = (data as { results?: unknown }).results;
-    const list: unknown[] = Array.isArray(raw) ? raw : [];
-    const items: { title: string; url: string; snippet: string }[] = [];
-    for (const entry of list.slice(0, 5)) {
+    const source: unknown[] = Array.isArray(raw) ? raw : [];
+    const list: SearchResult[] = [];
+    for (const entry of source.slice(0, 5)) {
       const item = entry as { title?: unknown; url?: unknown; content?: unknown };
-      items.push({
+      list.push({
         title: typeof item.title === "string" ? item.title : "",
         url: typeof item.url === "string" ? item.url : "",
         snippet: (typeof item.content === "string" ? item.content : "").slice(0, 400),
       });
     }
-    if (items.length === 0) {
-      return { summary: "Web search returned no results for this query.", failed: false };
+    if (list.length === 0) {
+      return noResults("searxng");
     }
-    return { summary: JSON.stringify(items), failed: false };
+    return succeeded("searxng", list);
   } catch {
-    return {
-      summary:
-        `Web search failed for ${url}. The SearXNG instance may be unreachable, block this page via CORS, or refuse the JSON API.`,
-      failed: true,
-    };
+    return failed("searxng", `Web search failed for ${url}.`, [
+      "The SearXNG instance may be unreachable, block this page via CORS, or refuse the JSON API.",
+      "Check the instance URL in Settings > Web search and that the server is actually running.",
+    ]);
   }
+}
+
+async function ddgSearch(query: string): Promise<SearchOutcome> {
+  const url = `https://r.jina.ai/https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      return failed("ddg", `Web search failed: the DuckDuckGo proxy answered ${response.status}.`, [
+        "The free r.jina.ai proxy rate-limits anonymous use - wait a moment and try again.",
+      ]);
+    }
+    const text = await response.text();
+    const list: SearchResult[] = [];
+    const blockPattern = /\d+\.\[([^\]]+)\]\((https?:\/\/\S+?)\)\s*\n([^\n]*)/g;
+    let match = blockPattern.exec(text);
+    while (match != null && list.length < 5) {
+      const rawLink = match[2];
+      let realUrl = rawLink;
+      const uddgMatch = rawLink.match(/[?&]uddg=([^&\s]+)/);
+      if (uddgMatch != null) {
+        try {
+          realUrl = decodeURIComponent(uddgMatch[1]);
+        } catch {
+          realUrl = rawLink;
+        }
+      }
+      const snippetLine = stripHtml(match[3]);
+      list.push({ title: match[1], url: realUrl, snippet: snippetLine.slice(0, 300) });
+      match = blockPattern.exec(text);
+    }
+    if (list.length === 0) {
+      return noResults("ddg");
+    }
+    return succeeded("ddg", list);
+  } catch {
+    return failed("ddg", "Web search failed: the DuckDuckGo proxy could not be reached.", [
+      "DuckDuckGo runs through r.jina.ai (free, keyless Reader proxy) - its servers see your query.",
+      "Check your connection, or the proxy may be rate-limiting anonymous requests - try again later.",
+    ]);
+  }
+}
+
+export async function runSearch(query: string, provider: string, searxngUrl: string): Promise<SearchOutcome> {
+  if (provider === "wikipedia") {
+    return await wikiSearch(query);
+  }
+  if (provider === "searxng") {
+    return await searxngSearch(query, searxngUrl);
+  }
+  if (provider === "ddg") {
+    return await ddgSearch(query);
+  }
+  return failed(provider, `Web search failed: unknown provider ${provider}.`, ["Pick a provider in Settings > Web search."]);
 }
