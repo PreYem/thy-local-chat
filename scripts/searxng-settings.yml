@@ -1,0 +1,32 @@
+# Local SearXNG settings for ThyLocalChat.
+#
+# This file is a TEMPLATE. `npm run searxng` copies it to
+# searxng-local/settings.yml (gitignored) and fills in __PORT__ / __SECRET__.
+# Edit this template if you want different defaults, then re-run the script.
+#
+# The JSON API (`/search?format=json`) is what the chat app calls, so it must
+# stay enabled. CORS is wide open on purpose: the page runs in your browser and
+# talks to this local instance directly.
+use_default_settings: true
+
+general:
+  debug: false
+  instance_name: "ThyLocalChat local SearXNG"
+  contact_url: "mailto:local-dev@localhost.invalid"
+
+search:
+  formats:
+    - html
+    - json
+
+server:
+  bind_address: "127.0.0.1"
+  port: __PORT__
+  secret_key: "__SECRET__"
+  base_url: "http://localhost:__PORT__/"
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  default_http_headers:
+    X-Content-Type-Options: nosniff
+    Access-Control-Allow-Origin: "*"

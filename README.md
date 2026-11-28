@@ -9,7 +9,7 @@ A private, fully static chat UI. No backend, no analytics, no CDN, no remote ass
 - Connects to your own LLM server (OpenAI-compatible `/v1` endpoints: Ollama, LM Studio, llama.cpp servers, Strata, etc.).
 - Streams replies (tokens + reasoning) with a Stop button, and shows collapsed "Thinking" sections.
 - Renders Markdown answers with code highlighting and Copy on code blocks.
-- Web search only if you turn it on with your own SearXNG instance URL (the model calls a `web_search` tool; max 5 tool rounds).
+- Opt-in web search with free providers: Wikipedia (zero setup), a bundled local SearXNG instance, or DuckDuckGo via the free r.jina.ai proxy. The model calls a `web_search` tool (max 5 tool rounds).
 - Conversations live in your browser (IndexedDB), settings in localStorage. Nothing leaves your machine except requests to your own server.
 - Dark by default, with a top-right theme button. Settings modal with Save button (edits aren't stored until you press Save).
 - Auto-titles chats from the first message. "Export Markdown" downloads the current chat as a `.md` file.
@@ -17,14 +17,45 @@ A private, fully static chat UI. No backend, no analytics, no CDN, no remote ass
 
 ## Running
 
+### Fresh clone (one-time setup)
+
 ```
-npm install
+git clone <repo> thy-local-chat
+cd thy-local-chat
+npm install          # node deps + provisions the local SearXNG runtime
+```
+
+`npm install` runs a `postinstall` step that provisions the bundled SearXNG (pinned source + isolated Python venv). It is idempotent and never fails the install: if `uv` or the network is missing it prints a warning and you can run `npm run searxng:setup` later. Set `THY_SKIP_SEARXNG_SETUP=1` to skip it.
+
+The SearXNG step needs Node 20+, [`uv`](https://docs.astral.sh/uv/) (e.g. `winget install astral-sh.uv`, `brew install uv`, or `pipx install uv`), `tar` (built into Windows 10+/macOS/Linux), and network access on the first run. Your system Python is never touched.
+
+Then, in two terminals:
+
+```
 npm run dev       # Vite dev server on port 24817 (strict)
-npm run build     # writes dist/ (relative asset paths, hostable under any path)
-npm run preview   # serves dist/ on port 24417 (strict)
+npm run searxng   # start the provisioned SearXNG on port 4000
+```
+
+In the app: **Settings > Web search > SearXNG** (URL defaults to `http://localhost:4000`).
+
+Other commands:
+
+```
+npm run build                # writes dist/ (relative asset paths, hostable under any path)
+npm run preview              # serves dist/ on port 24417 (strict)
+npm run searxng:setup        # provision SearXNG without starting
+npm run searxng -- --force   # rebuild the Python venv
 ```
 
 `dev-win.bat` (project root) runs Vite dev on Windows at port 5173.
+
+## Local web search (SearXNG, no Docker)
+
+`npm run searxng` provisions and runs a local SearXNG instance on **port 4000**:
+
+- Pinned SearXNG source is downloaded into the gitignored `searxng-local/` folder; an isolated Python venv is built with a pinned Python version using [`uv`](https://docs.astral.sh/uv/), and pinned requirements are installed. Your system Python and global packages are never touched, so there is no version/package fighting.
+- The instance binds to `127.0.0.1`, enables the JSON API, and allows CORS, which is exactly what the chat app needs.
+- The runtime folder is fully disposable and gitignored: delete it and run `npm run searxng` again to start from a clean slate.
 
 ## First run
 

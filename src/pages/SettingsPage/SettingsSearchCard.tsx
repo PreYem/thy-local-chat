@@ -41,12 +41,12 @@ export function SettingsSearchCard(props: {
           );
         })}
       </div>
-      <Field label="SearXNG instance URL" hint="Only used when SearXNG is picked. Self-hosted instances need the JSON API enabled (format=json) + CORS.">
+      <Field label="SearXNG instance URL" hint="Only used when SearXNG is picked. Start the bundled local instance with the npm run searxng command, or point this at your own instance (JSON API + CORS required).">
         <input
           className={inputClass}
           type="text"
           value={props.searxngUrl}
-          placeholder="e.g. http://localhost:8081"
+          placeholder="http://localhost:4000"
           onChange={(event) => {
             props.setSearxngUrl(event.target.value);
           }}

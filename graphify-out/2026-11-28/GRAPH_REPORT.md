@@ -1,9 +1,9 @@
 # Graph Report - thy-local-chat  (2026-11-28)
 
 ## Corpus Check
-- 603 files · ~845,859 words
+- 603 files · ~845,862 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 216 file(s) not represented in the graph (top: .mo 60, .po 60, .less 27)
+- Unclassified: 217 file(s) not represented in the graph (top: .mo 60, .po 60, .less 27)
 
 ## Summary
 - 7312 nodes · 17027 edges · 312 communities (229 shown, 83 thin omitted)
@@ -324,28 +324,28 @@
 10. `SearxTestCase` - 80 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `copyURLToClipboard()` --calls--> `assertElement()`  [EXTRACTED]
-  searxng-local/client/simple/src/js/main/keyboard.ts → searxng-local/client/simple/src/js/util/assertElement.ts
-- `Preferences` --uses--> `SettingsPref`  [INFERRED]
-  searxng-local/searx/preferences.py → searxng-local/searx/_settings.py
-- `search_autocomplete()` --uses--> `SearxEngineResponseException`  [INFERRED]
-  searxng-local/searx/autocomplete.py → searxng-local/searx/exceptions.py
-- `toml_load()` --indirect_call--> `f()`  [INFERRED]
-  searxng-local/searx/botdetection/config.py → searxng-local/tests/unit/test_utils.py
-- `get_WEATHER_DATA_CACHE()` --uses--> `ExpireCache`  [INFERRED]
-  searxng-local/searx/weather.py → searxng-local/searx/cache.py
+- `search()` --uses--> `SearxParameterException`  [INFERRED]
+  searxng-local/searx/webapp.py → searxng-local/searx/exceptions.py
+- `ResultList` --uses--> `Code`  [INFERRED]
+  searxng-local/searx/result_types/__init__.py → searxng-local/searx/result_types/code.py
+- `TestNetworkRequestRetries` --uses--> `AsyncClient`  [INFERRED]
+  searxng-local/tests/unit/network/test_network.py → searxng-local/searx/network/client.py
+- `TestNetworkRequestRetries` --uses--> `Network`  [INFERRED]
+  searxng-local/tests/unit/network/test_network.py → searxng-local/searx/network/network.py
+- `fetch_traits()` --uses--> `EngineTraits`  [INFERRED]
+  searxng-local/searx/engines/google.py → searxng-local/searx/enginelib/traits.py
 
 ## Import Cycles
 - 2-file cycle: `searxng-local/searx/botdetection/__init__.py -> searxng-local/searx/botdetection/_helpers.py -> searxng-local/searx/botdetection/__init__.py`
 - 3-file cycle: `searxng-local/searx/favicons/__init__.py -> searxng-local/searx/favicons/config.py -> searxng-local/searx/favicons/proxy.py -> searxng-local/searx/favicons/__init__.py`
 - 3-file cycle: `searxng-local/searx/enginelib/__init__.py -> searxng-local/searx/search/processors/__init__.py -> searxng-local/searx/engines/__init__.py -> searxng-local/searx/enginelib/__init__.py`
-- 4-file cycle: `searxng-local/searx/enginelib/__init__.py -> searxng-local/searx/search/processors/__init__.py -> searxng-local/searx/engines/__init__.py -> searxng-local/searx/enginelib/traits.py -> searxng-local/searx/enginelib/__init__.py`
 - 4-file cycle: `searxng-local/searx/enginelib/__init__.py -> searxng-local/searx/search/processors/__init__.py -> searxng-local/searx/search/processors/abstract.py -> searxng-local/searx/engines/__init__.py -> searxng-local/searx/enginelib/__init__.py`
+- 4-file cycle: `searxng-local/searx/enginelib/__init__.py -> searxng-local/searx/search/processors/__init__.py -> searxng-local/searx/engines/__init__.py -> searxng-local/searx/enginelib/traits.py -> searxng-local/searx/enginelib/__init__.py`
 - 5-file cycle: `searxng-local/searx/enginelib/__init__.py -> searxng-local/searx/search/processors/__init__.py -> searxng-local/searx/search/processors/abstract.py -> searxng-local/searx/engines/__init__.py -> searxng-local/searx/enginelib/traits.py -> searxng-local/searx/enginelib/__init__.py`
 - 5-file cycle: `searxng-local/searx/enginelib/__init__.py -> searxng-local/searx/search/processors/__init__.py -> searxng-local/searx/search/processors/abstract.py -> searxng-local/searx/metrics/__init__.py -> searxng-local/searx/engines/__init__.py -> searxng-local/searx/enginelib/__init__.py`
 - 5-file cycle: `searxng-local/searx/enginelib/__init__.py -> searxng-local/searx/search/processors/__init__.py -> searxng-local/searx/search/processors/offline.py -> searxng-local/searx/search/processors/abstract.py -> searxng-local/searx/engines/__init__.py -> searxng-local/searx/enginelib/__init__.py`
-- 5-file cycle: `searxng-local/searx/enginelib/__init__.py -> searxng-local/searx/search/processors/__init__.py -> searxng-local/searx/search/processors/online.py -> searxng-local/searx/metrics/error_recorder.py -> searxng-local/searx/engines/__init__.py -> searxng-local/searx/enginelib/__init__.py`
 - 5-file cycle: `searxng-local/searx/enginelib/__init__.py -> searxng-local/searx/search/processors/__init__.py -> searxng-local/searx/search/processors/online.py -> searxng-local/searx/search/processors/abstract.py -> searxng-local/searx/engines/__init__.py -> searxng-local/searx/enginelib/__init__.py`
+- 5-file cycle: `searxng-local/searx/enginelib/__init__.py -> searxng-local/searx/search/processors/__init__.py -> searxng-local/searx/search/processors/online.py -> searxng-local/searx/metrics/error_recorder.py -> searxng-local/searx/engines/__init__.py -> searxng-local/searx/enginelib/__init__.py`
 
 ## Communities (312 total, 83 thin omitted)
 
@@ -1266,7 +1266,7 @@ Cohesion: 1.00
 Nodes (3): dn(), fn(), un()
 
 ## Knowledge Gaps
-- **5 isolated node(s):** `stylelint-config-standard-less`, `searxng.org/devtools`, `NODE_MINIMUM_VERSION`, `Theme Bootstrap Inline Script`, `Thy Local Chat`
+- **5 isolated node(s):** `stylelint-config-standard-less`, `NODE_MINIMUM_VERSION`, `searxng.org/devtools`, `Theme Bootstrap Inline Script`, `Thy Local Chat`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2837 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **83 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1274,16 +1274,16 @@ Nodes (3): dn(), fn(), un()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `EngineResults` connect `EngineResults` to `utils.py`, `typing`, `get`, `urllib_parse`, `command.py`, `deepl.py`, `SearxTestCase`, `searx/network/__init__.py`, `search/__init__.py`, `SearxEngineAPIException`, `exceptions.py`, `html_to_text`, `duckduckgo_web.py`, `re`, `online.py`, `google.py`, `response`, `openstreetmap.py`, `searxng_useragent`, `random`, `postgresql.py`, `GeoLocation`, `openalex.py`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
-- **What connects `stylelint-config-standard-less`, `searxng.org/devtools`, `NODE_MINIMUM_VERSION` to the rest of the system?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+- **What connects `stylelint-config-standard-less`, `NODE_MINIMUM_VERSION`, `searxng.org/devtools` to the rest of the system?**
   _5 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Build Dependencies & Vite` be split into smaller, more focused modules?**
   _Cohesion score 0.07357357357357357 - nodes in this community are weakly interconnected._
-- **Why does `Histogram` connect `Histogram` to `metrics/models.py`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
-- **Should `BouIGjk1.min.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.009169435215946844 - nodes in this community are weakly interconnected._
 - **Why does `SXNG_Response` connect `typing` to `autocomplete.py`, `re`, `searxng_useragent`, `utils.py`, `.aclose`, `get`, `urllib_parse`, `torznab.py`, `network.py`, `searx/network/__init__.py`, `EngineResults`, `google.py`, `Network`, `SearxEngineAPIException`, `exceptions.py`, `openalex.py`, `html_to_text`, `duckduckgo_web.py`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Should `BouIGjk1.min.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.009169435215946844 - nodes in this community are weakly interconnected._
+- **Why does `FaviconCacheMEM` connect `FaviconCacheSQLite` to `searx/__init__.py`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Should `LLM Client & Streaming` be split into smaller, more focused modules?**
   _Cohesion score 0.14482758620689656 - nodes in this community are weakly interconnected._

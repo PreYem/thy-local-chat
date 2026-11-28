@@ -48,7 +48,7 @@ const DEFAULT_SETTINGS: Settings = {
   temperature: 0.7,
   maxTokens: 4096,
   searchProvider: "wikipedia",
-  searxngUrl: "",
+  searxngUrl: "http://localhost:4000",
   thinkingLevel: "",
   aboutUser: "",
   connectionTested: false,
@@ -213,7 +213,12 @@ export function loadSettings(): Settings {
       return { ...DEFAULT_SETTINGS };
     }
     const parsed = JSON.parse(raw) as Record<string, unknown>;
-    return { ...DEFAULT_SETTINGS, ...parsed } as Settings;
+    const settings = { ...DEFAULT_SETTINGS, ...parsed } as Settings;
+    // One-time migration: the interim default was :24917; SearXNG now defaults to :4000.
+    if (settings.searxngUrl === "http://localhost:24917" || settings.searxngUrl === "http://localhost:24917/") {
+      settings.searxngUrl = DEFAULT_SETTINGS.searxngUrl;
+    }
+    return settings;
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

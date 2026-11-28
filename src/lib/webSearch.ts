@@ -117,13 +117,10 @@ async function wikiSearch(query: string): Promise<SearchOutcome> {
   }
 }
 
+const LOCAL_SEARXNG_URL = "http://localhost:4000";
+
 async function searxngSearch(query: string, searxngUrl: string): Promise<SearchOutcome> {
-  const base = normalizeSearchUrl(searxngUrl);
-  if (base === "") {
-    return failed("searxng", "Web search failed: no SearXNG URL configured in Settings.", [
-      "Open Settings > Web search and paste your instance base URL (e.g. http://localhost:4000).",
-    ]);
-  }
+  const base = normalizeSearchUrl(searxngUrl) || LOCAL_SEARXNG_URL;
   const url = `${base}/search?format=json&q=${encodeURIComponent(query)}`;
   try {
     const response = await fetch(url);
@@ -152,7 +149,7 @@ async function searxngSearch(query: string, searxngUrl: string): Promise<SearchO
   } catch {
     return failed("searxng", `Web search failed for ${url}.`, [
       "The SearXNG instance may be unreachable, block this page via CORS, or refuse the JSON API.",
-      "Check the instance URL in Settings > Web search and that the server is actually running.",
+      "Start the bundled local instance (npm run searxng), then check the URL in Settings > Web search.",
     ]);
   }
 }
