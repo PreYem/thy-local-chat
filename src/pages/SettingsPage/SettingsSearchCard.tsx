@@ -6,8 +6,8 @@ import { Section, Field, inputClass } from "./SettingsPrimitives";
 const PROVIDERS: { id: string; label: string }[] = [
   { id: "off", label: "Off - no web search" },
   { id: "wikipedia", label: "Wikipedia (free, zero setup)" },
+  { id: "duckduckgo", label: "DuckDuckGo (free, via r.jina.ai proxy)" },
   { id: "searxng", label: "SearXNG (free, your own instance)" },
-  { id: "ddg", label: "DuckDuckGo (free, via r.jina.ai proxy)" },
 ];
 
 export function SettingsSearchCard(props: {
@@ -17,7 +17,12 @@ export function SettingsSearchCard(props: {
   setSearxngUrl: (value: string) => void;
 }) {
   return (
-    <Section id="search" title="Web search" description="All providers are free. Wikipedia needs no setup; SearXNG needs your own instance; DuckDuckGo runs through the free r.jina.ai proxy (its servers see the query).">
+    <Section
+      id="search"
+      title="Web search"
+      description="All providers are free. Wikipedia needs no setup; SearXNG needs your own instance; DuckDuckGo runs through the free r.jina.ai proxy
+      (its servers see the query)."
+    >
       <div className="flex flex-col gap-1.5" role="radiogroup" aria-label="Web search provider">
         {PROVIDERS.map((entry) => {
           const chosen = entry.id === props.searchProvider;
@@ -41,17 +46,22 @@ export function SettingsSearchCard(props: {
           );
         })}
       </div>
-      <Field label="SearXNG instance URL" hint="Only used when SearXNG is picked. Start the bundled local instance with the npm run searxng command, or point this at your own instance (JSON API + CORS required).">
-        <input
-          className={inputClass}
-          type="text"
-          value={props.searxngUrl}
-          placeholder="http://localhost:4000"
-          onChange={(event) => {
-            props.setSearxngUrl(event.target.value);
-          }}
-        />
-      </Field>
+      {props.searchProvider === "searxng" ? (
+        <Field
+          label="SearXNG instance URL"
+          hint="Start the bundled local instance with the npm run searxng command, or point this at your own instance (JSON API + CORS required)."
+        >
+          <input
+            className={inputClass}
+            type="text"
+            value={props.searxngUrl}
+            placeholder="http://localhost:4000"
+            onChange={(event) => {
+              props.setSearxngUrl(event.target.value);
+            }}
+          />
+        </Field>
+      ) : null}
     </Section>
   );
 }

@@ -56,7 +56,7 @@ const DEFAULT_SETTINGS: Settings = {
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   temperature: 0.7,
   maxTokens: 4096,
-  searchProvider: "wikipedia",
+  searchProvider: "off",
   searxngUrl: "http://localhost:4000",
   thinkingLevel: "",
   aboutUser: "",
@@ -305,9 +305,27 @@ export function currentDateTimeLine(now: Date = new Date()): string {
 
 // Final system message for one request: the user's editable prompt plus the
 // live date. Use this wherever the messages array is built.
+const SEARCH_OFF_NOTICE = ` Web search is currently turned off, so you cannot look anything up and have no live data. 
+Ignore any instructions above about searching the web.
+If the user asks for current or changing information (prices, news, scores, weather, recent events, anything after your training data), 
+do not guess and do not pretend you searched. Say you can't check live information right now, 
+and tell them they can turn on web search in Settings > Web search. You may still share stable knowledge from memory, labeled as such.
+Do not bring up web search when the question doesn't need it.`;
+
 export function buildSystemPrompt(settings: Settings, now: Date = new Date()): string {
   const base = settings.systemPrompt.trimEnd();
   const dateBlock = `${currentDateTimeLine(now)} Use it for questions about today's date or the time, and to judge how old a source or result is.`;
+  const parts: string[] = [];
 
-  return base === "" ? dateBlock : `${base}\n\n${dateBlock}`;
+  if (base !== "") {
+    parts.push(base);
+  }
+
+  parts.push(dateBlock);
+
+  if (settings.searchProvider === "off") {
+    parts.push(SEARCH_OFF_NOTICE);
+  }
+
+  return parts.join("\n\n");
 }
