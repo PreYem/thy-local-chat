@@ -1,7 +1,7 @@
 # Graph Report - thy-local-chat  (2026-11-28)
 
 ## Corpus Check
-- 76 files · ~28,784 words
+- 76 files · ~28,780 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .log 3, (none) 2, .zip 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c2fb4e0c`
+- Built from commit: `70005e8c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -39,8 +39,8 @@
 1. `lucide-react` - 31 edges
 2. `App()` - 25 edges
 3. `react` - 22 edges
-4. `loadSettings()` - 16 edges
-5. `SettingsPage()` - 16 edges
+4. `SettingsPage()` - 16 edges
+5. `loadSettings()` - 16 edges
 6. `Section()` - 15 edges
 7. `Sidebar()` - 13 edges
 8. `ChatMessage` - 11 edges
@@ -54,10 +54,10 @@
   src/components/sidebar/MobilePanel.tsx → src/lib/storage.ts
 - `Sidebar()` --calls--> `Settings`  [EXTRACTED]
   src/components/sidebar/Sidebar.tsx → src/lib/storage.ts
-- `SettingsPage()` --calls--> `clearAllConversations()`  [EXTRACTED]
-  src/pages/SettingsPage/SettingsPage.tsx → src/lib/storage.ts
-- `App()` --calls--> `loadSettings()`  [EXTRACTED]
-  src/App.tsx → src/lib/storage.ts
+- `SettingsConnectionCard()` --calls--> `testConnection()`  [EXTRACTED]
+  src/pages/SettingsPage/SettingsConnectionCard.tsx → src/lib/connection.ts
+- `ChatPage()` --calls--> `SettingsPage()`  [EXTRACTED]
+  src/pages/ChatPage.tsx → src/pages/SettingsPage/SettingsPage.tsx
 
 ## Import Cycles
 - None detected.

@@ -193,9 +193,7 @@ async function ensureVenv() {
   const python = venvPython();
   if (!existsSync(python) || force) {
     if (!hasCommand("uv")) {
-      fail(
-        "`uv` is required but was not found. Install it (https://docs.astral.sh/uv/) - e.g. `winget install astral-sh.uv` - then re-run.",
-      );
+      fail("`uv` is required but was not found. Install it (https://docs.astral.sh/uv/) - e.g. `winget install astral-sh.uv` - then re-run.");
     }
     log(`creating isolated Python ${PYTHON_VERSION} venv with uv...`);
     const venvArgs = ["venv", "--python", PYTHON_VERSION];
@@ -217,22 +215,14 @@ async function ensureVenv() {
   }
   const hash = requirementsHash();
   const actualPython = pythonVersion(python);
-  const needsInstall =
-    force ||
-    !existsSync(python) ||
-    stamp.commit !== SOURCE_COMMIT ||
-    stamp.requirements !== hash ||
-    stamp.python !== actualPython;
+  const needsInstall = force || !existsSync(python) || stamp.commit !== SOURCE_COMMIT || stamp.requirements !== hash || stamp.python !== actualPython;
   if (needsInstall) {
     if (!hasCommand("uv")) {
       fail("`uv` is required but was not found. Install it from https://docs.astral.sh/uv/ and re-run.");
     }
     log("installing pinned Python packages with uv...");
     run("uv", ["pip", "install", "--python", python, "-r", join(dir, "requirements.txt")]);
-    writeFileSync(
-      stampFile,
-      JSON.stringify({ commit: SOURCE_COMMIT, python: actualPython, requirements: hash }, null, 2),
-    );
+    writeFileSync(stampFile, JSON.stringify({ commit: SOURCE_COMMIT, python: actualPython, requirements: hash }, null, 2));
   } else {
     log("Python packages already installed");
   }

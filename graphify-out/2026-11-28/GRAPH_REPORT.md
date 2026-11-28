@@ -1,7 +1,7 @@
 # Graph Report - thy-local-chat  (2026-11-28)
 
 ## Corpus Check
-- 76 files · ~28,663 words
+- 76 files · ~28,784 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .log 3, (none) 2, .zip 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `61e1aad0`
+- Built from commit: `c2fb4e0c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -43,21 +43,21 @@
 5. `SettingsPage()` - 16 edges
 6. `Section()` - 15 edges
 7. `Sidebar()` - 13 edges
-8. `ls` - 11 edges
-9. `scripts` - 11 edges
-10. `ChatArea()` - 11 edges
+8. `ChatMessage` - 11 edges
+9. `ChatArea()` - 11 edges
+10. `ls` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `App()` --calls--> `ConfirmModal()`  [EXTRACTED]
-  src/App.tsx → src/components/global/ConfirmModal.tsx
-- `App()` --calls--> `ThemeToggle()`  [EXTRACTED]
-  src/App.tsx → src/components/global/ThemeToggle.tsx
-- `App()` --calls--> `Sidebar()`  [EXTRACTED]
-  src/App.tsx → src/components/sidebar/Sidebar.tsx
-- `App()` --calls--> `requestTitle()`  [EXTRACTED]
-  src/App.tsx → src/lib/autoRename.ts
-- `App()` --calls--> `run()`  [EXTRACTED]
-  src/App.tsx → src/lib/chatRunner.ts
+- `Conversation` --references--> `ChatMessage`  [EXTRACTED]
+  src/lib/storage.ts → src/lib/llmClient.ts
+- `MobilePanel()` --calls--> `Settings`  [EXTRACTED]
+  src/components/sidebar/MobilePanel.tsx → src/lib/storage.ts
+- `Sidebar()` --calls--> `Settings`  [EXTRACTED]
+  src/components/sidebar/Sidebar.tsx → src/lib/storage.ts
+- `SettingsPage()` --calls--> `clearAllConversations()`  [EXTRACTED]
+  src/pages/SettingsPage/SettingsPage.tsx → src/lib/storage.ts
+- `App()` --calls--> `loadSettings()`  [EXTRACTED]
+  src/App.tsx → src/lib/storage.ts
 
 ## Import Cycles
 - None detected.

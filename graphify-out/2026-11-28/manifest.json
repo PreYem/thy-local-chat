@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "src/lib/storage.ts": {
-    "mtime": 1795838578.3817334,
-    "seen": 1795838625.5038798,
-    "ast_hash": "80f1e758bb719a788c8e17f2d344d2af",
+    "mtime": 1795839411.4914782,
+    "seen": 1795839420.1014373,
+    "ast_hash": "de7e62d50a3b1d99e137ae1f093a6027",
     "semantic_hash": ""
   },
   "src/lib/useSmoothText.ts": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "src/pages/SettingsPage/SettingsSearchCard.tsx": {
-    "mtime": 1795833556.4613633,
-    "seen": 1795838625.5039027,
-    "ast_hash": "d2826d19c3567235e6856736507db4c6",
+    "mtime": 1795838924.774041,
+    "seen": 1795839420.1014602,
+    "ast_hash": "d1a349a4b2bb65ea817b16f2d82537ee",
     "semantic_hash": ""
   },
   "vercel.json": {

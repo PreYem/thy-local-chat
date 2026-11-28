@@ -63,6 +63,7 @@ There is no Express anymore. The external LLM server (user's own, e.g. 127.0.0.1
 
 ## Decisions so far
 
+- SearXNG local runtime (2026-11-28): `searxng-local/` (vendored SearXNG source + `.venv`, provisioned by `scripts/searxng.mjs` on demand) is gitignored AND purged from git history - it had been accidentally tracked as a 160000 submodule-style entry from commit d0d496a. The 4 commits containing it (d0d496a..ea442a9) were rewritten via plumbing (mktree/commit-tree/update-ref, author+date+message preserved); new chain: 935572d / 77bec72 / 47b6cd2 / 70005e8 (HEAD). Remote refs github/main+gitlab/main still point at the old ea442a9 - syncing remotes requires a user force-push (we never push).
 - Artifacts (2026-11-25): ALL browser-MCP screenshots, logs, snapshots go in gitignored `.playwright-mcp/` (already the MCP server's default output dir); when saving a NAMED screenshot, always prefix the filename with `.playwright-mcp/` (explicit names resolve against the workspace root otherwise). Root-level check PNGs moved there.
 - Browser MCP (2026-11-25): global opencode.jsonc playwright server switched from `--browser msedge` to `--browser firefox --executable-path "C:\Program Files\LibreWolf\librewolf.exe"` (user uses Librewolf, hates Chrome/Edge); takes effect on next opencode restart.
 - Ports: uncommon set 24817 (vite dev) / 24417 (vite preview); the old Express ports 24301/24300 are gone with the backend. Added dev-win.bat at project root on 5173 by explicit user request (port hardcoded inside the .bat; not an npm script).
