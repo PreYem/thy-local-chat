@@ -1,6 +1,8 @@
 // IndexedDB (idb) store for Settings + Conversations: load/saveSettings, list/get/
 // save/remove conversations, pin/archive fields, and the autoTitled fire-once flag.
+// Also builds the final system prompt (user prompt + live date/time) per request.
 import { openDB } from "idb";
+import type { IDBPDatabase } from "idb";
 import type { ChatMessage } from "./llmClient";
 
 export interface Conversation {
@@ -38,7 +40,14 @@ const DEFAULT_SYSTEM_PROMPT = `You are a precise, helpful assistant in a private
 - Use bullets for lists and steps, prose for explanations.
 - For vague requests, pick a sensible interpretation, deliver it, and state your assumption briefly.
 - If you're unsure or lack context, say so instead of guessing. Never invent sources.
-- For math or code, work carefully and double-check syntax and library names before answering.`;
+- For math or code, work carefully and double-check syntax and library names before answering.
+
+When you search the web:
+- Call the search tool immediately. Write no text before it.
+- Start the answer with the answer itself, not "according to my search".
+- Cite by turning a short source name into a markdown link right after the claim, like ([Fortune](url)). Copy each url exactly from the results. Never invent a url.
+- For prices and news, say the source's date and compare it with the current date. If sources disagree or are old, say so and give the range.
+- If the results don't answer the question, say so instead of guessing.`;
 
 const DEFAULT_SETTINGS: Settings = {
   baseUrl: "",
@@ -59,17 +68,30 @@ const DB_VERSION = 1;
 const STORE = "conversations";
 const SETTINGS_KEY = "thy-local-chat-settings";
 
-function openConversationDb() {
-  return openDB(DB_NAME, DB_VERSION, {
-    upgrade(db) {
-      db.createObjectStore(STORE, { keyPath: "id" });
-    },
-  });
+// Open the database once and reuse it. If opening fails, forget the failed
+// promise so the next call can try again.
+let dbPromise: Promise<IDBPDatabase> | null = null;
+
+function getDb(): Promise<IDBPDatabase> {
+  if (dbPromise === null) {
+    dbPromise = openDB(DB_NAME, DB_VERSION, {
+      upgrade(db) {
+        if (db.objectStoreNames.contains(STORE) === false) {
+          db.createObjectStore(STORE, { keyPath: "id" });
+        }
+      },
+    }).catch((error: unknown) => {
+      dbPromise = null;
+      throw error;
+    });
+  }
+
+  return dbPromise;
 }
 
 export async function listConversations(): Promise<Conversation[]> {
   try {
-    const db = await openConversationDb();
+    const db = await getDb();
     const all = await db.getAll(STORE);
     const values: Conversation[] = [];
     for (const entry of all) {
@@ -86,32 +108,36 @@ export async function listConversations(): Promise<Conversation[]> {
 
 export async function getConversation(id: string): Promise<Conversation | undefined> {
   try {
-    const db = await openConversationDb();
+    const db = await getDb();
     const value = await db.get(STORE, id);
-    return value == null ? undefined : value as Conversation;
+    return value == null ? undefined : (value as Conversation);
   } catch {
     return undefined;
   }
 }
 
+// Checks only the one key it wants instead of loading every conversation.
 export async function nextConversationId(): Promise<string> {
   const stamp = Date.now();
-  const taken: Record<string, boolean> = {};
-  for (const conversation of await listConversations()) {
-    taken[conversation.id] = true;
-  }
   let candidate = `chat-${stamp}`;
   let suffix = 0;
-  while (taken[candidate] === true) {
-    suffix = suffix + 1;
-    candidate = `chat-${stamp}-${suffix}`;
+
+  try {
+    const db = await getDb();
+    while ((await db.get(STORE, candidate)) !== undefined) {
+      suffix = suffix + 1;
+      candidate = `chat-${stamp}-${suffix}`;
+    }
+  } catch {
+    candidate = `chat-${stamp}-${Math.floor(Math.random() * 1_000_000)}`;
   }
+
   return candidate;
 }
 
 export async function saveConversation(conversation: Conversation): Promise<boolean> {
   try {
-    const db = await openConversationDb();
+    const db = await getDb();
     await db.put(STORE, conversation);
     return true;
   } catch {
@@ -121,7 +147,7 @@ export async function saveConversation(conversation: Conversation): Promise<bool
 
 export async function deleteConversation(id: string): Promise<boolean> {
   try {
-    const db = await openConversationDb();
+    const db = await getDb();
     await db.delete(STORE, id);
     return true;
   } catch {
@@ -131,7 +157,7 @@ export async function deleteConversation(id: string): Promise<boolean> {
 
 export async function clearAllConversations(): Promise<boolean> {
   try {
-    const db = await openConversationDb();
+    const db = await getDb();
     await db.clear(STORE);
     return true;
   } catch {
@@ -141,7 +167,7 @@ export async function clearAllConversations(): Promise<boolean> {
 
 export async function togglePin(id: string): Promise<boolean> {
   try {
-    const db = await openConversationDb();
+    const db = await getDb();
     const current = await db.get(STORE, id);
     if (current == null) {
       return false;
@@ -150,7 +176,8 @@ export async function togglePin(id: string): Promise<boolean> {
     const updated: Conversation = {
       ...(current as Conversation),
       pinned: pinned,
-      pinnedAt: Date.now(),
+      // Only stamp the time when pinning, matching how toggleArchive works.
+      pinnedAt: pinned ? Date.now() : undefined,
     };
     if (pinned === true) {
       updated.archived = undefined;
@@ -165,7 +192,7 @@ export async function togglePin(id: string): Promise<boolean> {
 
 export async function toggleArchive(id: string): Promise<boolean> {
   try {
-    const db = await openConversationDb();
+    const db = await getDb();
     const current = await db.get(STORE, id);
     if (current == null) {
       return false;
@@ -189,7 +216,7 @@ export async function toggleArchive(id: string): Promise<boolean> {
 
 export async function renameConversation(id: string, title: string): Promise<boolean> {
   try {
-    const db = await openConversationDb();
+    const db = await getDb();
     const current = await db.get(STORE, id);
     if (current == null) {
       return false;
@@ -206,14 +233,44 @@ export async function renameConversation(id: string, title: string): Promise<boo
   }
 }
 
+// Keep only known keys whose value has the right type, so a hand-edited or
+// corrupted entry can't put a string where a number belongs.
+function assignSetting<K extends keyof Settings>(target: Settings, key: K, value: unknown): void {
+  target[key] = value as Settings[K];
+}
+
+function sanitizeSettings(parsed: Record<string, unknown>): Settings {
+  const result: Settings = { ...DEFAULT_SETTINGS };
+
+  for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]) {
+    const value = parsed[key];
+    const expected = typeof DEFAULT_SETTINGS[key];
+
+    if (typeof value !== expected) {
+      continue;
+    }
+
+    if (typeof value === "number" && Number.isFinite(value) === false) {
+      continue;
+    }
+
+    assignSetting(result, key, value);
+  }
+
+  return result;
+}
+
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (raw === null || raw === "") {
       return { ...DEFAULT_SETTINGS };
     }
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    const settings = { ...DEFAULT_SETTINGS, ...parsed } as Settings;
+    const parsed = JSON.parse(raw);
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { ...DEFAULT_SETTINGS };
+    }
+    const settings = sanitizeSettings(parsed as Record<string, unknown>);
     // One-time migration: the interim default was :24917; SearXNG now defaults to :4000.
     if (settings.searxngUrl === "http://localhost:24917" || settings.searxngUrl === "http://localhost:24917/") {
       settings.searxngUrl = DEFAULT_SETTINGS.searxngUrl;
@@ -231,4 +288,26 @@ export function saveSettings(settings: Settings): boolean {
   } catch {
     return false;
   }
+}
+
+// A language model has no clock, so it can't know the date unless the app tells
+// it. Call this per request, never store it: a saved copy would go stale.
+export function currentDateTimeLine(now: Date = new Date()): string {
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const text = new Intl.DateTimeFormat("en-US", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: timeZone,
+  }).format(now);
+
+  return `Current date and time: ${text} (${timeZone}).`;
+}
+
+// Final system message for one request: the user's editable prompt plus the
+// live date. Use this wherever the messages array is built.
+export function buildSystemPrompt(settings: Settings, now: Date = new Date()): string {
+  const base = settings.systemPrompt.trimEnd();
+  const dateBlock = `${currentDateTimeLine(now)} Use it for questions about today's date or the time, and to judge how old a source or result is.`;
+
+  return base === "" ? dateBlock : `${base}\n\n${dateBlock}`;
 }

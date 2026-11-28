@@ -1,7 +1,7 @@
 // Chat viewport: stacks message list, tool card, streaming message, error card,
 // welcome banner/onboarding, connection hint and the header bar. Pure renderer -
 // all state arrives as props from App; renders InputBar above the message column.
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import type { ChatMessage } from "../../lib/llmClient";
 import { testConnection } from "../../lib/connection";
 import { loadSettings } from "../../lib/storage";
@@ -54,6 +54,7 @@ function ChatArea(props: {
   onboarding: boolean;
   connectedAt: number;
   onboardOutAt: number;
+  search_provider: string;
   onConnectionSaved: () => void;
 }) {
   const [cardState, setCardState] = useState<CardState>({
@@ -244,22 +245,54 @@ function ChatArea(props: {
 
                 const reasoning = props.showReasoning ? (message.reasoning ?? "") : "";
 
-                const canRegenerate = role === "assistant" && index > 0 && props.messages[index - 1].role === "user";
+                // Walk back past tool-call / tool messages to find the user turn,
+                // so the real answer after a search still gets a Regenerate button.
+                const searchResults = message.search_results ?? [];
+                const triggeredSearch = searchResults.length > 0;
 
+                let canRegenerate = false;
+
+                // The text before a search ("let me look that up") is an intermediate
+                // turn: no Regenerate on it, only on the final answer.
+                if (role === "assistant" && content !== "" && triggeredSearch === false) {
+                  for (let i = index - 1; i >= 0; i--) {
+                    const prevRole = props.messages[i].role;
+
+                    if (prevRole === "user") {
+                      canRegenerate = true;
+                      break;
+                    }
+
+                    if (prevRole !== "tool" && prevRole !== "assistant") {
+                      break;
+                    }
+                  }
+                }
+
+                // One keyed Fragment per message: the list item keeps the same
+                // identity whether or not the message carries search results,
+                // so React no longer remounts it (the flicker) and no key warning.
                 return (
-                  <MessageRenderer
-                    key={`msg-${index}`}
-                    role={role}
-                    content={content}
-                    reasoning={reasoning}
-                    onRegenerate={canRegenerate ? () => props.onRegenerate(index) : undefined}
-                  />
+                  <Fragment key={`msg-${index}`}>
+                    <MessageRenderer
+                      role={role}
+                      content={content}
+                      reasoning={reasoning}
+                      showActions={triggeredSearch === false}
+                      onRegenerate={canRegenerate ? () => props.onRegenerate(index) : undefined}
+                    />
+                    {triggeredSearch ? (
+                      <ToolCard query={message.search_query ?? ""} provider={message.search_provider ?? ""} results={searchResults} />
+                    ) : null}
+                  </Fragment>
                 );
               })
             : null}
 
           {/* Tool execution */}
-          {showOnboarding === false && props.tool != null ? <ToolCard query={props.tool.query} provider={props.tool.provider} results={props.tool.results} /> : null}
+          {showOnboarding === false && props.tool != null ? (
+            <ToolCard query={props.tool.query} provider={props.tool.provider} results={props.tool.results} />
+          ) : null}
 
           {/* Streaming response */}
           {showOnboarding === false && props.streaming != null ? (

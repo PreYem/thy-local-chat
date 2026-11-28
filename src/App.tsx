@@ -330,7 +330,7 @@ function App() {
           return next;
         });
       },
-      onToolDone: (results: SearchResult[], failedSearch: boolean, hints: string[]) => {
+      onToolDone: (results: SearchResult[], failedSearch: boolean, hints: string[], provider: string, query: string) => {
         if (!isCurrent()) {
           return;
         }
@@ -343,7 +343,7 @@ function App() {
           const next = { ...map };
           const current = next[id];
           if (current != null) {
-            next[id] = { query: current.query, provider: current.provider, results: results };
+            next[id] = { query: current.query === "" ? query : current.query, provider: provider === "" ? current.provider : provider, results: results };
           }
           return next;
         });

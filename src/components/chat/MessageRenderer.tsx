@@ -7,8 +7,16 @@ import { CopyButton } from "./CopyButton";
 const actionButtonClass =
   "flex w-fit cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] text-muted transition-colors hover:bg-hover hover:text-foreground";
 
-export function MessageRenderer(props: { role: string; content: string; reasoning: string; onRegenerate?: () => void }) {
+export function MessageRenderer(props: {
+  role: string;
+  content: string;
+  reasoning: string;
+  onRegenerate?: () => void;
+  // false for intermediate turns (the text that precedes a search) so they get no Copy/Regenerate row
+  showActions?: boolean;
+}) {
   const { onRegenerate } = props;
+  const showActions = props.showActions !== false;
 
   if (props.role === "user") {
     return (
@@ -21,6 +29,12 @@ export function MessageRenderer(props: { role: string; content: string; reasonin
         </div>
       </div>
     );
+  }
+
+  // An assistant message with no text and no reasoning (e.g. the turn that only
+  // triggered a search) has nothing to show, so it renders no bubble or buttons.
+  if (props.content === "" && props.reasoning === "") {
+    return null;
   }
 
   return (
@@ -38,15 +52,17 @@ export function MessageRenderer(props: { role: string; content: string; reasonin
 
       {props.content !== "" ? <div className="md-block">{renderMarkdown(props.content)}</div> : null}
 
-      <div className="thy-actions flex items-center gap-1">
-        <CopyButton text={props.content} className={actionButtonClass} iconClassName="size-3" />
-        {onRegenerate != null ? (
-          <button className={actionButtonClass} type="button" aria-label="Regenerate" onClick={onRegenerate}>
-            <Repeat className="size-3" />
-            Regenerate
-          </button>
-        ) : null}
-      </div>
+      {showActions && props.content !== "" ? (
+        <div className="thy-actions flex items-center gap-1">
+          <CopyButton text={props.content} className={actionButtonClass} iconClassName="size-3" />
+          {onRegenerate != null ? (
+            <button className={actionButtonClass} type="button" aria-label="Regenerate" onClick={onRegenerate}>
+              <Repeat className="size-3" />
+              Regenerate
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

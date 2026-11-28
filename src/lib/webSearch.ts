@@ -59,21 +59,22 @@ export interface SearchOutcome {
   failed: boolean;
   results: SearchResult[];
   hints: string[];
+  query: string;
 }
 
 function noResults(provider: string): SearchOutcome {
-  return { provider: provider, summary: "Web search returned no results for this query.", failed: false, results: [], hints: [] };
+  return { provider: provider, summary: "Web search returned no results for this query.", failed: false, results: [], hints: [], query: "" };
 }
 
 function failed(provider: string, message: string, hints: string[]): SearchOutcome {
-  return { provider: provider, summary: message, failed: true, results: [], hints: hints };
+  return { provider: provider, summary: message, failed: true, results: [], hints: hints, query: "" };
 }
 
 function succeeded(provider: string, results: SearchResult[]): SearchOutcome {
   const items = results.map((entry) => {
     return { title: entry.title, url: entry.url, snippet: entry.snippet };
   });
-  return { provider: provider, summary: JSON.stringify(items), failed: false, results: results, hints: [] };
+  return { provider: provider, summary: JSON.stringify(items), failed: false, results: results, hints: [], query: "" };
 }
 
 async function wikiSearch(query: string): Promise<SearchOutcome> {
@@ -195,14 +196,12 @@ async function ddgSearch(query: string): Promise<SearchOutcome> {
 }
 
 export async function runSearch(query: string, provider: string, searxngUrl: string): Promise<SearchOutcome> {
-  if (provider === "wikipedia") {
-    return await wikiSearch(query);
-  }
-  if (provider === "searxng") {
-    return await searxngSearch(query, searxngUrl);
-  }
-  if (provider === "ddg") {
-    return await ddgSearch(query);
-  }
-  return failed(provider, `Web search failed: unknown provider ${provider}.`, ["Pick a provider in Settings > Web search."]);
+  const outcome = provider === "wikipedia"
+    ? await wikiSearch(query)
+    : provider === "searxng"
+      ? await searxngSearch(query, searxngUrl)
+      : provider === "ddg"
+        ? await ddgSearch(query)
+        : failed(provider, `Web search failed: unknown provider ${provider}.`, ["Pick a provider in Settings > Web search."]);
+  return { ...outcome, query: query };
 }

@@ -11,11 +11,20 @@ export interface ToolCall {
 }
 
 export interface ChatMessage {
+  search_provider: string;
   role: string;
   content?: string;
   tool_calls?: ToolCall[];
   tool_call_id?: string;
   reasoning?: string;
+  search_results?: SearchResult[];
+  search_query?: string;
+}
+
+interface SearchResult {
+  title: string;
+  url: string;
+  snippet: string;
 }
 
 export function normalizeBaseUrl(input: string): string {

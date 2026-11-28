@@ -26,7 +26,7 @@ export interface RunOptions {
   onTitle: (title: string | null) => void;
   onPaint: (reasoning: string, content: string) => void;
   onTool: (query: string) => void;
-  onToolDone: (results: SearchResult[], failed: boolean, hints: string[]) => void;
+  onToolDone: (results: SearchResult[], failed: boolean, hints: string[], provider: string, query: string) => void;
   onNote: (text: string) => void;
   onProvideAbort: (stop: () => void) => void;
   onDone: (appended: ChatMessage[]) => void;
@@ -57,7 +57,9 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
     working.push({ role: "system", content: systemText });
   }
   for (const message of options.history) {
-    working.push(message);
+    // ChatMessage carries UI-only extras (search_results/search_query); strip
+    // them so the wire payload stays OpenAI-shaped.
+    working.push({ role: message.role, content: message.content, tool_calls: message.tool_calls, tool_call_id: message.tool_call_id, reasoning: message.reasoning });
   }
   if (options.titleDirective) {
     for (let i = working.length - 1; i >= 0; i -= 1) {
@@ -134,11 +136,19 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
       const assistantTurn: ChatMessage = { role: "assistant", content: turnContent, tool_calls: calls };
       working.push(assistantTurn);
       appended.push(assistantTurn);
+      const roundResults: SearchResult[] = [];
+      const roundQueries: string[] = [];
       for (const call of calls) {
         const query = parseSearchQuery(call);
         options.onTool(query === "" ? "(no query)" : query);
         const outcome = await runSearch(query, options.searchProvider, options.searxngUrl);
-        options.onToolDone(outcome.results, outcome.failed, outcome.hints);
+        options.onToolDone(outcome.results, outcome.failed, outcome.hints, outcome.provider, query);
+        if (query !== "") {
+          roundQueries.push(query);
+        }
+        roundResults.push(...outcome.results.map((entry) => {
+          return { title: entry.title, url: entry.url, snippet: entry.snippet };
+        }));
         const toolTurn: ChatMessage = {
           role: "tool",
           tool_call_id: call.id,
@@ -146,6 +156,10 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
         };
         working.push(toolTurn);
         appended.push(toolTurn);
+      }
+      if (roundResults.length > 0) {
+        assistantTurn.search_results = roundResults;
+        assistantTurn.search_query = roundQueries.join("; ");
       }
       continue;
     }
