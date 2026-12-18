@@ -118,6 +118,8 @@ export interface ChatRequest {
   tools?: unknown;
   temperature?: number;
   maxTokens?: number;
+  /** Per-request thinking-token cap (llama.cpp reasoning_budget_tokens). 0/undefined = no cap (never sent). */
+  maxThinkingTokens?: number;
   /** "" = thinking off (sent as "none"), "low" | "medium" | "high" = on, undefined = server default */
   reasoningEffort?: string;
   abortController?: AbortController;
@@ -153,6 +155,13 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   }
   if (request.maxTokens !== undefined) {
     body.max_tokens = request.maxTokens;
+  }
+  if (request.maxThinkingTokens !== undefined && request.maxThinkingTokens > 0) {
+    // llama.cpp per-request reasoning cap (the canonical field name; the
+    // thinking_budget_tokens alias works on /v1/chat/completions too). Servers
+    // that don't know the field ignore it. 0 means "no cap" here, so it is
+    // never sent - llama.cpp treats 0 as "end thinking immediately".
+    body.reasoning_budget_tokens = request.maxThinkingTokens;
   }
   if (request.tools !== undefined) {
     body.tools = request.tools;
@@ -313,3 +322,4 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   }
   return { content, reasoning, toolCalls, aborted };
 }
+

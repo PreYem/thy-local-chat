@@ -19,6 +19,7 @@ function OnboardingCard(props: {
   status: string;
   models: string[];
   hints: string[];
+  probeFailed?: boolean;
   onTest: (url: string, apiKey: string) => void;
   onSave: (url: string, apiKey: string) => void;
   fadingAt?: number;
@@ -41,6 +42,13 @@ function OnboardingCard(props: {
       style={fading ? { animationDelay: `-${Math.min(fadeElapsed, ONBOARD_FADE_MS)}ms` } : undefined}
     >
       <p className="text-sm leading-relaxed text-muted">{headingText}</p>
+
+      {props.probeFailed === true ? (
+        <div className="flex items-start gap-2 rounded-lg bg-amber-100 px-3 py-2 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" />
+          <span className="text-sm">The saved server could not be reached at launch. Check that it is running, then test below.</span>
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-1.5">
         <label className="text-xs text-muted">Server address</label>

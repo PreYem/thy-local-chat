@@ -6,6 +6,7 @@ import type { ChatMessage } from "../lib/llmClient";
 import { SettingsPage } from "./SettingsPage/SettingsPage";
 import { ChatArea } from "../components/chat/ChatArea";
 import { InputBar } from "../components/chat/InputBar";
+import { PromptList } from "../components/chat/PromptList";
 import type { SearchResult } from "../lib/webSearch";
 
 type StreamInfo = {
@@ -38,10 +39,12 @@ function ChatPage(props: {
   animAt: number;
   bannerOutAt: number;
   onboarding: boolean;
+  probeFailed: boolean;
   connectedAt: number;
   onboardOutAt: number;
   thinkingLevel: string;
-  showReasoning: boolean;
+  searchProvider: string;
+  onSearch: (provider: string) => void;
   onSend: (text: string) => void;
   onRegenerate: (index: number) => void;
   onStop: () => void;
@@ -67,35 +70,42 @@ function ChatPage(props: {
         />
       ) : null}
       {props.settingsView === false ? (
-        <ChatArea
-          messages={props.messages}
-          streaming={props.streaming}
-          error={props.error}
-          tool={props.tool}
-          canStop={props.canStop}
-          onStop={props.onStop}
-          onRegenerate={props.onRegenerate}
-          showReasoning={props.showReasoning}
-          fresh={props.fresh}
-          bannerOutAt={props.bannerOutAt}
-          onboarding={props.onboarding}
-          connectedAt={props.connectedAt}
-          onboardOutAt={props.onboardOutAt}
-          onConnectionSaved={props.onConnectionSaved}
-        />
-      ) : null}
-      {props.settingsView === false ? (
-        <InputBar
-          onSend={props.onSend}
-          thinkingLevel={props.thinkingLevel}
-          onThinking={props.onThinking}
-          busy={props.canStop}
-          status={props.status}
-          statusAt={props.statusAt}
-          fresh={props.fresh}
-          animAt={props.animAt}
-          onboarding={props.onboarding}
-        />
+        <div className="flex min-h-0 min-w-0 flex-1">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <ChatArea
+              messages={props.messages}
+              streaming={props.streaming}
+              error={props.error}
+              tool={props.tool}
+              canStop={props.canStop}
+              onStop={props.onStop}
+              onRegenerate={props.onRegenerate}
+              fresh={props.fresh}
+              bannerOutAt={props.bannerOutAt}
+              onboarding={props.onboarding}
+              probeFailed={props.probeFailed}
+              connectedAt={props.connectedAt}
+              onboardOutAt={props.onboardOutAt}
+              onConnectionSaved={props.onConnectionSaved}
+            />
+            <InputBar
+              onSend={props.onSend}
+              thinkingLevel={props.thinkingLevel}
+              onThinking={props.onThinking}
+              searchProvider={props.searchProvider}
+              onSearch={props.onSearch}
+              onStop={props.onStop}
+              busy={props.canStop}
+              status={props.status}
+              statusAt={props.statusAt}
+              fresh={props.fresh}
+              animAt={props.animAt}
+              onboarding={props.onboarding}
+            />
+          </div>
+          {/* Right-side prompt navigator (ChatGPT-style list of user prompts). */}
+          <PromptList messages={props.messages} onboarding={props.onboarding} />
+        </div>
       ) : null}
     </main>
   );

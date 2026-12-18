@@ -194,6 +194,7 @@ function App() {
   };
 
   const [thinkingLevel, setThinkingLevel] = useState(loadSettings().thinkingLevel);
+  const [searchProvider, setSearchProvider] = useState(loadSettings().searchProvider);
   const [chatListKey, setChatListKey] = useState(0);
   const [toasts, setToasts] = useState<NotificationItem[]>([]);
   const toastSeq = useRef(0);
@@ -306,6 +307,8 @@ function App() {
       aboutUser: settings.aboutUser,
       temperature: settings.temperature,
       maxTokens: settings.maxTokens,
+      maxInputTokens: settings.maxInputTokens,
+      maxThinkingTokens: settings.maxThinkingTokens,
       history: history,
       searchProvider: settings.searchProvider,
       searxngUrl: settings.searxngUrl,
@@ -538,6 +541,11 @@ function App() {
     void saveSettings({ ...loadSettings(), thinkingLevel: level });
   };
 
+  const handleSearch = (provider: string): void => {
+    setSearchProvider(provider);
+    void saveSettings({ ...loadSettings(), searchProvider: provider });
+  };
+
   const exportConversation = (id: string): void => {
     void getConversation(id).then(
       (found) => {
@@ -626,19 +634,25 @@ function App() {
   const connectedAtRef = useRef(0);
   const onboardOutAtRef = useRef(0);
   const [connectionKey, setConnectionKey] = useState(0);
+  // Plan #27 item 1: the silent launch probe of the saved endpoint failed -> the
+  // setup menu comes back instead of leaving a dead chat painted.
+  const [launchProbeFailed, setLaunchProbeFailed] = useState(false);
 
   const onConnectionSaved = (): void => {
     connectedRef.current = true;
     connectedAtRef.current = Date.now();
     onboardOutAtRef.current = Date.now();
     animAt.current = Date.now();
+    setLaunchProbeFailed(false);
     setConnectionKey((c) => c + 1);
   };
 
   // Saved connection: warm the llmClient model-list cache at load so the model
-  // name under the input and the send guard have a value after a page refresh
-  // (replaces the model-cache side effect of the dropped plan #3 auto-test;
-  // NEVER touches connectionTested).
+  // name under the input and the send guard have a value after a page refresh,
+  // AND silently probe the endpoint (plan #27 item 1): the chat paints on the
+  // very first frame, then a failed probe flips the UI back to the setup menu
+  // instead of leaving a dead chat. NEVER touches connectionTested - the saved
+  // URL/key stay visible and editable in the card.
   useEffect(() => {
     if (connectedRef.current === false) {
       return;
@@ -649,7 +663,9 @@ function App() {
     }
     void listModels(saved.baseUrl, saved.apiKey).then(
       () => void 0,
-      () => void 0,
+      () => {
+        setLaunchProbeFailed(true);
+      },
     );
   }, []);
 
@@ -718,11 +734,13 @@ function App() {
         fresh={chat === null}
         animAt={animAt.current}
         bannerOutAt={animAt.current}
-        onboarding={connectedRef.current === false}
+        onboarding={connectedRef.current === false || launchProbeFailed}
+        probeFailed={launchProbeFailed}
         connectedAt={connectedAtRef.current}
         onboardOutAt={onboardOutAtRef.current}
         thinkingLevel={thinkingLevel}
-        showReasoning={thinkingLevel !== ""}
+        searchProvider={searchProvider}
+        onSearch={handleSearch}
         onSend={sendUser}
         onRegenerate={regenerate}
         onStop={stopCurrentStream}

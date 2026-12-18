@@ -17,6 +17,10 @@ export interface RunOptions {
   systemPrompt: string;
   temperature: number;
   maxTokens: number;
+  /** Approximate input budget per request; older turns are trimmed to fit. 0 = no trim. */
+  maxInputTokens: number;
+  /** Per-request thinking-token cap sent as reasoning_budget_tokens. 0 = no cap. */
+  maxThinkingTokens: number;
   history: ChatMessage[];
   searchProvider: string;
   searxngUrl: string;
@@ -40,6 +44,76 @@ function assistantMessage(reasoning: string, content: string): ChatMessage {
   return { role: "assistant", content: content };
 }
 
+// Rough token estimate for the input budget: ~4 characters per token plus a
+// small per-message overhead. Approximate by design - exact tokenization would
+// need the server's tokenizer, and the budget is a guardrail, not a bill.
+function estimateTokens(text: string): number {
+  return Math.ceil(text.length / 4) + 4;
+}
+
+// Group the stored history into atomic units so trimming never splits a
+// tool-call turn away from its tool results: a lone user/assistant message,
+// or an assistant tool-call message plus the tool messages that follow it.
+function splitTurns(history: ChatMessage[]): ChatMessage[][] {
+  const turns: ChatMessage[][] = [];
+  let index = 0;
+
+  while (index < history.length) {
+    const message = history[index];
+
+    if (message.role === "assistant" && message.tool_calls != null && message.tool_calls.length > 0) {
+      const group: ChatMessage[] = [message];
+      index += 1;
+      while (index < history.length && history[index].role === "tool") {
+        group.push(history[index]);
+        index += 1;
+      }
+      turns.push(group);
+      continue;
+    }
+
+    turns.push([message]);
+    index += 1;
+  }
+
+  return turns;
+}
+
+function turnCost(turn: ChatMessage[]): number {
+  let cost = 0;
+  for (const message of turn) {
+    cost += estimateTokens(message.content ?? "") + estimateTokens(message.reasoning ?? "");
+  }
+  return cost;
+}
+
+// Keep the newest whole turns that fit the budget. The newest turn is always
+// kept so the request never goes empty. Returns the kept turns + drop count.
+function fitHistory(turns: ChatMessage[][], budget: number): { kept: ChatMessage[][]; dropped: number } {
+  let total = 0;
+  for (const turn of turns) {
+    total += turnCost(turn);
+  }
+
+  if (total <= budget) {
+    return { kept: turns, dropped: 0 };
+  }
+
+  let used = 0;
+  const kept: ChatMessage[][] = [];
+
+  for (let i = turns.length - 1; i >= 0; i -= 1) {
+    const cost = turnCost(turns[i]);
+    if (used + cost > budget && kept.length > 0) {
+      break;
+    }
+    used += cost;
+    kept.unshift(turns[i]);
+  }
+
+  return { kept: kept, dropped: turns.length - kept.length };
+}
+
 async function loop(options: RunOptions, controller: AbortController): Promise<void> {
   const working: ChatMessage[] = [];
   const thinkingOff = options.thinkingLevel === "";
@@ -53,13 +127,33 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
   }
   // The title directive is NOT added to the system prompt any more.
   // It is sent once, in the last user message, where small models follow it best.
+  let systemCost = 0;
   if (systemText !== "") {
     working.push({ role: "system", content: systemText });
+    systemCost = estimateTokens(systemText);
   }
-  for (const message of options.history) {
-    // ChatMessage carries UI-only extras (search_results/search_query); strip
-    // them so the wire payload stays OpenAI-shaped.
-    working.push({ role: message.role, content: message.content, tool_calls: message.tool_calls, tool_call_id: message.tool_call_id, reasoning: message.reasoning });
+
+  // Input budget: keep the newest whole turns that fit; trimming never splits a
+  // tool-call turn away from its tool results. maxInputTokens 0 = no trim (the
+  // server handles its own context).
+  if (options.maxInputTokens > 0) {
+    const fit = fitHistory(splitTurns(options.history), Math.max(0, options.maxInputTokens - systemCost));
+    for (const turn of fit.kept) {
+      for (const message of turn) {
+        // ChatMessage carries UI-only extras (search_results/search_query); strip
+        // them so the wire payload stays OpenAI-shaped.
+        working.push({ role: message.role, content: message.content, tool_calls: message.tool_calls, tool_call_id: message.tool_call_id, reasoning: message.reasoning });
+      }
+    }
+    if (fit.dropped > 0) {
+      options.onNote(`Older messages were trimmed to fit the max-input budget (~${options.maxInputTokens.toLocaleString()} tokens).`);
+    }
+  } else {
+    for (const message of options.history) {
+      // ChatMessage carries UI-only extras (search_results/search_query); strip
+      // them so the wire payload stays OpenAI-shaped.
+      working.push({ role: message.role, content: message.content, tool_calls: message.tool_calls, tool_call_id: message.tool_call_id, reasoning: message.reasoning });
+    }
   }
   if (options.titleDirective) {
     for (let i = working.length - 1; i >= 0; i -= 1) {
@@ -96,6 +190,7 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
       messages: working,
       temperature: options.temperature,
       maxTokens: options.maxTokens,
+      maxThinkingTokens: options.maxThinkingTokens,
       reasoningEffort: options.thinkingLevel,
       tools: tools,
       abortController: controller,
@@ -114,6 +209,14 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
             }
           },
     });
+
+    // Final flush (plan #27 item 2): the 180ms throttle can leave the last
+    // reasoning/content pieces un-painted when the stream ends, so the live
+    // bubble would miss the tail of the thinking phase. Tool-call turns are
+    // skipped - their content is replaced by the tool flow below.
+    if (result.toolCalls == null) {
+      paint();
+    }
 
     if (result.aborted === true) {
       if (content !== "" || reasoning !== "") {

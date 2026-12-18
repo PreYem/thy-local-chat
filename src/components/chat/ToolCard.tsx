@@ -1,6 +1,8 @@
 // One card per web search tool call: provider label + query, then the returned
-// results as clickable links. Stays visible until the turn ends.
-import { Search } from "lucide-react";
+// results as clickable links (each with the site's own favicon). Stays visible
+// until the turn ends.
+import { useState } from "react";
+import { Globe, Search } from "lucide-react";
 import type { SearchResult } from "../../lib/webSearch";
 
 const PROVIDER_NAMES: Record<string, string> = {
@@ -8,6 +10,35 @@ const PROVIDER_NAMES: Record<string, string> = {
   searxng: "SearXNG",
   ddg: "DuckDuckGo",
 };
+
+// A result's favicon, fetched from the site's own origin (/favicon.ico). Falls
+// back to a local Globe glyph when the URL is unusable or the image fails, so no
+// third-party favicon service is ever contacted (keeps the no-remote-assets rule).
+function Favicon(props: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  let src = "";
+
+  try {
+    src = new URL(props.url).origin + "/favicon.ico";
+  } catch {
+    src = "";
+  }
+
+  if (src === "" || failed) {
+    return <Globe className="size-3.5 shrink-0 text-muted" aria-hidden="true" />;
+  }
+
+  return (
+    <img
+      src={src}
+      className="size-3.5 shrink-0 rounded-sm"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 function ToolCard(props: { query: string; provider: string; results: SearchResult[] }) {
   const providerName = PROVIDER_NAMES[props.provider] ?? props.provider;
@@ -28,12 +59,13 @@ function ToolCard(props: { query: string; provider: string; results: SearchResul
             return (
               <a
                 key={`${i}-${entry.url}`}
-                className="block min-w-0 truncate text-sm text-primary hover:underline"
+                className="flex min-w-0 items-center gap-2 text-sm text-primary hover:underline"
                 href={entry.url}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {entry.title}
+                <Favicon url={entry.url} />
+                <span className="min-w-0 truncate">{entry.title}</span>
               </a>
             );
           })}

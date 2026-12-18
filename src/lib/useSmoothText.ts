@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 
 const MIN_SPEED = 65;
-const CATCHUP_SECONDS = 0.35;
+const CATCHUP_SECONDS = 0.5;
 const FLUSH_SECONDS = 0.3;
 const COMMIT_MS = 50;
 

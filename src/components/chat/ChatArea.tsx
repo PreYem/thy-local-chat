@@ -48,10 +48,10 @@ function ChatArea(props: {
   canStop: boolean;
   onStop: () => void;
   onRegenerate: (index: number) => void;
-  showReasoning: boolean;
   fresh?: boolean;
   bannerOutAt?: number;
   onboarding: boolean;
+  probeFailed?: boolean;
   connectedAt: number;
   onboardOutAt: number;
   search_provider: string;
@@ -67,6 +67,12 @@ function ChatArea(props: {
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
+  // The scrollTop the follow loop set itself. A scroll landing on this position is
+  // ours, so it never disarms follow - only a real user scroll does. This is what
+  // keeps the view pinned to the streaming reply instead of getting stuck.
+  // NaN means "no programmatic target": Math.abs(x - NaN) is NaN, so no real
+  // scrollTop can ever match it while follow is unarmed.
+  const followTargetRef = useRef(Number.NaN);
 
   const showOnboarding = props.onboarding === true;
   const showBanner = props.fresh === true && props.onboarding === false;
@@ -78,11 +84,25 @@ function ChatArea(props: {
       return;
     }
 
-    stickRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < NEAR_BOTTOM_PX;
+    // This scroll landed where the follow loop put it: it is ours, so leave
+    // stickRef untouched (content growth + easing must never cancel follow).
+    if (Math.abs(node.scrollTop - followTargetRef.current) < 2) {
+      return;
+    }
+
+    // A real user scroll: follow again only when they are back near the bottom.
+    const gap = node.scrollHeight - node.scrollTop - node.clientHeight;
+    stickRef.current = gap < NEAR_BOTTOM_PX;
+    // Invalidate the old follow target so scrolling back down to the bottom reads
+    // as a user scroll (re-arm) instead of matching the stale programmatic position.
+    followTargetRef.current = Number.NaN;
   };
 
   // Ease the view toward the bottom instead of jumping, so the user bubble
-  // glides up smoothly while the assistant streams its reply.
+  // glides up smoothly while the assistant streams its reply. A requestAnimationFrame
+  // loop closes ~22% of the remaining gap every frame: a big jump settles in
+  // ~250ms and streaming stays glued to the reply without the stepped, sluggish
+  // motion of an old-style fixed-interval scroll.
   useEffect(() => {
     const scroller = scrollRef.current;
 
@@ -90,18 +110,39 @@ function ChatArea(props: {
       return;
     }
 
-    const tick = window.setInterval(() => {
+    let rafId = 0;
+
+    const tick = (): void => {
+      rafId = window.requestAnimationFrame(tick);
+
       if (stickRef.current === false) {
         return;
       }
-      const max = scroller.scrollHeight - scroller.clientHeight;
-      if (max > scroller.scrollTop) {
-        scroller.scrollTop = scroller.scrollTop + Math.max(4, Math.ceil((max - scroller.scrollTop) / 6));
+
+      const node = scrollRef.current;
+
+      if (node === null) {
+        return;
       }
-    }, 100);
+
+      const max = node.scrollHeight - node.clientHeight;
+      const gap = max - node.scrollTop;
+
+      // Already (visually) at the bottom: sub-pixel residue is invisible, so do
+      // nothing instead of fighting the browser's scroll rounding.
+      if (gap <= 0.75) {
+        return;
+      }
+
+      const next = node.scrollTop + gap * 0.22;
+      followTargetRef.current = next;
+      node.scrollTop = next;
+    };
+
+    rafId = window.requestAnimationFrame(tick);
 
     return () => {
-      window.clearInterval(tick);
+      window.cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -213,6 +254,7 @@ function ChatArea(props: {
               status={cardState.status}
               models={cardState.models}
               hints={cardState.hints}
+              probeFailed={props.probeFailed}
               onTest={runTest}
               onSave={runSave}
             />
@@ -243,7 +285,10 @@ function ChatArea(props: {
 
                 const content = message.content ?? "";
 
-                const reasoning = props.showReasoning ? (message.reasoning ?? "") : "";
+                // Captured thinking is ALWAYS shown: the thinking toggle only decides
+                // whether the NEXT prompt thinks (chatRunner), never whether stored
+                // reasoning stays visible.
+                const reasoning = message.reasoning ?? "";
 
                 // Walk back past tool-call / tool messages to find the user turn,
                 // so the real answer after a search still gets a Regenerate button.
@@ -272,15 +317,20 @@ function ChatArea(props: {
                 // One keyed Fragment per message: the list item keeps the same
                 // identity whether or not the message carries search results,
                 // so React no longer remounts it (the flicker) and no key warning.
+                const renderer = (
+                  <MessageRenderer
+                    role={role}
+                    content={content}
+                    reasoning={reasoning}
+                    showActions={triggeredSearch === false}
+                    onRegenerate={canRegenerate ? () => props.onRegenerate(index) : undefined}
+                  />
+                );
                 return (
                   <Fragment key={`msg-${index}`}>
-                    <MessageRenderer
-                      role={role}
-                      content={content}
-                      reasoning={reasoning}
-                      showActions={triggeredSearch === false}
-                      onRegenerate={canRegenerate ? () => props.onRegenerate(index) : undefined}
-                    />
+                    {/* User bubbles get a data-user-msg anchor so the right-side
+                        prompt navigator (PromptList) can scroll to them. */}
+                    {role === "user" ? <div data-user-msg={index}>{renderer}</div> : renderer}
                     {triggeredSearch ? (
                       <ToolCard query={message.search_query ?? ""} provider={message.search_provider ?? ""} results={searchResults} />
                     ) : null}
@@ -297,7 +347,7 @@ function ChatArea(props: {
           {/* Streaming response */}
           {showOnboarding === false && props.streaming != null ? (
             <StreamingMessage
-              reasoning={props.showReasoning ? props.streaming.reasoning : ""}
+              reasoning={props.streaming.reasoning}
               content={props.streaming.content}
               canStop={props.canStop}
             />

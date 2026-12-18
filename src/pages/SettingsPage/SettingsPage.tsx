@@ -44,6 +44,8 @@ function SettingsPage(props: {
   const [systemPrompt, setSystemPrompt] = useState(saved.systemPrompt);
   const [temperature, setTemperature] = useState(saved.temperature);
   const [maxTokens, setMaxTokens] = useState(saved.maxTokens);
+  const [maxInputTokens, setMaxInputTokens] = useState(saved.maxInputTokens);
+  const [maxThinkingTokens, setMaxThinkingTokens] = useState(saved.maxThinkingTokens);
   const [searchProvider, setSearchProvider] = useState(saved.searchProvider);
   const [searxngUrl, setSearxngUrl] = useState(saved.searxngUrl);
   const [aboutUser, setAboutUser] = useState(saved.aboutUser);
@@ -87,6 +89,8 @@ function SettingsPage(props: {
     aboutUser: saved.aboutUser,
     temperature: saved.temperature,
     maxTokens: saved.maxTokens,
+    maxInputTokens: saved.maxInputTokens,
+    maxThinkingTokens: saved.maxThinkingTokens,
     searchProvider: saved.searchProvider,
     searxngUrl: saved.searxngUrl,
   });
@@ -99,6 +103,8 @@ function SettingsPage(props: {
     baseline.aboutUser !== aboutUser ||
     baseline.temperature !== temperature ||
     baseline.maxTokens !== maxTokens ||
+    baseline.maxInputTokens !== maxInputTokens ||
+    baseline.maxThinkingTokens !== maxThinkingTokens ||
     baseline.searchProvider !== searchProvider ||
     baseline.searxngUrl !== searxngUrl;
 
@@ -116,6 +122,8 @@ function SettingsPage(props: {
       model: model,
       temperature: temperature,
       maxTokens: maxTokens,
+      maxInputTokens: maxInputTokens,
+      maxThinkingTokens: maxThinkingTokens,
       searchProvider: searchProvider,
       searxngUrl: searxngUrl,
     };
@@ -123,7 +131,7 @@ function SettingsPage(props: {
       next.connectionTested = testOk;
     }
     void saveSettings(next);
-    setBaseline({ baseUrl, apiKey, model, systemPrompt, aboutUser, temperature, maxTokens, searchProvider, searxngUrl });
+    setBaseline({ baseUrl, apiKey, model, systemPrompt, aboutUser, temperature, maxTokens, maxInputTokens, maxThinkingTokens, searchProvider, searxngUrl });
     setConfirmLeave(false);
     setSavedFlag(true);
     props.notify("Settings saved.", <Save className="size-4" />, "ok");
@@ -137,6 +145,8 @@ function SettingsPage(props: {
     setAboutUser(baseline.aboutUser);
     setTemperature(baseline.temperature);
     setMaxTokens(baseline.maxTokens);
+    setMaxInputTokens(baseline.maxInputTokens);
+    setMaxThinkingTokens(baseline.maxThinkingTokens);
     setSearchProvider(baseline.searchProvider);
     setSearxngUrl(baseline.searxngUrl);
   };
@@ -166,6 +176,8 @@ function SettingsPage(props: {
           setAboutUser(loaded.aboutUser);
           setTemperature(loaded.temperature);
           setMaxTokens(loaded.maxTokens);
+          setMaxInputTokens(loaded.maxInputTokens);
+          setMaxThinkingTokens(loaded.maxThinkingTokens);
           setSearchProvider(loaded.searchProvider);
           setSearxngUrl(loaded.searxngUrl);
           setBaseline({
@@ -176,6 +188,8 @@ function SettingsPage(props: {
             aboutUser: loaded.aboutUser,
             temperature: loaded.temperature,
             maxTokens: loaded.maxTokens,
+            maxInputTokens: loaded.maxInputTokens,
+            maxThinkingTokens: loaded.maxThinkingTokens,
             searchProvider: loaded.searchProvider,
             searxngUrl: loaded.searxngUrl,
           });
@@ -296,8 +310,12 @@ function SettingsPage(props: {
           <SettingsGenerationCard
             temperature={temperature}
             maxTokens={maxTokens}
+            maxInputTokens={maxInputTokens}
+            maxThinkingTokens={maxThinkingTokens}
             setTemperature={setTemperature}
             setMaxTokens={setMaxTokens}
+            setMaxInputTokens={setMaxInputTokens}
+            setMaxThinkingTokens={setMaxThinkingTokens}
           />
           <SettingsSearchCard
             searchProvider={searchProvider}

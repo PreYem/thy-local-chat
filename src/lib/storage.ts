@@ -25,6 +25,10 @@ export interface Settings {
   systemPrompt: string;
   temperature: number;
   maxTokens: number;
+  /** Approximate input/context budget per request; older turns are trimmed to fit. 0 = no trim. */
+  maxInputTokens: number;
+  /** Per-request thinking-token cap (llama.cpp reasoning_budget_tokens). 0 = no cap. */
+  maxThinkingTokens: number;
   searchProvider: string;
   searxngUrl: string;
   thinkingLevel: string;
@@ -56,6 +60,8 @@ const DEFAULT_SETTINGS: Settings = {
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   temperature: 0.7,
   maxTokens: 4096,
+  maxInputTokens: 8192,
+  maxThinkingTokens: 0,
   searchProvider: "off",
   searxngUrl: "http://localhost:4000",
   thinkingLevel: "",
@@ -340,3 +346,4 @@ export function buildSystemPrompt(settings: Settings, now: Date = new Date()): s
 
   return parts.join("\n\n");
 }
+

@@ -1,10 +1,11 @@
 // Composer bar at the top of the chat: textarea + send button; while a stream
-// runs it shows the LoaderPinwheel phase spinner (status/statusAt props, busy prop
-// blocks sends) instead of the send button. Owns draft text state locally.
+// runs it shows the LoaderPinwheel phase spinner and a Stop button (status/statusAt
+// props, busy prop blocks sends) instead of the send button. Owns draft text state locally.
 import { useState, useRef, useEffect } from "react";
-import { ArrowUp, LoaderPinwheel } from "lucide-react";
+import { ArrowUp, LoaderPinwheel, Square } from "lucide-react";
 import { pickModel } from "../../lib/llmClient";
 import { ThinkingPicker } from "./ThinkingPicker";
+import { SearchPicker } from "./SearchPicker";
 import { loadSettings } from "../../lib/storage";
 
 // Phones and tablets: no hardware Enter key to rely on, and no point in a shortcut hint.
@@ -19,6 +20,9 @@ function InputBar(props: {
   onSend: (text: string) => void;
   thinkingLevel: string;
   onThinking: (level: string) => void;
+  searchProvider: string;
+  onSearch: (provider: string) => void;
+  onStop?: () => void;
   busy?: boolean;
   status?: string;
   statusAt?: number;
@@ -46,7 +50,8 @@ function InputBar(props: {
     return null;
   }
 
-  const activeModel = pickModel(loadSettings().model);
+  const settings = loadSettings();
+  const activeModel = pickModel(settings.model);
   const animElapsed = Date.now() - (props.animAt === undefined ? 0 : props.animAt);
   const freshLift = props.fresh === true;
   const liftElapsed = animElapsed;
@@ -70,7 +75,7 @@ function InputBar(props: {
       (freshLift ? "thy-input-fresh " : animElapsed < INPUT_ANIM_MS ? "thy-input-stow " : "") +
       `shrink-0 px-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] pt-2 ... sm:px-4 sm:pb-4 ...`
     } style={{ animationDelay: `-${Math.min(Math.max(liftElapsed, 0), INPUT_ANIM_MS)}ms` }}>
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 rounded-2xl border border-border bg-surface p-2.5 shadow-sm transition-colors focus-within:border-muted sm:p-3">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-2 rounded-2xl border border-border bg-surface p-2.5 shadow-sm transition-colors focus-within:border-muted sm:p-3">
         <textarea
           ref={textareaRef}
           // text-base (16px) stops iOS Safari from zooming the page on focus.
@@ -98,7 +103,9 @@ function InputBar(props: {
         />
 
         <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2 text-xs text-muted">
+          {/* Plan #27 item 4: the chip cluster wraps on narrow widths instead of
+              truncating, so model + thinking + search all stay readable. */}
+          <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted">
             <span
               className="min-w-0 max-w-28 truncate rounded-md bg-hover px-2 py-1 sm:max-w-48"
               title={activeModel === "" ? "No model selected" : activeModel}
@@ -106,19 +113,34 @@ function InputBar(props: {
               {activeModel === "" ? "No model selected" : activeModel}
             </span>
             <ThinkingPicker level={props.thinkingLevel} onSet={props.onThinking} />
+            <SearchPicker provider={props.searchProvider} onSet={props.onSearch} />
           </div>
 
-          {working && status !== "" ? (
-            <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
-              <span
-                aria-hidden="true"
-                className="thy-spinner mr-1 shrink-0 inline-block size-3.5"
-                style={{ animationDelay: `-${(Date.now() - (props.statusAt ?? 0)) % 900}ms` }}
+          {working ? (
+            <div className="flex shrink-0 items-center gap-2">
+              {status !== "" ? (
+                <span className="flex items-center gap-2 text-xs text-muted">
+                  <span
+                    aria-hidden="true"
+                    className="thy-spinner mr-1 shrink-0 inline-block size-3.5"
+                    style={{ animationDelay: `-${(Date.now() - (props.statusAt ?? 0)) % 900}ms` }}
+                  >
+                    <LoaderPinwheel className="size-3.5 text-muted" />
+                  </span>
+                  {status}
+                </span>
+              ) : null}
+              {/* Interrupt the in-flight reply: aborts the stream, partial answer is kept. */}
+              <button
+                className="flex size-11 md:size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface text-muted transition-colors hover:bg-hover hover:text-foreground"
+                type="button"
+                aria-label="Stop generating"
+                title="Stop generating"
+                onClick={() => props.onStop?.()}
               >
-                <LoaderPinwheel className="size-3.5 text-muted" />
-              </span>
-              {status}
-            </span>
+                <Square className="size-4 fill-current" />
+              </button>
+            </div>
           ) : (
             <button
               className="flex size-11 md:size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30"
