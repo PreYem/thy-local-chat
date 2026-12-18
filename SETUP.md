@@ -34,18 +34,18 @@ This does two things in one step:
 
 The provision step is idempotent and never fails the install - if `uv` or network is missing it just prints a warning, and you can run `npm run searxng:setup` later once the issue is fixed. To skip it entirely, set `THY_SKIP_SEARXNG_SETUP=1` before `npm install`.
 
-## 3. Run it (one command)
+## 3. Run it (one double-click, or one command)
 
-```
-npm run dev:all
-```
+**Windows:** double-click `dev-win.bat` in the project root. **Anywhere:** `npm run dev:all`.
 
-This starts both servers side by side in a single terminal:
+Either starts both servers side by side in a single terminal/window:
 
 - **The app** - Vite dev server on port **5173** (strict). Open http://localhost:5173 in your browser.
 - **SearXNG** - local search instance on port **4000**. The app's Settings > Web search > SearXNG field already defaults to `http://localhost:4000`, so it works out of the box.
 
-Press Ctrl+C once and both servers stop together. If either one dies on its own, the whole command exits with that error code (e.g. port 5173 busy).
+If a preferred port is already taken, the script moves that service to the next free port and prints the new URL. When SearXNG moves off 4000, update Settings > Web search > SearXNG URL to the printed port.
+
+Press Ctrl+C once and both servers stop together. If either one dies on its own (e.g. SearXNG provisioning fails), the whole command exits with that error code.
 
 ## 4. First run in the app
 
@@ -75,7 +75,7 @@ npm run searxng -- --force   # rebuild the Python venv from scratch
 
 - **SearXNG won't start** - delete `searxng-local/` and run `npm run searxng` again; the folder is fully disposable and gitignored.
 - **Connection to your LLM server fails** - CORS and localhost-permission prompts are the usual culprits; the in-app error card lists likely causes (server not running, wrong port, Ollama `OLLAMA_ORIGINS`, LM Studio CORS switch, Chrome's local-network prompt, https page vs http server).
-- **Port busy** - both servers use `--strictPort` and fail loudly instead of silently moving to another port. Close the other process using 5173 or 4000 first.
+- **Port busy** - `dev-win.bat` / `npm run dev:all` automatically move a service to the next free port when its preferred port (5173 or 4000) is taken and print the new URL. Plain `npm run dev` / `npm run searxng` use `--strictPort` and fail loudly instead of moving - close the other process first.
 
 ## Privacy note
 

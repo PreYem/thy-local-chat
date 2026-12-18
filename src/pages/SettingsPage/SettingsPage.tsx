@@ -1,8 +1,8 @@
 // Settings screen: composes the settings cards, handles save/clear flow, close
 // callback and the danger-zone confirmations; heavy state lives in storage.ts.
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { loadSettings, saveSettings, clearAllConversations } from "../../lib/storage";
+import { loadSettings, saveSettings, clearAllConversations, resetSettings } from "../../lib/storage";
 import { restoreBackupFile } from "../../lib/backup";
 import { exportedModelList } from "../../lib/llmClient";
 import { ArrowLeft, Save, FileUp } from "lucide-react";
@@ -33,6 +33,7 @@ function SettingsPage(props: {
   onChatsChanged: () => void;
   notify: (text: string, icon: ReactNode, tone: string) => void;
   onAskClear: (onYes: () => void) => void;
+  onAskReset: (onYes: () => void) => void;
 }) {
   const [saved] = useState(() => loadSettings());
   const storedModels = exportedModelList();
@@ -63,6 +64,19 @@ function SettingsPage(props: {
       },
       () => void 0,
     );
+  };
+
+  // Complete reset: wipe the saved settings + all chats, then refresh the page so
+  // the app boots fresh (setup card + empty sidebar). The ref skips the
+  // unsaved-changes beforeunload warning during the reload.
+  const resettingRef = useRef(false);
+
+  const performReset = (): void => {
+    resettingRef.current = true;
+    resetSettings();
+    void clearAllConversations().finally(() => {
+      window.location.reload();
+    });
   };
 
   const [baseline, setBaseline] = useState({
@@ -211,6 +225,9 @@ function SettingsPage(props: {
       return;
     }
     const warn = (event: BeforeUnloadEvent): void => {
+      if (resettingRef.current === true) {
+        return;
+      }
       event.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
@@ -297,6 +314,8 @@ function SettingsPage(props: {
             setClearedFlag={setClearedFlag}
             onAskClear={props.onAskClear}
             performClear={performClear}
+            onAskReset={props.onAskReset}
+            performReset={performReset}
           />
         </div>
       </div>

@@ -1,3 +1,6 @@
 @echo off
 cd /d "%~dp0"
-node node_modules/vite/bin/vite.js --port 5173 --strictPort
+node scripts/dev-all.mjs
+echo.
+echo Dev server and SearXNG stopped.
+pause

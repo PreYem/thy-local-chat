@@ -1,6 +1,6 @@
 # Thy Local Chat
 
-**Version 1.0.0** — tracked in `src/lib/version.ts` (single source of truth, shown in the app footer; `package.json` kept in sync).
+**Version 1.0.1** — tracked in `src/components/sidebar/Footer.tsx` (`APP_VERSION` constant, single source of truth shown in the app footer; `package.json` kept in sync).
 
 A private, fully static chat UI. No backend, no analytics, no CDN, no remote assets. Your browser talks directly to your own OpenAI-compatible LLM server.
 
@@ -47,7 +47,7 @@ npm run searxng:setup        # provision SearXNG without starting
 npm run searxng -- --force   # rebuild the Python venv
 ```
 
-`dev-win.bat` (project root) runs Vite dev on Windows at port 5173.
+`dev-win.bat` (project root, double-click) runs the Vite dev server (port 5173) AND the local SearXNG instance (port 4000) together in one window - same as `npm run dev:all`. If a preferred port is taken it moves that service to the next free port and prints the new URL.
 
 ## Local web search (SearXNG, no Docker)
 

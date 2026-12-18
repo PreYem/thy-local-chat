@@ -5,7 +5,7 @@ import { Brain } from "lucide-react";
 const options: { value: string; label: string }[] = [
   { value: "", label: "Off" },
   { value: "low", label: "Low" },
-  { value: "medium", label: "Med" },
+  { value: "medium", label: "Medium" },
   { value: "high", label: "High" },
 ];
 

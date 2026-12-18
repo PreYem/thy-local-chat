@@ -1,6 +1,6 @@
 {
   "name": "thy-local-chat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Private self-hosted chat UI for a local OpenAI-compatible LLM server",
   "type": "module",
   "engines": {

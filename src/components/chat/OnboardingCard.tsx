@@ -2,6 +2,7 @@
 // actions; validates input client-side and reports via callbacks to App.
 import { useState } from "react";
 import { CircleAlert, CircleCheck, PlayCircle, Save } from "lucide-react";
+import { normalizeBaseUrl } from "../../lib/llmClient";
 
 const headingText =
   "Thy Local Chat runs entirely in your browser and talks to a model running on your own computer. " +
@@ -43,7 +44,17 @@ function OnboardingCard(props: {
 
       <div className="flex flex-col gap-1.5">
         <label className="text-xs text-muted">Server address</label>
-        <input className={inputClass} type="text" placeholder="localhost:3000/v1" onChange={(event) => setTypedUrl(event.target?.value ?? "")} />
+        <input
+          className={inputClass}
+          type="text"
+          placeholder="localhost:8080"
+          onChange={(event) => setTypedUrl(event.target?.value ?? "")}
+          onBlur={() => {
+            if (typedUrl !== "") {
+              setTypedUrl(normalizeBaseUrl(typedUrl));
+            }
+          }}
+        />
       </div>
 
       <div className="flex flex-col gap-1.5">

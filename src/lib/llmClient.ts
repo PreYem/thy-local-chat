@@ -29,8 +29,27 @@ interface SearchResult {
 
 export function normalizeBaseUrl(input: string): string {
   let url = (input ?? "").trim();
+  if (url === "") {
+    return "";
+  }
+  // Finish a bare "localhost:8080" into "http://localhost:8080".
+  if (/^https?:\/\//i.test(url) === false) {
+    url = `http://${url}`;
+  }
   while (url.endsWith("/")) {
     url = url.slice(0, url.length - 1);
+  }
+  // OpenAI-compatible servers expose the API under /v1: append it when the user
+  // gave only host:port, so the saved URL works for /chat/completions too - a
+  // root-only server answers the /models test but then errors in chat.
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return url;
+  }
+  if (parsed.pathname === "/" || parsed.pathname === "") {
+    url = `${url}/v1`;
   }
   return url;
 }

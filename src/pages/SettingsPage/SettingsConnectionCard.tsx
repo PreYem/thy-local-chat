@@ -2,6 +2,7 @@
 // action wired to lib/connection.ts testConnection.
 import { PlayCircle, Eye, EyeOff } from "lucide-react";
 import { testConnection } from "../../lib/connection";
+import { normalizeBaseUrl } from "../../lib/llmClient";
 import { TestStatus } from "../../components/chat/TestStatus";
 import { Section, Field, inputBase, inputClass, secondaryButton } from "./SettingsPrimitives";
 import type { TestInfo } from "./SettingsPrimitives";
@@ -24,9 +25,12 @@ export function SettingsConnectionCard(props: {
           className={inputClass}
           type="text"
           value={props.baseUrl}
-          placeholder="localhost:3000/v1"
+          placeholder="localhost:8080"
           onChange={(event) => {
             props.setBaseUrl(event.target.value);
+          }}
+          onBlur={() => {
+            props.setBaseUrl(normalizeBaseUrl(props.baseUrl));
           }}
         />
       </Field>

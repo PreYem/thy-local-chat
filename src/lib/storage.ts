@@ -1,4 +1,4 @@
-// IndexedDB (idb) store for Settings + Conversations: load/saveSettings, list/get/
+// IndexedDB (idb) store for Settings + Conversations: load/save/resetSettings, list/get/
 // save/remove conversations, pin/archive fields, and the autoTitled fire-once flag.
 // Also builds the final system prompt (user prompt + live date/time) per request.
 import { openDB } from "idb";
@@ -284,6 +284,17 @@ export function loadSettings(): Settings {
 export function saveSettings(settings: Settings): boolean {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Wipes the saved settings entirely (back to DEFAULT_SETTINGS on next load);
+// used by the Danger zone "Complete reset" action.
+export function resetSettings(): boolean {
+  try {
+    localStorage.removeItem(SETTINGS_KEY);
     return true;
   } catch {
     return false;

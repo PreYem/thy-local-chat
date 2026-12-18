@@ -50,6 +50,7 @@ function ChatPage(props: {
   onCleared: () => void;
   onChatsChanged: () => void;
   onAskClear: (onYes: () => void) => void;
+  onAskReset: (onYes: () => void) => void;
   notify: (text: string, icon: ReactNode, tone: string) => void;
   onConnectionSaved: () => void;
 }) {
@@ -62,6 +63,7 @@ function ChatPage(props: {
           onChatsChanged={props.onChatsChanged}
           notify={props.notify}
           onAskClear={props.onAskClear}
+          onAskReset={props.onAskReset}
         />
       ) : null}
       {props.settingsView === false ? (
