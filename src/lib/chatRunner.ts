@@ -51,6 +51,12 @@ function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4) + 4;
 }
 
+// Same estimate, but empty/absent text counts as zero (estimateTokens would add
+// its +4 overhead to an empty string, inflating the stats for tool-call turns).
+function textTokens(text: string | undefined): number {
+  return text !== undefined && text !== "" ? estimateTokens(text) : 0;
+}
+
 // Group the stored history into atomic units so trimming never splits a
 // tool-call turn away from its tool results: a lone user/assistant message,
 // or an assistant tool-call message plus the tool messages that follow it.
@@ -167,6 +173,76 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
   const tools = options.searchProvider !== "off" ? [WEB_SEARCH_TOOL] : undefined;
   let rounds = 0;
 
+  // Approximate input breakdown (system / history / your message / tools). Always an
+  // estimate - the server reports only the total prompt_tokens, never a per-part
+  // split - but it explains WHY "in" is large (the system prompt usually dominates).
+  // Based on the first request's structure (the common single-call case).
+  const breakdownTools = tools != null ? estimateTokens(JSON.stringify(tools)) : 0;
+  let breakdownSystem = 0;
+  let breakdownHistory = 0;
+  let breakdownUser = 0;
+  {
+    let lastUserIndex = -1;
+    for (let i = working.length - 1; i >= 0; i -= 1) {
+      if (working[i].role === "user") {
+        lastUserIndex = i;
+        break;
+      }
+    }
+    for (let i = 0; i < working.length; i += 1) {
+      const message = working[i];
+      const cost = textTokens(message.content) + textTokens(message.reasoning);
+      if (message.role === "system") {
+        breakdownSystem += cost;
+      } else if (i === lastUserIndex) {
+        breakdownUser += cost;
+      } else {
+        breakdownHistory += cost;
+      }
+    }
+  }
+
+  // Per-reply token accounting, accumulated across every generation round of this
+  // answer. Server usage (usage.prompt_tokens / completion_tokens, or llama.cpp
+  // timings prompt_n / predicted_n) is preferred when present; the chars/4 estimate
+  // is only a fallback. Generation time is measured first-token -> last-token per
+  // round (prefill excluded) and summed, so speed isn't dragged down by long prompts.
+  let statsServerInput = 0;
+  let statsServerOutput = 0;
+  let statsEstInput = 0;
+  let statsEstOutput = 0;
+  let statsHasUsage = false;
+  let statsGenSeconds = 0;
+  let statsServerSpeed: number | null = null;
+  let statsCalls = 0;
+  const finishStats = (message: ChatMessage): ChatMessage => {
+    const useServer = statsHasUsage;
+    const input = useServer ? statsServerInput : statsEstInput;
+    const output = useServer ? statsServerOutput : statsEstOutput;
+    if (input <= 0 && output <= 0) {
+      return message;
+    }
+    let speed = statsServerSpeed;
+    if (speed == null || speed <= 0) {
+      speed = statsGenSeconds > 0 ? output / statsGenSeconds : 0;
+    }
+    message.tokenStats = {
+      inputTokens: input,
+      outputTokens: output,
+      seconds: Math.round(statsGenSeconds * 10) / 10,
+      tokensPerSecond: Math.round(speed * 10) / 10,
+      estimated: !useServer,
+      breakdown: {
+        system: breakdownSystem,
+        history: breakdownHistory,
+        userMessage: breakdownUser,
+        tools: breakdownTools,
+      },
+      multipleCalls: statsCalls > 1,
+    };
+    return message;
+  };
+
   while (true) {
     let reasoning = "";
     let content = "";
@@ -182,6 +258,12 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
       return true;
     };
     paint();
+
+    // Estimate this round's input (fallback when the server sends no usage).
+    let roundInput = 0;
+    for (const message of working) {
+      roundInput += textTokens(message.content) + textTokens(message.reasoning);
+    }
 
     const result = await chatStream({
       baseUrl: options.baseUrl,
@@ -210,6 +292,28 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
           },
     });
 
+    // Fold this round into the reply's totals. Prefer the server's real numbers
+    // (usage.prompt_tokens / completion_tokens, or llama.cpp timings prompt_n /
+    // predicted_n); fall back to the chars/4 estimate. Generation time = first
+    // streamed token -> last (prefill excluded), summed across rounds.
+    statsCalls += 1;
+    const roundServerInput = result.usage.promptTokens ?? result.usage.promptN;
+    const roundServerOutput = result.usage.completionTokens ?? result.usage.predictedN;
+    if (roundServerInput != null && roundServerOutput != null) {
+      statsServerInput += roundServerInput;
+      statsServerOutput += roundServerOutput;
+      statsHasUsage = true;
+    } else {
+      statsEstInput += roundInput;
+      statsEstOutput += textTokens(result.content) + textTokens(result.reasoning);
+    }
+    if (result.firstTokenAt > 0 && result.lastTokenAt > result.firstTokenAt) {
+      statsGenSeconds += (result.lastTokenAt - result.firstTokenAt) / 1000;
+    }
+    if (result.usage.predictedPerSecond != null && result.usage.predictedPerSecond > 0) {
+      statsServerSpeed = result.usage.predictedPerSecond;
+    }
+
     // Final flush (plan #27 item 2): the 180ms throttle can leave the last
     // reasoning/content pieces un-painted when the stream ends, so the live
     // bubble would miss the tail of the thinking phase. Tool-call turns are
@@ -220,7 +324,7 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
 
     if (result.aborted === true) {
       if (content !== "" || reasoning !== "") {
-        appended.push(assistantMessage(reasoning, options.titleDirective ? hideTitleLine(content) : content));
+        appended.push(finishStats(assistantMessage(reasoning, options.titleDirective ? hideTitleLine(content) : content)));
       }
       options.onDone(appended);
       return;
@@ -279,9 +383,9 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
         // Remove once the titles are reliable.
         console.debug("[title]", { tail: result.content.slice(-160), extracted: titleLine.title });
         options.onTitle(titleLine.title);
-        appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, titleLine.stripped));
+        appended.push(finishStats(assistantMessage(thinkingOff ? "" : result.reasoning, titleLine.stripped)));
       } else {
-        appended.push(assistantMessage(thinkingOff ? "" : result.reasoning, result.content));
+        appended.push(finishStats(assistantMessage(thinkingOff ? "" : result.reasoning, result.content)));
       }
     }
     options.onDone(appended);

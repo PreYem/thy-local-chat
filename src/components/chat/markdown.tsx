@@ -74,6 +74,18 @@ function CodeBlock(props: { children?: ReactNode; node?: unknown }) {
   );
 }
 
+// Every link in a chat reply opens in a new tab, matching the search-result
+// links in the ToolCard, so the user's current chat is never navigated away.
+// react-markdown passes the hast `node` prop through; we only forward href/title
+// and let the .md-block :where(a) CSS style it as usual.
+function ExternalLink(props: { href?: string; title?: string; children?: ReactNode }) {
+  return (
+    <a href={props.href} title={props.title} target="_blank" rel="noopener noreferrer">
+      {props.children}
+    </a>
+  );
+}
+
 export function closeOpenFences(text: string): string {
   let working = text;
   if (working === "") {
@@ -165,13 +177,13 @@ export function renderMarkdown(text: string, options?: { animate?: boolean }) {
       children: text,
       remarkPlugins: [gfm],
       rehypePlugins: [[highlight, { detect: true }], rehypeFadeWords],
-      components: { pre: CodeBlock },
+      components: { pre: CodeBlock, a: ExternalLink },
     });
   }
   return Markdown({
     children: text,
     remarkPlugins: [gfm],
     rehypePlugins: [[highlight, { detect: true }]],
-    components: { pre: CodeBlock },
+    components: { pre: CodeBlock, a: ExternalLink },
   });
 }

@@ -10,6 +10,33 @@ export interface ToolCall {
   };
 }
 
+// Per-message token accounting shown under each assistant reply. inputTokens/
+// outputTokens come from the server's usage/timings when it sends them, and
+// fall back to a client-side estimate (~4 chars/token) otherwise - the
+// `estimated` flag says which. `seconds` is GENERATION time only (first streamed
+// token -> last), prefill excluded, so speed isn't dragged down by long prompts.
+export interface TokenStats {
+  /** Input tokens sent for this reply (system + history + prompt). Exact or estimated. */
+  inputTokens: number;
+  /** Tokens the model generated for this reply (answer + thinking). Exact or estimated. */
+  outputTokens: number;
+  /** Generation time in seconds (first streamed token -> last). Prefill excluded. */
+  seconds: number;
+  /** Preferred generation speed (tok/s): server-reported when available, else outputTokens/seconds. Absent on older messages. */
+  tokensPerSecond?: number;
+  /** true when the numbers are client-side estimates because the server sent no usage. */
+  estimated?: boolean;
+  /** Approximate split of the input (always an estimate, even when totals are exact). */
+  breakdown?: {
+    system: number;
+    history: number;
+    userMessage: number;
+    tools: number;
+  };
+  /** true when the totals sum several model calls (e.g. search round + final answer). */
+  multipleCalls?: boolean;
+}
+
 export interface ChatMessage {
   search_provider: string;
   role: string;
@@ -19,6 +46,8 @@ export interface ChatMessage {
   reasoning?: string;
   search_results?: SearchResult[];
   search_query?: string;
+  /** UI-only token accounting for the final answer turn (absent on older messages). */
+  tokenStats?: TokenStats;
 }
 
 interface SearchResult {
@@ -127,11 +156,40 @@ export interface ChatRequest {
   onReasoning?: (text: string) => void;
 }
 
+// Server-reported token usage / timings for one chatStream call. All fields are
+// null when the server sent no such data (then the caller falls back to an
+// estimate). promptTokens/completionTokens are the OpenAI usage fields;
+// promptN/predictedN/promptPerSecond/predictedPerSecond are llama.cpp timings.
+export interface ChatUsage {
+  promptTokens: number | null;
+  completionTokens: number | null;
+  promptN: number | null;
+  predictedN: number | null;
+  promptPerSecond: number | null;
+  predictedPerSecond: number | null;
+}
+
 export interface ChatResult {
   content: string;
   reasoning: string;
   toolCalls: ToolCall[] | null;
   aborted: boolean;
+  usage: ChatUsage;
+  /** ms timestamp of the first streamed token (reasoning or content); 0 if none. */
+  firstTokenAt: number;
+  /** ms timestamp of the last streamed token; 0 if none. Generation time = last - first. */
+  lastTokenAt: number;
+}
+
+function emptyUsage(): ChatUsage {
+  return {
+    promptTokens: null,
+    completionTokens: null,
+    promptN: null,
+    predictedN: null,
+    promptPerSecond: null,
+    predictedPerSecond: null,
+  };
 }
 
 function errorName(error: unknown): string {
@@ -149,6 +207,9 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
     model: request.model,
     messages: request.messages,
     stream: true,
+    // Ask OpenAI-compatible servers to append a final usage chunk (usage.prompt_tokens /
+    // usage.completion_tokens). Servers that don't know this field ignore it.
+    stream_options: { include_usage: true },
   };
   if (request.temperature !== undefined) {
     body.temperature = request.temperature;
@@ -183,7 +244,7 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
     });
   } catch (error) {
     if (signal?.aborted === true || errorName(error) === "AbortError") {
-      return { content: "", reasoning: "", toolCalls: null, aborted: true };
+      return { content: "", reasoning: "", toolCalls: null, aborted: true, usage: emptyUsage(), firstTokenAt: 0, lastTokenAt: 0 };
     }
     throw error;
   }
@@ -208,15 +269,48 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   let nextIndex = 0;
   let lastIndex = -1;
 
+  // Server usage / timings (OpenAI usage.* and llama.cpp timings.*), captured from
+  // whichever chunk carries them; null when the server sends none.
+  let usagePrompt: number | null = null;
+  let usageCompletion: number | null = null;
+  let timingsPromptN: number | null = null;
+  let timingsPredictedN: number | null = null;
+  let timingsPromptPerSec: number | null = null;
+  let timingsPredictedPerSec: number | null = null;
+  // Generation-time window: first and last streamed token (reasoning or content).
+  let firstTokenAt = 0;
+  let lastTokenAt = 0;
+  const stampToken = (): void => {
+    const now = Date.now();
+    if (firstTokenAt === 0) {
+      firstTokenAt = now;
+    }
+    lastTokenAt = now;
+  };
+
   const consumePayload = (payload: string): boolean => {
     if (payload === "[DONE]") {
       return true;
     }
-    let parsed: { choices?: unknown };
+    let parsed: { choices?: unknown; usage?: unknown; timings?: unknown };
     try {
       parsed = JSON.parse(payload);
     } catch {
       return false;
+    }
+    // Capture server usage / timings if this chunk carries them. The final usage
+    // chunk can have an empty choices array, so parse BEFORE touching choices.
+    const usageObj = parsed.usage as { prompt_tokens?: unknown; completion_tokens?: unknown } | undefined;
+    if (usageObj != null) {
+      if (typeof usageObj.prompt_tokens === "number") usagePrompt = usageObj.prompt_tokens;
+      if (typeof usageObj.completion_tokens === "number") usageCompletion = usageObj.completion_tokens;
+    }
+    const timingsObj = parsed.timings as { prompt_n?: unknown; predicted_n?: unknown; prompt_per_second?: unknown; predicted_per_second?: unknown } | undefined;
+    if (timingsObj != null) {
+      if (typeof timingsObj.prompt_n === "number") timingsPromptN = timingsObj.prompt_n;
+      if (typeof timingsObj.predicted_n === "number") timingsPredictedN = timingsObj.predicted_n;
+      if (typeof timingsObj.prompt_per_second === "number") timingsPromptPerSec = timingsObj.prompt_per_second;
+      if (typeof timingsObj.predicted_per_second === "number") timingsPredictedPerSec = timingsObj.predicted_per_second;
     }
     const choices = parsed.choices;
     if (!Array.isArray(choices)) {
@@ -239,6 +333,7 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
     };
     if (typeof deltaObj.content === "string" && deltaObj.content !== "") {
       content += deltaObj.content;
+      stampToken();
       if (request.onToken !== undefined) {
         request.onToken(deltaObj.content);
       }
@@ -246,6 +341,7 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
     const reasoningPiece = deltaObj.reasoning_content ?? deltaObj.reasoning;
     if (typeof reasoningPiece === "string" && reasoningPiece !== "") {
       reasoning += reasoningPiece;
+      stampToken();
       if (request.onReasoning !== undefined) {
         request.onReasoning(reasoningPiece);
       }
@@ -320,6 +416,21 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   if (indices.length > 0) {
     toolCalls = indices.map((index) => toolCallsByIdx[index]);
   }
-  return { content, reasoning, toolCalls, aborted };
+  return {
+    content,
+    reasoning,
+    toolCalls,
+    aborted,
+    usage: {
+      promptTokens: usagePrompt,
+      completionTokens: usageCompletion,
+      promptN: timingsPromptN,
+      predictedN: timingsPredictedN,
+      promptPerSecond: timingsPromptPerSec,
+      predictedPerSecond: timingsPredictedPerSec,
+    },
+    firstTokenAt,
+    lastTokenAt,
+  };
 }
 

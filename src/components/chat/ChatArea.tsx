@@ -322,6 +322,7 @@ function ChatArea(props: {
                     role={role}
                     content={content}
                     reasoning={reasoning}
+                    tokenStats={message.tokenStats}
                     showActions={triggeredSearch === false}
                     onRegenerate={canRegenerate ? () => props.onRegenerate(index) : undefined}
                   />
@@ -329,8 +330,10 @@ function ChatArea(props: {
                 return (
                   <Fragment key={`msg-${index}`}>
                     {/* User bubbles get a data-user-msg anchor so the right-side
-                        prompt navigator (PromptList) can scroll to them. */}
-                    {role === "user" ? <div data-user-msg={index}>{renderer}</div> : renderer}
+                        prompt navigator (PromptList) can scroll to them.
+                        scroll-mt-4 (16px) makes scrollIntoView land the bubble a
+                        little below the top edge instead of flush against it. */}
+                    {role === "user" ? <div data-user-msg={index} className="scroll-mt-4">{renderer}</div> : renderer}
                     {triggeredSearch ? (
                       <ToolCard query={message.search_query ?? ""} provider={message.search_provider ?? ""} results={searchResults} />
                     ) : null}
