@@ -10,6 +10,17 @@ import { TITLE_DIRECTIVE, extractTitleLine, hideTitleLine } from "./autoRename";
 
 const MAX_TOOL_ROUNDS = 5;
 
+// Prompt directive appended to the system prompt for EACH thinking level, so the
+// picker behaves consistently even on servers that ignore reasoning_effort. The
+// server field (set in llmClient) is sent alongside; the directive is the
+// fallback that guarantees the level's intent. Key "" = Off.
+const EFFORT_DIRECTIVES: Record<string, string> = {
+  "": "Do not think or reason step by step. Give your first response directly, with no internal reasoning at all.",
+  low: "Think briefly before answering: keep any reasoning to a sentence or two, then answer directly.",
+  medium: "Think through the problem carefully before answering, but stay focused and avoid over-deliberating.",
+  high: "Think deeply and thoroughly before answering: consider multiple angles and check your reasoning.",
+};
+
 export interface RunOptions {
   baseUrl: string;
   apiKey: string;
@@ -127,9 +138,13 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
   if (options.aboutUser !== "") {
     systemText = systemText === "" ? `About the user: ${options.aboutUser}` : `${systemText}\n\nAbout the user: ${options.aboutUser}`;
   }
-  if (thinkingOff) {
-    const noThink = "Do not think or reason step by step. Give your first response directly, with no internal reasoning at all.";
-    systemText = systemText === "" ? noThink : `${systemText}\n\n${noThink}`;
+  // Every thinking level carries a prompt directive (EFFORT_DIRECTIVES) alongside
+  // the server's reasoning_effort field, so all levels behave the same way even
+  // on servers that ignore the field. Off's hard "no reasoning" directive keeps
+  // Off reliable; Low/Medium/High scale the amount of deliberation.
+  const effortDirective = EFFORT_DIRECTIVES[options.thinkingLevel];
+  if (effortDirective !== undefined) {
+    systemText = systemText === "" ? effortDirective : `${systemText}\n\n${effortDirective}`;
   }
   // The title directive is NOT added to the system prompt any more.
   // It is sent once, in the last user message, where small models follow it best.

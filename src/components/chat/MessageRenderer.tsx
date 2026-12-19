@@ -55,6 +55,8 @@ export function MessageRenderer(props: {
   onRegenerate?: () => void;
   // false for intermediate turns (the text that precedes a search) so they get no Copy/Regenerate row
   showActions?: boolean;
+  // true while this user bubble is flashing blue (prompt-navigator click highlight).
+  flash?: boolean;
 }) {
   const { onRegenerate } = props;
   const showActions = props.showActions !== false;
@@ -62,7 +64,12 @@ export function MessageRenderer(props: {
   if (props.role === "user") {
     return (
       <div className="group flex w-full flex-col items-end gap-1">
-        <div className="w-fit max-w-[85%] rounded-2xl border border-border bg-surface px-4 py-2.5">
+        <div
+          className={
+            "w-fit max-w-[85%] rounded-2xl border border-border bg-surface px-4 py-2.5" +
+            (props.flash === true ? " thy-prompt-flash" : "")
+          }
+        >
           <pre className="whitespace-pre-wrap wrap-break-word bg-transparent font-sans text-sm text-foreground">{props.content}</pre>
         </div>
         <div className="thy-actions flex items-center">

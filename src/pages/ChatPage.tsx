@@ -1,10 +1,11 @@
 // Chat screen glue: forwards App's per-view state (messages, streaming maps resolved
 // to the viewed chat, status spinner stamps, callbacks) down to ChatArea + InputBar,
 // or SettingsPage when the settings view is open.
+import { useRef } from "react";
 import type { ReactNode } from "react";
 import type { ChatMessage } from "../lib/llmClient";
 import { SettingsPage } from "./SettingsPage/SettingsPage";
-import { ChatArea } from "../components/chat/ChatArea";
+import { ChatArea, type ChatAreaHandle } from "../components/chat/ChatArea";
 import { InputBar } from "../components/chat/InputBar";
 import { PromptList } from "../components/chat/PromptList";
 import type { SearchResult } from "../lib/webSearch";
@@ -57,6 +58,8 @@ function ChatPage(props: {
   notify: (text: string, icon: ReactNode, tone: string) => void;
   onConnectionSaved: () => void;
 }) {
+  const chatAreaRef = useRef<ChatAreaHandle | null>(null);
+
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col">
       {props.settingsView ? (
@@ -73,6 +76,7 @@ function ChatPage(props: {
         <div className="flex min-h-0 min-w-0 flex-1">
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <ChatArea
+              ref={chatAreaRef}
               messages={props.messages}
               streaming={props.streaming}
               error={props.error}
@@ -87,6 +91,7 @@ function ChatPage(props: {
               connectedAt={props.connectedAt}
               onboardOutAt={props.onboardOutAt}
               onConnectionSaved={props.onConnectionSaved}
+              search_provider={""}
             />
             <InputBar
               onSend={props.onSend}
@@ -104,7 +109,7 @@ function ChatPage(props: {
             />
           </div>
           {/* Right-side prompt navigator (ChatGPT-style list of user prompts). */}
-          <PromptList messages={props.messages} onboarding={props.onboarding} />
+          <PromptList messages={props.messages} onboarding={props.onboarding} onScrollTo={(index) => chatAreaRef.current?.scrollToMessage(index)} />
         </div>
       ) : null}
     </main>

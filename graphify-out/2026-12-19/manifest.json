@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "src/lib/chatRunner.ts": {
-    "mtime": 1797637690.4704094,
-    "seen": 1797637813.5093255,
-    "ast_hash": "0ed5cceb8c0616506cb23ad3b5a533fe",
+    "mtime": 1797640422.0064867,
+    "seen": 1797640438.2127843,
+    "ast_hash": "a568325c77699d38a71e93483e770770",
     "semantic_hash": ""
   },
   "src/lib/errorHints.ts": {
@@ -192,9 +192,9 @@
     "semantic_hash": "b71d118f7e8f22a2eef26049beb79481"
   },
   "src/components/chat/ChatArea.tsx": {
-    "mtime": 1797635357.5996592,
-    "seen": 1797635435.010409,
-    "ast_hash": "714d5e27abadbd32502d69f958908e88",
+    "mtime": 1797643144.4704547,
+    "seen": 1797643206.361527,
+    "ast_hash": "810a476df0bb26a1915dbe9bf78445d0",
     "semantic_hash": ""
   },
   "src/components/chat/CopyButton.tsx": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "src/components/chat/MessageRenderer.tsx": {
-    "mtime": 1797637762.6432974,
-    "seen": 1797637813.5092351,
-    "ast_hash": "64675528866ff72367880b14485cde3e",
+    "mtime": 1797643152.853187,
+    "seen": 1797643206.361546,
+    "ast_hash": "4ebf0359a64dccf5844fd5706aaf45dd",
     "semantic_hash": ""
   },
   "src/components/chat/OnboardingCard.tsx": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "src/pages/ChatPage.tsx": {
-    "mtime": 1797630007.25056,
-    "seen": 1797630233.2427952,
-    "ast_hash": "810c22d7b0c7619b663cb750c3f7a146",
+    "mtime": 1797641572.564519,
+    "seen": 1797643206.3616416,
+    "ast_hash": "d1fb928a3087cb27b00ad8e40ff4ccf8",
     "semantic_hash": ""
   },
   "src/components/chat/ConnectionAlert.tsx": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "src/components/chat/PromptList.tsx": {
-    "mtime": 1797634944.3688877,
-    "seen": 1797635435.0104227,
-    "ast_hash": "dbdf11be8f505195f5d82ecb910153b6",
+    "mtime": 1797642573.542119,
+    "seen": 1797643206.3615518,
+    "ast_hash": "41ea283db41146e1ff5b6b0d0e34b41b",
     "semantic_hash": ""
   },
   "src/components/chat/SearchPicker.tsx": {

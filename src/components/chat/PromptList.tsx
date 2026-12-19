@@ -6,20 +6,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "../../lib/llmClient";
 
-// The chat scroller marks each user bubble with data-user-msg=<index>; we find
-// it and scroll it into view. Auto-follow (stickRef) pauses because the scroll
-// event lands away from the bottom.
-function scrollToMessage(index: number): void {
-  const el = document.querySelector(`[data-user-msg="${index}"]`);
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  el?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-}
+// Clicking a prompt delegates the scroll to ChatArea via onScrollTo: ChatArea
+// owns the scroller + auto-follow state, so it disarms follow before scrolling
+// (otherwise the follow loop fights the scroll and the view snaps back).
+// onScrollTo returns a promise: true = the view settled on the message,
+// false = the jump was interrupted (user scrolled, newer jump, new send).
 
 type Prompt = { index: number; content: string };
 
-function PromptList(props: { messages: ChatMessage[]; onboarding: boolean }) {
+function PromptList(props: { messages: ChatMessage[]; onboarding: boolean; onScrollTo: (index: number) => Promise<boolean> | undefined }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+
+  // While a click-initiated jump is gliding, the view passes over every message
+  // between the old and new position. The observer must not move the highlight
+  // across those, so it is locked until the jump settles. jumpSeqRef makes sure
+  // only the LATEST click can release the lock.
+  const jumpingRef = useRef(false);
+  const jumpSeqRef = useRef(0);
 
   const prompts = useMemo<Prompt[]>(() => {
     const result: Prompt[] = [];
@@ -31,6 +36,35 @@ function PromptList(props: { messages: ChatMessage[]; onboarding: boolean }) {
     });
     return result;
   }, [props.messages]);
+
+  const jumpTo = (index: number): void => {
+    const seq = jumpSeqRef.current + 1;
+    jumpSeqRef.current = seq;
+    jumpingRef.current = true;
+    setActiveIndex(index);
+
+    const done = props.onScrollTo(index);
+
+    if (done === undefined) {
+      jumpingRef.current = false;
+      return;
+    }
+
+    void done.then((completed) => {
+      // A newer click took over; it will release the lock itself.
+      if (jumpSeqRef.current !== seq) {
+        return;
+      }
+
+      jumpingRef.current = false;
+
+      // Landed: pin the highlight to the clicked prompt. If the jump was
+      // interrupted (user scrolled away), let the observer take over instead.
+      if (completed) {
+        setActiveIndex(index);
+      }
+    });
+  };
 
   // Track which user message is on screen; the first visible one is "active".
   useEffect(() => {
@@ -49,7 +83,7 @@ function PromptList(props: { messages: ChatMessage[]; onboarding: boolean }) {
             visible.delete(index);
           }
         }
-        if (visible.size > 0) {
+        if (visible.size > 0 && jumpingRef.current === false) {
           setActiveIndex(Math.min(...visible));
         }
       },
@@ -68,13 +102,29 @@ function PromptList(props: { messages: ChatMessage[]; onboarding: boolean }) {
     };
   }, [prompts, props.onboarding]);
 
-  // Keep the active entry visible inside the navigator's own scroll area.
+  // Keep the active entry visible inside the navigator's own scroll area. This
+  // adjusts only the nav's scrollTop: scrollIntoView would also scroll every
+  // scrollable ancestor, which can nudge the page while the chat is gliding.
   useEffect(() => {
     if (activeIndex === null) {
       return;
     }
+
+    const nav = navRef.current;
     const el = listRef.current?.querySelector(`[data-prompt-nav="${activeIndex}"]`);
-    el?.scrollIntoView({ block: "nearest" });
+
+    if (nav === null || el === null || el === undefined) {
+      return;
+    }
+
+    const navRect = nav.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+
+    if (elRect.top < navRect.top) {
+      nav.scrollTop -= navRect.top - elRect.top;
+    } else if (elRect.bottom > navRect.bottom) {
+      nav.scrollTop += elRect.bottom - navRect.bottom;
+    }
   }, [activeIndex]);
 
   if (props.onboarding === true || prompts.length === 0) {
@@ -89,12 +139,12 @@ function PromptList(props: { messages: ChatMessage[]; onboarding: boolean }) {
       className="hidden lg:flex w-72 shrink-0 min-h-0 flex-col border-l border-border bg-background"
     >
       <div className="shrink-0 px-5 pb-3 pt-12">
-        <h2 className="text-[13px] font-semibold tracking-tight text-foreground">Your Message History</h2>
+        <h2 className="text-[13px] font-semibold tracking-tight text-foreground">Your Prompt History</h2>
         {/* Total-count chip - not needed for now; kept commented for a possible return.
             <span className="text-xs tabular-nums text-muted">{prompts.length}</span> */}
       </div>
 
-      <nav className="thin-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-6">
+      <nav ref={navRef} className="thin-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-6">
         <ul ref={listRef} className="flex flex-col">
           {prompts.map((entry, position) => {
             const isActive = entry.index === activeIndex;
@@ -136,8 +186,7 @@ function PromptList(props: { messages: ChatMessage[]; onboarding: boolean }) {
                   data-prompt-nav={entry.index}
                   aria-current={isActive ? "true" : undefined}
                   onClick={() => {
-                    setActiveIndex(entry.index);
-                    scrollToMessage(entry.index);
+                    jumpTo(entry.index);
                   }}
                 >
                   {/* Single-line snippet: whitespace collapsed, truncated with an

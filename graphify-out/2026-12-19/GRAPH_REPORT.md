@@ -1,17 +1,17 @@
-# Graph Report - thy-local-chat  (2026-12-18)
+# Graph Report - thy-local-chat  (2026-12-19)
 
 ## Corpus Check
-- 78 files · ~33,543 words
+- 78 files · ~34,940 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .log 3, (none) 2, .zip 1)
 
 ## Summary
-- 387 nodes · 907 edges · 18 communities (13 shown, 5 thin omitted)
+- 389 nodes · 906 edges · 18 communities (13 shown, 5 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c8656b35`
+- Built from commit: `3c2686b6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -43,21 +43,21 @@
 5. `loadSettings()` - 16 edges
 6. `Section()` - 15 edges
 7. `Sidebar()` - 13 edges
-8. `loop()` - 12 edges
-9. `ChatMessage` - 12 edges
-10. `ChatArea()` - 11 edges
+8. `ChatMessage` - 12 edges
+9. `loop()` - 12 edges
+10. `ChatArea` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `loop()` --calls--> `chatStream()`  [EXTRACTED]
-  src/lib/chatRunner.ts → src/lib/llmClient.ts
-- `App()` --calls--> `run()`  [EXTRACTED]
-  src/App.tsx → src/lib/chatRunner.ts
-- `Conversation` --references--> `ChatMessage`  [EXTRACTED]
-  src/lib/storage.ts → src/lib/llmClient.ts
-- `OnboardingCard()` --calls--> `normalizeBaseUrl()`  [EXTRACTED]
-  src/components/chat/OnboardingCard.tsx → src/lib/llmClient.ts
-- `SettingsConnectionCard()` --calls--> `normalizeBaseUrl()`  [EXTRACTED]
-  src/pages/SettingsPage/SettingsConnectionCard.tsx → src/lib/llmClient.ts
+- `ChatArea` --calls--> `testConnection()`  [EXTRACTED]
+  src/components/chat/ChatArea.tsx → src/lib/connection.ts
+- `ChatArea` --calls--> `loadSettings()`  [EXTRACTED]
+  src/components/chat/ChatArea.tsx → src/lib/storage.ts
+- `ChatPage()` --calls--> `ChatArea`  [EXTRACTED]
+  src/pages/ChatPage.tsx → src/components/chat/ChatArea.tsx
+- `ChatPage()` --calls--> `PromptList()`  [EXTRACTED]
+  src/pages/ChatPage.tsx → src/components/chat/PromptList.tsx
+- `ChatPage()` --calls--> `InputBar()`  [EXTRACTED]
+  src/pages/ChatPage.tsx → src/components/chat/InputBar.tsx
 
 ## Import Cycles
 - None detected.
@@ -74,7 +74,7 @@ Nodes (18): Access-Control-Allow-Origin, X-Content-Type-Options, general, contac
 
 ### Community 2 - "react"
 Cohesion: 0.10
-Nodes (30): CardState, ChatArea(), ErrorInfo, StreamInfo, ToolInfo, CopyButton(), ErrorCard(), InitialChatBanner() (+22 more)
+Nodes (31): CardState, ChatArea, ChatAreaProps, ErrorInfo, StreamInfo, ToolInfo, CopyButton(), ErrorCard() (+23 more)
 
 ### Community 3 - "Sidebar.tsx"
 Cohesion: 0.15
@@ -105,8 +105,8 @@ Cohesion: 0.16
 Nodes (25): TestInfo, TestStatus(), exportedModelList(), resetSettings(), SettingsBar(), SettingsBehaviorCard(), SettingsConnectionCard(), SettingsDangerCard() (+17 more)
 
 ### Community 11 - "ChatPage.tsx"
-Cohesion: 0.16
-Nodes (14): InputBar(), isTouch(), maxTextareaHeight(), Prompt, PromptList(), scrollToMessage(), options, SearchPicker() (+6 more)
+Cohesion: 0.15
+Nodes (15): ChatAreaHandle, InputBar(), isTouch(), maxTextareaHeight(), Prompt, PromptList(), options, SearchPicker() (+7 more)
 
 ### Community 14 - "Thy Local Chat - Setup Guide"
 Cohesion: 0.20
@@ -118,7 +118,7 @@ Nodes (29): children, findFreePort(), isPortFree(), main(), ROOT, run(), stopAll
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `Theme Bootstrap Inline Script`, `Thy Local Chat`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 114 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 116 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -135,6 +135,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `server` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.1039136302294197 - nodes in this community are weakly interconnected._
-- **Should `LLM Client & Streaming` be split into smaller, more focused modules?**
-  _Cohesion score 0.12012012012012012 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09716599190283401 - nodes in this community are weakly interconnected._
+- **Should `Sidebar.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.14789915966386555 - nodes in this community are weakly interconnected._
