@@ -51,6 +51,7 @@ const NAV_MAX_MS = 1500;
 const FLASH_MS = 1000;
 
 type ChatAreaProps = {
+  chatId: string;
   messages: ChatMessage[];
   streaming: StreamInfo | null;
   error: ErrorInfo | null;
@@ -551,7 +552,7 @@ const ChatArea = forwardRef<ChatAreaHandle, ChatAreaProps>(function ChatArea(pro
 
           {/* Streaming response */}
           {showOnboarding === false && props.streaming != null ? (
-            <StreamingMessage reasoning={props.streaming.reasoning} content={props.streaming.content} canStop={props.canStop} />
+            <StreamingMessage key={props.chatId} chatId={props.chatId} reasoning={props.streaming.reasoning} content={props.streaming.content} canStop={props.canStop} />
           ) : null}
 
           {/* Errors */}

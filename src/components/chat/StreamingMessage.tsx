@@ -7,10 +7,11 @@ import { Brain, ChevronDown, LoaderPinwheel } from "lucide-react";
 import { closeOpenFences, renderMarkdown } from "./markdown";
 import { useSmoothText } from "../../lib/useSmoothText";
 
-export function StreamingMessage(props: { reasoning: string; content: string; canStop: boolean }) {
+export function StreamingMessage(props: { reasoning: string; content: string; canStop: boolean; chatId: string }) {
   const reasoningRef = useRef<HTMLPreElement | null>(null);
-  const shown = useSmoothText(props.content, props.canStop);
-  const shownReasoning = useSmoothText(props.reasoning, props.canStop);
+  // Keys include chatId so each chat's reveal state persists across switches
+  const shown = useSmoothText(props.content, props.canStop, `${props.chatId}:content`);
+  const shownReasoning = useSmoothText(props.reasoning, props.canStop, `${props.chatId}:reasoning`);
   // Prefill: the request is sent, but no thinking or answer token has arrived yet.
   const waiting = props.reasoning === "" && shown === "";
   // Plan #27 item 2: keep the Thinking box open while reasoning tokens are still

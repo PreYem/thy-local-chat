@@ -722,6 +722,7 @@ function App() {
         titleTypingAt={titleTypingAtRef.current}
       />
       <ChatPage
+        chatId={chat === null ? "" : chat.id}
         settingsView={settingsView}
         messages={chat === null ? [] : chat.messages}
         streaming={chat !== null && streams[chat.id] != null ? streams[chat.id] : null}

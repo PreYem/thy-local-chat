@@ -28,6 +28,7 @@ type ToolInfo = {
 };
 
 function ChatPage(props: {
+  chatId: string;
   settingsView: boolean;
   messages: ChatMessage[];
   streaming: StreamInfo | null;
@@ -77,6 +78,7 @@ function ChatPage(props: {
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <ChatArea
               ref={chatAreaRef}
+              chatId={props.chatId}
               messages={props.messages}
               streaming={props.streaming}
               error={props.error}

@@ -1,11 +1,15 @@
 // Streaming-text smoother: reveals received markdown char-by-char at a readable
 // speed (accelerating/catch-up), never mid-```-fence, driving the animated answer.
+// Persisted per-key so switching chats doesn't restart the reveal from scratch.
 import { useState, useRef, useEffect } from "react";
 
 const MIN_SPEED = 65;
 const CATCHUP_SECONDS = 0.5;
 const FLUSH_SECONDS = 0.3;
 const COMMIT_MS = 50;
+
+// Global map: key -> committed text. Survives component unmount/remount (chat switches).
+const committedTexts = new Map<string, string>();
 
 function countFences(prefix: string): number {
   let count = 0;
@@ -20,7 +24,7 @@ function countFences(prefix: string): number {
   }
 }
 
-export function useSmoothText(target: string, streaming: boolean): string {
+export function useSmoothText(target: string, streaming: boolean, key?: string): string {
   const [displayed, setDisplayed] = useState("");
   const committed = useRef("");
 
@@ -28,10 +32,21 @@ export function useSmoothText(target: string, streaming: boolean): string {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       committed.current = target;
       setDisplayed(target);
+      if (key !== undefined) {
+        committedTexts.set(key, target);
+      }
       return;
     }
 
+    // Restore committed text from global map if we have a key (chat switch scenario)
     let base = committed.current;
+    if (key !== undefined) {
+      const stored = committedTexts.get(key);
+      if (stored !== undefined && target.indexOf(stored) === 0) {
+        base = stored;
+      }
+    }
+    
     if (target.indexOf(base) !== 0) {
       base = "";
     }
@@ -97,6 +112,10 @@ export function useSmoothText(target: string, streaming: boolean): string {
         committed.current = text;
         lastCommit = now;
         setDisplayed(text);
+        // Persist to global map so chat switches don't restart the reveal
+        if (key !== undefined) {
+          committedTexts.set(key, text);
+        }
       }
       if (committedText.length >= target.length) {
         return;
