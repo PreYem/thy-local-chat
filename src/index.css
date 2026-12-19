@@ -505,11 +505,22 @@ body {
   border: 1px solid var(--code-edge);
   border-radius: 0.7rem;
   background: var(--code-bg);
-  overflow: hidden;
+  /* clip, NOT hidden: hidden would make this box a scroll container, trapping the
+     sticky header inside a box that never scrolls (sticky silently stops working).
+     clip rounds the corners without creating a scrollport, so the header can reach
+     the chat scroller - the old overflow-clip behavior. */
+  overflow: clip;
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
 }
 
 .thy-code-head {
+  /* Sticky: while the chat scroller passes a long code block, the header stays
+     pinned at the top of the visible chat area (restores the old `sticky top-0
+     z-10` header that the line-number redesign dropped; the .thy-code clip above
+     is what lets it escape the block instead of being trapped by overflow:hidden). */
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;

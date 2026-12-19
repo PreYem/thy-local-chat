@@ -57,6 +57,9 @@ function CodeBlock(props: { children?: ReactNode; node?: unknown }) {
   const codeText = extractHastText(props.node).replace(/\n$/, "");
   const language = languageOf(props.node);
   const lines = codeText.split("\n");
+  // Header label capitalizes the first letter ("javascript" -> "Javascript");
+  // the raw value from the language-* class stays lowercase everywhere else.
+  const displayLanguage = language.charAt(0).toUpperCase() + language.slice(1);
 
   return (
     <div className="thy-code">
@@ -65,7 +68,7 @@ function CodeBlock(props: { children?: ReactNode; node?: unknown }) {
           the same `lines` array the gutter renders. */}
       <div className="thy-code-head">
         <span className="thy-code-lang">
-          {language} | {lines.length} Lines
+          {displayLanguage} | {lines.length} Lines
         </span>
         <CopyButton text={codeText} className="thy-code-copy" iconClassName="size-3" ariaLabel="Copy code" />
       </div>

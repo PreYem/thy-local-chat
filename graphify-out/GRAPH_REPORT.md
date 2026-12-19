@@ -1,7 +1,7 @@
 # Graph Report - thy-local-chat  (2026-12-19)
 
 ## Corpus Check
-- 82 files · ~41,108 words
+- 82 files · ~41,243 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: .log 3, (none) 2, .zip 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7b4d243c`
+- Built from commit: `2194f74f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -51,16 +51,16 @@
 10. `loop()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `SettingsConnectionCard()` --calls--> `Section()`  [EXTRACTED]
-  src/pages/SettingsPage/SettingsConnectionCard.tsx → src/pages/SettingsPage/SettingsPrimitives.tsx
-- `SettingsVoiceCard()` --calls--> `Section()`  [EXTRACTED]
-  src/pages/SettingsPage/SettingsVoiceCard.tsx → src/pages/SettingsPage/SettingsPrimitives.tsx
-- `SettingsConnectionCard()` --calls--> `Field()`  [EXTRACTED]
-  src/pages/SettingsPage/SettingsConnectionCard.tsx → src/pages/SettingsPage/SettingsPrimitives.tsx
-- `SettingsVoiceCard()` --calls--> `Field()`  [EXTRACTED]
-  src/pages/SettingsPage/SettingsVoiceCard.tsx → src/pages/SettingsPage/SettingsPrimitives.tsx
-- `OnboardingCard()` --calls--> `SecretInput()`  [EXTRACTED]
-  src/components/chat/OnboardingCard.tsx → src/pages/SettingsPage/SettingsPrimitives.tsx
+- `Conversation` --references--> `ChatMessage`  [EXTRACTED]
+  src/lib/storage.ts → src/lib/llmClient.ts
+- `downloadBundleZip()` --calls--> `safeName()`  [EXTRACTED]
+  src/lib/backup.ts → src/lib/exportMd.ts
+- `downloadChatsZip()` --calls--> `safeName()`  [EXTRACTED]
+  src/lib/backup.ts → src/lib/exportMd.ts
+- `clearAllChats()` --calls--> `clearAllConversations()`  [EXTRACTED]
+  src/App.tsx → src/lib/storage.ts
+- `performClear()` --calls--> `clearAllConversations()`  [EXTRACTED]
+  src/pages/SettingsPage/SettingsPage.tsx → src/lib/storage.ts
 
 ## Import Cycles
 - None detected.

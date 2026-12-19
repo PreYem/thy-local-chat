@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "src/pages/SettingsPage/SettingsPrimitives.tsx": {
-    "mtime": 1797693321.3383532,
-    "seen": 1797693376.1912365,
-    "ast_hash": "975d8d664139ccc054a9ee1814edc2ef",
+    "mtime": 1797694519.4714615,
+    "seen": 1797694536.173138,
+    "ast_hash": "ad84ec305c0324f256791b4950fb8636",
     "semantic_hash": ""
   },
   "src/components/sidebar/RenameChatModal.tsx": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "src/index.css": {
-    "mtime": 1797689018.102916,
-    "seen": 1797689252.264198,
-    "ast_hash": "3b941befe336f0414b4c4a2eb420d66e",
+    "mtime": 1797722731.3649118,
+    "seen": 1797722742.0718577,
+    "ast_hash": "c6a39bb63ab11e75497aa69703c0a5c3",
     "semantic_hash": ""
   },
   "tsconfig.json": {
