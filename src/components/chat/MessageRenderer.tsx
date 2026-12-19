@@ -94,7 +94,7 @@ export function MessageRenderer(props: {
             Thinking
             <ChevronDown className="size-3" />
           </summary>
-          <pre className="mt-2 whitespace-pre-wrap wrap-break-word bg-transparent font-sans text-sm text-muted">{props.reasoning}</pre>
+          <pre className="thy-thinking-body mt-2 whitespace-pre-wrap wrap-break-word bg-transparent font-sans text-sm text-muted">{props.reasoning}</pre>
         </details>
       ) : null}
 

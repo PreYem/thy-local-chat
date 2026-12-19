@@ -1,13 +1,16 @@
 // The live streaming assistant message: collapsible reasoning box, smoothly
 // animated markdown body (useSmoothText), and a LoaderPinwheel while waiting for
 // the first token. canStop kept for layout parity; Stop itself lives elsewhere.
-import { useEffect, useState } from "react";
+// The reasoning gets the SAME word-by-word reveal animation as the answer.
+import { useEffect, useRef, useState } from "react";
 import { Brain, ChevronDown, LoaderPinwheel } from "lucide-react";
 import { closeOpenFences, renderMarkdown } from "./markdown";
 import { useSmoothText } from "../../lib/useSmoothText";
 
 export function StreamingMessage(props: { reasoning: string; content: string; canStop: boolean }) {
+  const reasoningRef = useRef<HTMLPreElement | null>(null);
   const shown = useSmoothText(props.content, props.canStop);
+  const shownReasoning = useSmoothText(props.reasoning, props.canStop);
   // Prefill: the request is sent, but no thinking or answer token has arrived yet.
   const waiting = props.reasoning === "" && shown === "";
   // Plan #27 item 2: keep the Thinking box open while reasoning tokens are still
@@ -15,10 +18,37 @@ export function StreamingMessage(props: { reasoning: string; content: string; ca
   // it collapse as soon as answer content starts so the reply stays the focus.
   const thinkingPhase = props.reasoning !== "" && props.content === "";
   const [open, setOpen] = useState(thinkingPhase);
+  // While true, the thinking box is glued to its newest revealed text (like the
+  // regular answer). Set false the moment the user scrolls away; true again when
+  // they scroll back to the bottom.
+  const [followThinking, setFollowThinking] = useState(true);
 
   useEffect(() => {
     setOpen(thinkingPhase);
   }, [thinkingPhase]);
+
+  // Auto-scroll the thinking box AFTER React renders the new text, so
+  // scrollHeight is fresh (reading it inside the reveal loop saw a stale height
+  // and stopped following). Runs on every revealed chunk while the user follows.
+  useEffect(() => {
+    const el = reasoningRef.current;
+    if (el == null || followThinking === false) {
+      return;
+    }
+    el.scrollTop = el.scrollHeight;
+  }, [shownReasoning, followThinking]);
+
+  // User scroll intent: pinned to the bottom -> keep following; scrolled away ->
+  // stop. Our own programmatic scroll lands at the bottom (gap ~0), so it keeps
+  // followThinking true and never fights the user.
+  const onThinkingScroll = (): void => {
+    const el = reasoningRef.current;
+    if (el == null) {
+      return;
+    }
+    const gap = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setFollowThinking(gap <= 24);
+  };
 
   return (
     <div className="flex w-full flex-col gap-2">
@@ -29,7 +59,13 @@ export function StreamingMessage(props: { reasoning: string; content: string; ca
             Thinking
             <ChevronDown className="ml-1 size-3" />
           </summary>
-          <pre className="whitespace-pre-wrap wrap-break-word bg-transparent text-sm text-muted">{props.reasoning}</pre>
+          <pre
+            ref={reasoningRef}
+            onScroll={onThinkingScroll}
+            className="thy-thinking-body whitespace-pre-wrap wrap-break-word bg-transparent text-sm text-muted"
+          >
+            {shownReasoning}
+          </pre>
         </details>
       ) : null}
       {shown !== "" ? <div className="md-block">{renderMarkdown(closeOpenFences(shown), { animate: true })}</div> : null}

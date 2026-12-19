@@ -30,8 +30,6 @@ export interface RunOptions {
   maxTokens: number;
   /** Approximate input budget per request; older turns are trimmed to fit. 0 = no trim. */
   maxInputTokens: number;
-  /** Per-request thinking-token cap sent as reasoning_budget_tokens. 0 = no cap. */
-  maxThinkingTokens: number;
   history: ChatMessage[];
   searchProvider: string;
   searxngUrl: string;
@@ -287,7 +285,6 @@ async function loop(options: RunOptions, controller: AbortController): Promise<v
       messages: working,
       temperature: options.temperature,
       maxTokens: options.maxTokens,
-      maxThinkingTokens: options.maxThinkingTokens,
       reasoningEffort: options.thinkingLevel,
       tools: tools,
       abortController: controller,

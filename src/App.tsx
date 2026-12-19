@@ -308,7 +308,6 @@ function App() {
       temperature: settings.temperature,
       maxTokens: settings.maxTokens,
       maxInputTokens: settings.maxInputTokens,
-      maxThinkingTokens: settings.maxThinkingTokens,
       history: history,
       searchProvider: settings.searchProvider,
       searxngUrl: settings.searxngUrl,

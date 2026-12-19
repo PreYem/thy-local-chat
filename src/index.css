@@ -195,6 +195,14 @@ body {
   }
 }
 
+/* Cap the thinking box at ~50 words so long thinking becomes a scrollable area
+   instead of taking over the page. Shared by MessageRenderer (saved reasoning)
+   and StreamingMessage (live reasoning). */
+.thy-thinking-body {
+  max-height: 18.9rem;
+  overflow-y: auto;
+}
+
 /* Brief blue flash on a user bubble when the prompt navigator jumps to it:
    rises to blue, holds, then fades back to the bubble's own surface/border. */
 .thy-prompt-flash {

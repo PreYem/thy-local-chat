@@ -139,6 +139,70 @@ export async function listModels(baseUrl: string, apiKey: string): Promise<strin
   return models;
 }
 
+// What the server says about a model's token limits. All fields are null when the
+// server sent no such data - the caller falls back to app defaults (256k input,
+// 32k output). contextLength is the full context window (input + output);
+// maxOutputTokens is the per-response generation cap the server reports, if any.
+export interface ModelLimits {
+  contextLength: number | null;
+  maxOutputTokens: number | null;
+}
+
+// App-default token limits used when the server reports nothing: a 256k context
+// window and a 32k output cap. The thinking budget defaults to half the output.
+export const DEFAULT_CONTEXT_TOKENS = 262144; // 256k
+export const DEFAULT_OUTPUT_TOKENS = 32768; // 32k
+
+// Read a model's advertised token limits from its /models entry. OpenAI-style
+// servers use context_length; llama.cpp servers report n_ctx (the full context
+// window) and sometimes n_ctx_train. There is no standard field for the output
+// cap, so maxOutputTokens stays null unless the server happens to send one -
+// the caller then falls back to its default.
+function readModelLimits(entry: unknown): ModelLimits {
+  if (typeof entry !== "object" || entry === null) {
+    return { contextLength: null, maxOutputTokens: null };
+  }
+  const obj = entry as Record<string, unknown>;
+  const contextLength = typeof obj.context_length === "number" ? obj.context_length : typeof obj.n_ctx === "number" ? obj.n_ctx : null;
+  const maxOutputTokens = typeof obj.max_output_tokens === "number" ? obj.max_output_tokens : typeof obj.max_new_tokens === "number" ? obj.max_new_tokens : null;
+  return { contextLength, maxOutputTokens };
+}
+
+// Fetch /models and keep the advertised token limits per model id (module-level
+// cache, same lifetime as fetchedModels). Entries without limit info simply get
+// nulls - the caller applies the defaults. Failures are swallowed: limits are a
+// convenience, never a gate.
+export async function listModelLimits(baseUrl: string, apiKey: string): Promise<Record<string, ModelLimits>> {
+  const url = `${normalizeBaseUrl(baseUrl)}/models`;
+  try {
+    const response = await fetch(url, { headers: buildHeaders(apiKey) });
+    if (!response.ok) {
+      return {};
+    }
+    const data = await response.json();
+    const raw: unknown = Array.isArray(data) ? data : ((data as { data?: unknown }).data ?? []);
+    const limits: Record<string, ModelLimits> = {};
+    if (Array.isArray(raw)) {
+      for (const entry of raw) {
+        const id = (entry as { id?: unknown }).id;
+        if (typeof id === "string") {
+          limits[id] = readModelLimits(entry);
+        }
+      }
+    }
+    modelLimits = limits;
+    return limits;
+  } catch {
+    return {};
+  }
+}
+
+let modelLimits: Record<string, ModelLimits> = {};
+
+export function exportedModelLimits(): Record<string, ModelLimits> {
+  return modelLimits;
+}
+
 export interface ChatRequest {
   baseUrl: string;
   apiKey?: string;
@@ -147,8 +211,6 @@ export interface ChatRequest {
   tools?: unknown;
   temperature?: number;
   maxTokens?: number;
-  /** Per-request thinking-token cap (llama.cpp reasoning_budget_tokens). 0/undefined = no cap (never sent). */
-  maxThinkingTokens?: number;
   /** "" = thinking off (sent as "none"), "low" | "medium" | "high" = on, undefined = server default */
   reasoningEffort?: string;
   abortController?: AbortController;
@@ -216,13 +278,6 @@ export async function chatStream(request: ChatRequest): Promise<ChatResult> {
   }
   if (request.maxTokens !== undefined) {
     body.max_tokens = request.maxTokens;
-  }
-  if (request.maxThinkingTokens !== undefined && request.maxThinkingTokens > 0) {
-    // llama.cpp per-request reasoning cap (the canonical field name; the
-    // thinking_budget_tokens alias works on /v1/chat/completions too). Servers
-    // that don't know the field ignore it. 0 means "no cap" here, so it is
-    // never sent - llama.cpp treats 0 as "end thinking immediately".
-    body.reasoning_budget_tokens = request.maxThinkingTokens;
   }
   if (request.tools !== undefined) {
     body.tools = request.tools;
