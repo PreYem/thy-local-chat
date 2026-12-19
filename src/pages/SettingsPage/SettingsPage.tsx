@@ -11,6 +11,7 @@ import { SettingsModelCard } from "./SettingsModelCard";
 import { SettingsBehaviorCard } from "./SettingsBehaviorCard";
 import { SettingsGenerationCard } from "./SettingsGenerationCard";
 import { SettingsSearchCard } from "./SettingsSearchCard";
+import { SettingsVoiceCard } from "./SettingsVoiceCard";
 import { SettingsBackupCard } from "./SettingsBackupCard";
 import { SettingsDangerCard } from "./SettingsDangerCard";
 import { SettingsBar } from "./SettingsBar";
@@ -23,6 +24,7 @@ const NAV: { id: string; label: string }[] = [
   { id: "behavior", label: "Behavior" },
   { id: "generation", label: "Generation" },
   { id: "search", label: "Web search" },
+  { id: "voice", label: "Voice input" },
   { id: "backup", label: "Backup" },
   { id: "danger", label: "Danger zone" },
 ];
@@ -48,12 +50,16 @@ function SettingsPage(props: {
   const [searchProvider, setSearchProvider] = useState(saved.searchProvider);
   const [searxngUrl, setSearxngUrl] = useState(saved.searxngUrl);
   const [aboutUser, setAboutUser] = useState(saved.aboutUser);
+  const [voiceUrl, setVoiceUrl] = useState(saved.voiceUrl);
+  const [voiceApiKey, setVoiceApiKey] = useState(saved.voiceApiKey);
+  const [voiceModel, setVoiceModel] = useState(saved.voiceModel);
   const [test, setTest] = useState<TestInfo>({ status: "idle", models: [], hints: [] });
   const [testOk, setTestOk] = useState(false);
+  const [voiceTest, setVoiceTest] = useState<TestInfo>({ status: "idle", models: [], hints: [] });
+  const [voiceTestOk, setVoiceTestOk] = useState(false);
   const [savedFlag, setSavedFlag] = useState(false);
   const [clearedFlag, setClearedFlag] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
-  const [showKey, setShowKey] = useState(false);
 
   const performClear = (): void => {
     void clearAllConversations().then(
@@ -91,6 +97,9 @@ function SettingsPage(props: {
     maxInputTokens: saved.maxInputTokens,
     searchProvider: saved.searchProvider,
     searxngUrl: saved.searxngUrl,
+    voiceUrl: saved.voiceUrl,
+    voiceApiKey: saved.voiceApiKey,
+    voiceModel: saved.voiceModel,
   });
 
   const dirty =
@@ -103,7 +112,10 @@ function SettingsPage(props: {
     baseline.maxTokens !== maxTokens ||
     baseline.maxInputTokens !== maxInputTokens ||
     baseline.searchProvider !== searchProvider ||
-    baseline.searxngUrl !== searxngUrl;
+    baseline.searxngUrl !== searxngUrl ||
+    baseline.voiceUrl !== voiceUrl ||
+    baseline.voiceApiKey !== voiceApiKey ||
+    baseline.voiceModel !== voiceModel;
 
   const models = test.models.length > 0 ? test.models : storedModels;
   const pickedModel = model === "" && models.length > 0 ? models[0] : model;
@@ -127,12 +139,15 @@ function SettingsPage(props: {
       maxInputTokens: maxInputTokens,
       searchProvider: searchProvider,
       searxngUrl: searxngUrl,
+      voiceUrl: voiceUrl,
+      voiceApiKey: voiceApiKey,
+      voiceModel: voiceModel,
     };
     if (test.status !== "idle") {
       next.connectionTested = testOk;
     }
     void saveSettings(next);
-    setBaseline({ baseUrl, apiKey, model, systemPrompt, aboutUser, temperature, maxTokens, maxInputTokens, searchProvider, searxngUrl });
+    setBaseline({ baseUrl, apiKey, model, systemPrompt, aboutUser, temperature, maxTokens, maxInputTokens, searchProvider, searxngUrl, voiceUrl, voiceApiKey, voiceModel });
     setConfirmLeave(false);
     setSavedFlag(true);
     props.notify("Settings saved.", <Save className="size-4" />, "ok");
@@ -149,6 +164,9 @@ function SettingsPage(props: {
     setMaxInputTokens(baseline.maxInputTokens);
     setSearchProvider(baseline.searchProvider);
     setSearxngUrl(baseline.searxngUrl);
+    setVoiceUrl(baseline.voiceUrl);
+    setVoiceApiKey(baseline.voiceApiKey);
+    setVoiceModel(baseline.voiceModel);
   };
 
   const requestClose = (): void => {
@@ -179,6 +197,9 @@ function SettingsPage(props: {
           setMaxInputTokens(loaded.maxInputTokens);
           setSearchProvider(loaded.searchProvider);
           setSearxngUrl(loaded.searxngUrl);
+          setVoiceUrl(loaded.voiceUrl);
+          setVoiceApiKey(loaded.voiceApiKey);
+          setVoiceModel(loaded.voiceModel);
           setBaseline({
             baseUrl: loaded.baseUrl,
             apiKey: loaded.apiKey,
@@ -190,6 +211,9 @@ function SettingsPage(props: {
             maxInputTokens: loaded.maxInputTokens,
             searchProvider: loaded.searchProvider,
             searxngUrl: loaded.searxngUrl,
+            voiceUrl: loaded.voiceUrl,
+            voiceApiKey: loaded.voiceApiKey,
+            voiceModel: loaded.voiceModel,
           });
           setSavedFlag(true);
         }
@@ -285,11 +309,9 @@ function SettingsPage(props: {
           <SettingsConnectionCard
             baseUrl={baseUrl}
             apiKey={apiKey}
-            showKey={showKey}
             test={test}
             setBaseUrl={setBaseUrl}
             setApiKey={setApiKey}
-            setShowKey={setShowKey}
             setTest={setTest}
             setTestOk={setTestOk}
           />
@@ -320,6 +342,17 @@ function SettingsPage(props: {
             searxngUrl={searxngUrl}
             setSearchProvider={setSearchProvider}
             setSearxngUrl={setSearxngUrl}
+          />
+          <SettingsVoiceCard
+            voiceUrl={voiceUrl}
+            voiceApiKey={voiceApiKey}
+            voiceModel={voiceModel}
+            test={voiceTest}
+            setVoiceUrl={setVoiceUrl}
+            setVoiceApiKey={setVoiceApiKey}
+            setVoiceModel={setVoiceModel}
+            setTest={setVoiceTest}
+            setTestOk={setVoiceTestOk}
           />
           <SettingsBackupCard
             notify={props.notify}

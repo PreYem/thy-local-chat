@@ -5,6 +5,9 @@ dist/
 # Local SearXNG runtime (source + .venv + logs), provisioned by `npm run searxng`.
 # The pinned source is downloaded on first run; never commit this folder.
 searxng-local/
+
+# Local speech-to-text test server runtime (venv + downloaded models), plan #30.
+stt-local/
 vite-dev.log
 vite-dev-err.log
 dev-run.log

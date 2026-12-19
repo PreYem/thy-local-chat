@@ -108,6 +108,7 @@ function ChatPage(props: {
               fresh={props.fresh}
               animAt={props.animAt}
               onboarding={props.onboarding}
+              notify={props.notify}
             />
           </div>
           {/* Right-side prompt navigator (ChatGPT-style list of user prompts). */}

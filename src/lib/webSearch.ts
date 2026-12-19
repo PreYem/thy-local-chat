@@ -155,6 +155,15 @@ async function searxngSearch(query: string, searxngUrl: string): Promise<SearchO
   }
 }
 
+// Settings probe: confirm a SearXNG instance actually answers the JSON search
+// API the app uses. It fires the same request path as a real search, so CORS,
+// the JSON format and reachability are all validated in one go. Never throws;
+// ok === true means "good to go" even when the test query returned no results.
+export async function testSearxng(url: string): Promise<{ ok: boolean; hints: string[] }> {
+  const outcome = await searxngSearch("test", url);
+  return { ok: outcome.failed === false, hints: outcome.hints };
+}
+
 async function ddgSearch(query: string): Promise<SearchOutcome> {
   const url = `https://r.jina.ai/https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}`;
   try {

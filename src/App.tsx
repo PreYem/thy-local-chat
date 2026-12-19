@@ -751,7 +751,7 @@ function App() {
         onAskClear={(onYes) => askConfirm("Delete all chat history permanently?", "danger", "Yes, delete all", onYes)}
         onAskReset={(onYes) =>
           askConfirm(
-            "Complete reset erases ALL saved chats and ALL settings, then refreshes the page. This cannot be undone.",
+            "This erases ALL saved chats and ALL settings, then refreshes the page. This cannot be undone.",
             "danger",
             "Yes, reset everything",
             onYes,

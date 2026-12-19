@@ -1,20 +1,18 @@
-// Settings card: LLM endpoint URL, API key (eye/eye-off visibility) and test
-// action wired to lib/connection.ts testConnection.
-import { PlayCircle, Eye, EyeOff } from "lucide-react";
+// Settings card: LLM endpoint URL, API key (SecretInput with its own single
+// reveal toggle) and test action wired to lib/connection.ts testConnection.
+import { PlayCircle } from "lucide-react";
 import { testConnection } from "../../lib/connection";
 import { normalizeBaseUrl } from "../../lib/llmClient";
 import { TestStatus } from "../../components/chat/TestStatus";
-import { Section, Field, inputBase, inputClass, secondaryButton } from "./SettingsPrimitives";
+import { Section, Field, inputClass, secondaryButton, SecretInput } from "./SettingsPrimitives";
 import type { TestInfo } from "./SettingsPrimitives";
 
 export function SettingsConnectionCard(props: {
   baseUrl: string;
   apiKey: string;
-  showKey: boolean;
   test: TestInfo;
   setBaseUrl: (value: string) => void;
   setApiKey: (value: string) => void;
-  setShowKey: (value: boolean) => void;
   setTest: (value: TestInfo) => void;
   setTestOk: (value: boolean) => void;
 }) {
@@ -35,27 +33,7 @@ export function SettingsConnectionCard(props: {
         />
       </Field>
       <Field label="API key" hint="Optional. Stored only in this browser and sent only to the address above. Don't paste real cloud keys here.">
-        <div className="relative">
-          <input
-            className={inputBase + " pl-3 pr-10"}
-            type={props.showKey ? "text" : "password"}
-            autoComplete="off"
-            value={props.apiKey}
-            onChange={(event) => {
-              props.setApiKey(event.target.value);
-            }}
-          />
-          <button
-            className="absolute right-1.5 top-1/2 flex -translate-y-1/2 cursor-pointer items-center rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-foreground"
-            type="button"
-            aria-label={props.showKey ? "Hide API key" : "Show API key"}
-            onClick={() => {
-              props.setShowKey(!props.showKey);
-            }}
-          >
-            {props.showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-          </button>
-        </div>
+        <SecretInput value={props.apiKey} onChange={props.setApiKey} ariaLabel="API key" />
       </Field>
       <button
         className={secondaryButton}

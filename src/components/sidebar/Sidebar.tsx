@@ -364,26 +364,30 @@ function Sidebar(props: {
           </>
         )}
 
-        <button
-          className="flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover"
-          type="button"
-          aria-label={archivedView ? "Show active chats" : "Show archived chats (" + archivedList.length + ")"}
-          onClick={() => {
-            setArchivedView((viewed) => !viewed);
-          }}
-        >
-          {archivedView ? (
-            <>
-              <MessageSquareText className="size-4" />
-              Active chats
-            </>
-          ) : (
-            <>
-              <Archive className="size-4" />
-              Archived chats ({archivedList.length})
-            </>
-          )}
-        </button>
+        {/* The archived toggle only exists once there is something to archive,
+            or while the archive view is open (to switch back to active chats). */}
+        {archivedView || archivedList.length > 0 ? (
+          <button
+            className="flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover"
+            type="button"
+            aria-label={archivedView ? "Show active chats" : "Show archived chats (" + archivedList.length + ")"}
+            onClick={() => {
+              setArchivedView((viewed) => !viewed);
+            }}
+          >
+            {archivedView ? (
+              <>
+                <MessageSquareText className="size-4" />
+                Active chats
+              </>
+            ) : (
+              <>
+                <Archive className="size-4" />
+                Archived chats ({archivedList.length})
+              </>
+            )}
+          </button>
+        ) : null}
 
         <button
           className="flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover"

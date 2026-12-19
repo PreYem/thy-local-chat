@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CircleAlert, CircleCheck, PlayCircle, Save } from "lucide-react";
 import { normalizeBaseUrl } from "../../lib/llmClient";
+import { SecretInput } from "../../pages/SettingsPage/SettingsPrimitives";
 
 const headingText =
   "Thy Local Chat runs entirely in your browser and talks to a model running on your own computer. " +
@@ -67,7 +68,7 @@ function OnboardingCard(props: {
 
       <div className="flex flex-col gap-1.5">
         <label className="text-xs text-muted">API key (leave empty unless your server requires one)</label>
-        <input className={inputClass} type="password" onChange={(event) => setTypedKey(event.target?.value ?? "")} />
+        <SecretInput value={typedKey} onChange={setTypedKey} ariaLabel="API key" />
       </div>
 
       <div className="flex flex-wrap items-center gap-2 w-full">

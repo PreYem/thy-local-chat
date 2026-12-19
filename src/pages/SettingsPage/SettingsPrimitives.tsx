@@ -1,6 +1,9 @@
-// Reusable settings form primitives (Section, Field, SliderField, inputClass) shared
-// by all the Settings cards so they keep one consistent look-and-behavior.
+// Reusable settings form primitives (Section, Field, SliderField, inputClass,
+// SecretInput) shared by all the Settings cards so they keep one
+// consistent look-and-behavior.
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 export const inputBase =
   "w-full rounded-lg border border-border bg-background py-2 text-foreground placeholder:text-muted focus:border-muted focus:outline-hidden";
@@ -43,6 +46,94 @@ export function Field(props: { label: string; hint?: string; children: ReactNode
       <label className="text-sm font-medium text-foreground">{props.label}</label>
       {props.children}
       {props.hint ? <p className="text-xs text-muted">{props.hint}</p> : null}
+    </div>
+  );
+}
+
+// SecretInput: a secret field (API key / token) that masks its characters with
+// bullets itself instead of using type="password". Browsers that decorate native
+// password fields — Firefox/LibreWolf's reveal button, Edge's ::-ms-reveal —
+// have nothing to decorate here, so exactly ONE custom toggle shows in every
+// browser. While masked, edits are mapped back onto the real value: pure
+// deletions use the caret position (exact for backspace, the Delete key, and
+// selection-deletes); typing, pasting, and replacements use a prefix/suffix diff.
+const MASK = "•";
+
+function applyMaskedEdit(real: string, newMasked: string, caret: number): string {
+  const oldMasked = MASK.repeat(real.length);
+  const oldLen = real.length;
+  const newLen = newMasked.length;
+  const max = Math.min(oldLen, newLen);
+  let prefix = 0;
+  while (prefix < max && oldMasked[prefix] === newMasked[prefix]) prefix++;
+  let suffix = 0;
+  while (suffix < max - prefix && oldMasked[oldLen - 1 - suffix] === newMasked[newLen - 1 - suffix]) suffix++;
+  const removed = oldLen - prefix - suffix;
+  const inserted = newMasked.slice(prefix, newLen - suffix);
+
+  if (removed === 0) {
+    // Pure insertion (typing / pasting into the masked field): the diff is exact.
+    return real.slice(0, prefix) + inserted + real.slice(prefix);
+  }
+  const insertedIsMask = inserted === "" || inserted.split("").every((ch) => ch === MASK);
+  if (insertedIsMask) {
+    // Pure deletion: the caret marks the START of the deleted range, which is
+    // exact for backspace, the Delete key, and selection-deletes alike.
+    if (caret >= 0 && caret + removed <= oldLen) {
+      return real.slice(0, caret) + real.slice(caret + removed);
+    }
+    return real.slice(0, prefix) + real.slice(prefix + removed); // defensive fallback
+  }
+  // Replacement (selection + typed/pasted real characters): the diff is exact.
+  return real.slice(0, prefix) + inserted + real.slice(prefix + removed);
+}
+
+export function SecretInput(props: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  autoComplete?: string;
+  ariaLabel: string;
+  id?: string;
+}) {
+  // Owns its own visibility state, so callers never thread showKey through.
+  const [revealed, setRevealed] = useState(false);
+  const generatedId = useId();
+  const inputId = props.id ?? generatedId;
+
+  return (
+    <div className="relative">
+      <input
+        id={inputId}
+        className={inputBase + " pl-3 pr-10"}
+        type="text"
+        autoComplete={props.autoComplete ?? "off"}
+        value={revealed ? props.value : MASK.repeat(props.value.length)}
+        placeholder={props.placeholder}
+        aria-label={props.ariaLabel}
+        spellCheck={false}
+        data-1p-ignore
+        data-lpignore="true"
+        onChange={(event) => {
+          if (revealed) {
+            props.onChange(event.target.value);
+            return;
+          }
+          props.onChange(applyMaskedEdit(props.value, event.target.value, event.target.selectionStart ?? -1));
+        }}
+      />
+      <button
+        className="absolute right-1.5 top-1/2 flex -translate-y-1/2 cursor-pointer items-center rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-foreground"
+        type="button"
+        aria-label={revealed ? "Hide secret" : "Show secret"}
+        aria-pressed={revealed}
+        aria-controls={inputId}
+        onClick={() => {
+          setRevealed((shown) => !shown);
+        }}
+      >
+        {revealed ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+      </button>
     </div>
   );
 }

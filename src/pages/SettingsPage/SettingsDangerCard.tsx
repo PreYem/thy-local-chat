@@ -1,4 +1,4 @@
-// Settings card: destructive actions (delete all chats / complete reset) guarded by
+// Settings card: destructive actions (delete all chats / reset all settings) guarded by
 // ConfirmModal-style flows reported through Sidebar callbacks.
 import { Trash, RotateCcw, CircleCheck } from "lucide-react";
 import { Section } from "./SettingsPrimitives";
@@ -34,7 +34,7 @@ export function SettingsDangerCard(props: {
           }}
         >
           <RotateCcw className="size-4" />
-          Complete reset (chats + settings)
+          Reset All Settings
         </button>
       </div>
       {props.clearedFlag ? (

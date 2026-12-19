@@ -16,6 +16,7 @@
     "dev:all": "node scripts/dev-all.mjs",
     "searxng": "node scripts/searxng.mjs",
     "searxng:setup": "node scripts/searxng.mjs --setup",
+    "stt": "stt-local\\.venv\\Scripts\\python.exe stt-local\\server.py --port 24818 --api-key 123456789",
     "postinstall": "node scripts/searxng.mjs --setup --optional"
   },
   "dependencies": {

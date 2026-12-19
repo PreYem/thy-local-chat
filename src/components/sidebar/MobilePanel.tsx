@@ -109,24 +109,28 @@ function MobilePanel(props: {
         </>
       )}
 
-      <button
-        className={sectionButton}
-        type="button"
-        aria-label={props.archivedView ? "Show active chats" : "Show archived chats (" + archivedList.length + ")"}
-        onClick={props.onToggleArchived}
-      >
-        {props.archivedView ? (
-          <>
-            <MessageSquareText className="size-4" />
-            Active chats
-          </>
-        ) : (
-          <>
-            <Archive className="size-4" />
-            Archived chats ({archivedList.length})
-          </>
-        )}
-      </button>
+      {/* Same rule as the desktop sidebar: no "Archived chats (0)" button when
+          there is nothing archived; the toggle only appears while viewing it. */}
+      {props.archivedView || archivedList.length > 0 ? (
+        <button
+          className={sectionButton}
+          type="button"
+          aria-label={props.archivedView ? "Show active chats" : "Show archived chats (" + archivedList.length + ")"}
+          onClick={props.onToggleArchived}
+        >
+          {props.archivedView ? (
+            <>
+              <MessageSquareText className="size-4" />
+              Active chats
+            </>
+          ) : (
+            <>
+              <Archive className="size-4" />
+              Archived chats ({archivedList.length})
+            </>
+          )}
+        </button>
+      ) : null}
 
       <button className={sectionButton} type="button" aria-label="Settings" onClick={props.onToggleSettings}>
         <Settings className="size-4" />

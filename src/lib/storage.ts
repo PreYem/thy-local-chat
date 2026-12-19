@@ -32,6 +32,11 @@ export interface Settings {
   thinkingLevel: string;
   aboutUser: string;
   connectionTested: boolean;
+  /** Speech-to-text server base URL (OpenAI-compatible /audio/transcriptions). Empty = the composer's mic button is hidden. */
+  voiceUrl: string;
+  voiceApiKey: string;
+  /** Model id picked from the server's /models list; some servers require it, others ignore it. */
+  voiceModel: string;
 }
 
 const DEFAULT_SYSTEM_PROMPT = `You are a precise, helpful assistant in a private local chat. Match the user's language.
@@ -51,19 +56,26 @@ When you search the web:
 - For prices and news, say the source's date and compare it with the current date. If sources disagree or are old, say so and give the range.
 - If the results don't answer the question, say so instead of guessing.`;
 
+// First-draft "About you" text: shipped as the default so the field is never
+// blank, mirroring the system prompt. Users edit or clear it as they like.
+const DEFAULT_ABOUT_USER = `I'm the user of this private local chat. I prefer direct, practical answers with working code examples and short explanations. Keep filler to a minimum, and match the language I write in.`;
+
 const DEFAULT_SETTINGS: Settings = {
   baseUrl: "",
   apiKey: "",
   model: "",
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   temperature: 0.7,
-  maxTokens: 4096,
-  maxInputTokens: 8192,
+  maxTokens: 12000,
+  maxInputTokens: 32000,
   searchProvider: "off",
   searxngUrl: "http://localhost:4000",
   thinkingLevel: "",
-  aboutUser: "",
+  aboutUser: DEFAULT_ABOUT_USER,
   connectionTested: false,
+  voiceUrl: "",
+  voiceApiKey: "",
+  voiceModel: "",
 };
 
 const DB_NAME = "thy-local-chat";
@@ -277,6 +289,23 @@ export function loadSettings(): Settings {
     // One-time migration: the interim default was :24917; SearXNG now defaults to :4000.
     if (settings.searxngUrl === "http://localhost:24917" || settings.searxngUrl === "http://localhost:24917/") {
       settings.searxngUrl = DEFAULT_SETTINGS.searxngUrl;
+    }
+    // One-time migration (2026-12-19): the About-you draft and the larger token
+    // defaults arrived after earlier releases. Existing installs still sitting on
+    // the old values (empty About-you, 4096/8192 tokens) get the new defaults
+    // once; afterwards intentional edits - including a deliberately empty
+    // About-you - are respected forever.
+    if (localStorage.getItem("thy-local-chat-defaults-2026-12") === null) {
+      if (settings.aboutUser === "") {
+        settings.aboutUser = DEFAULT_ABOUT_USER;
+      }
+      if (settings.maxTokens === 4096) {
+        settings.maxTokens = DEFAULT_SETTINGS.maxTokens;
+      }
+      if (settings.maxInputTokens === 8192) {
+        settings.maxInputTokens = DEFAULT_SETTINGS.maxInputTokens;
+      }
+      localStorage.setItem("thy-local-chat-defaults-2026-12", "1");
     }
     return settings;
   } catch {
