@@ -56,20 +56,33 @@ function languageOf(node: unknown): string {
 function CodeBlock(props: { children?: ReactNode; node?: unknown }) {
   const codeText = extractHastText(props.node).replace(/\n$/, "");
   const language = languageOf(props.node);
+  const lines = codeText.split("\n");
 
   return (
-    <div className="relative my-3 w-full overflow-clip rounded-lg border border-[#30363d] bg-[#0d1117] sm:my-4 sm:rounded-xl">
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#30363d] bg-[#161b22] px-3 py-0.5 sm:px-4 sm:py-1.5">
-        <span className="font-mono text-[11px] text-[#8b949e] sm:text-xs">{language}</span>
-        <CopyButton
-          text={codeText}
-          className="flex w-fit cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] text-[#8b949e] transition-colors hover:bg-white/10 hover:text-white sm:text-xs"
-          ariaLabel="Copy code"
-        />
+    <div className="thy-code">
+      {/* Header bar: language label + line count + copy button (copies code
+          only, not line numbers). The count mirrors the gutter exactly: it is
+          the same `lines` array the gutter renders. */}
+      <div className="thy-code-head">
+        <span className="thy-code-lang">
+          {language} | {lines.length} Lines
+        </span>
+        <CopyButton text={codeText} className="thy-code-copy" iconClassName="size-3" ariaLabel="Copy code" />
       </div>
-      <pre className="m-0 overflow-x-auto bg-[#0d1117] font-mono text-xs leading-relaxed sm:text-[0.95rem] sm:leading-[1.65] [&_code]:p-3! sm:[&_code]:p-4!">
-        {props.children}
-      </pre>
+
+      {/* Code area: line-number gutter + highlighted code */}
+      <div className="thy-code-layout">
+        {/* Line numbers — visual only, never selectable or copied */}
+        <div className="thy-code-gutter" aria-hidden="true">
+          {lines.map((_, i) => (
+            <span key={i} className="thy-code-line-num">
+              {i + 1}
+            </span>
+          ))}
+        </div>
+
+        <pre className="thy-code-body">{props.children}</pre>
+      </div>
     </div>
   );
 }

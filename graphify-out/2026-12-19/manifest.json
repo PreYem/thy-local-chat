@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "src/lib/useSmoothText.ts": {
-    "mtime": 1797648967.0809596,
-    "seen": 1797649615.8434403,
-    "ast_hash": "08a36e753c86e838a92f55df83a54a6f",
+    "mtime": 1797651967.2369237,
+    "seen": 1797651982.9552617,
+    "ast_hash": "cd1cf291da028cf67f2aa58427a26570",
     "semantic_hash": ""
   },
   "src/lib/webSearch.ts": {
@@ -192,9 +192,9 @@
     "semantic_hash": "b71d118f7e8f22a2eef26049beb79481"
   },
   "src/components/chat/ChatArea.tsx": {
-    "mtime": 1797651813.2222717,
-    "seen": 1797651822.098432,
-    "ast_hash": "c2a66fc7a2e9543aafd48cb242983ecf",
+    "mtime": 1797651975.7773795,
+    "seen": 1797651982.9552078,
+    "ast_hash": "b2364546f27000b5147d7f217aaa7955",
     "semantic_hash": ""
   },
   "src/components/chat/CopyButton.tsx": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "src/components/chat/StreamingMessage.tsx": {
-    "mtime": 1797648980.8059433,
-    "seen": 1797649615.843402,
-    "ast_hash": "43daa2a1f6a73c1a6e6d757e6ae7fe3c",
+    "mtime": 1797651973.5636811,
+    "seen": 1797651982.9552224,
+    "ast_hash": "fb23607e87ffcba7b1331094530ba361",
     "semantic_hash": ""
   },
   "src/components/chat/TestStatus.tsx": {
@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "src/components/chat/markdown.tsx": {
-    "mtime": 1797635372.4649925,
-    "seen": 1797635435.010433,
-    "ast_hash": "634d0fc9ba1f0019aa1309b3841ae78a",
+    "mtime": 1797686015.4641185,
+    "seen": 1797686087.412544,
+    "ast_hash": "0ef62168dec2bec94b2a380b019f40c6",
     "semantic_hash": ""
   },
   "src/lib/connection.ts": {
@@ -492,9 +492,15 @@
     "semantic_hash": ""
   },
   "src/index.css": {
-    "mtime": 1797648064.786287,
-    "seen": 1797648084.2230349,
-    "ast_hash": "9503fe57af16c8b82f88b31a6bc1a710",
+    "mtime": 1797686008.834856,
+    "seen": 1797686087.4125624,
+    "ast_hash": "3d391f7e0df72246e1fc4f6b9400f48b",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1797685748.8155928,
+    "seen": 1797686087.4125993,
+    "ast_hash": "65f9666fae972c03965f1304da0c6159",
     "semantic_hash": ""
   },
   "package-lock.json": {

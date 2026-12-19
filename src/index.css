@@ -68,8 +68,8 @@ body {
 }
 
 .md-block {
-  font-size: 0.95rem;
-  line-height: 1.65;
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
 .md-block > * {
@@ -77,28 +77,28 @@ body {
 }
 
 .md-block :where(p) {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.6rem;
 }
 
 .md-block :where(h1, h2, h3, h4, h5, h6) {
   font-weight: 700;
   line-height: 1.25;
-  margin: 1rem 0 0.4rem;
+  margin: 0.85rem 0 0.35rem;
 }
 
 .md-block :where(h1) {
-  font-size: 1.4rem;
+  font-size: 1.25rem;
 }
 .md-block :where(h2) {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
 .md-block :where(h3) {
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 
 .md-block :where(ul, ol) {
-  margin: 0 0 0.75rem;
-  padding-left: 1.5rem;
+  margin: 0 0 0.6rem;
+  padding-left: 1.4rem;
 }
 
 .md-block :where(ul) {
@@ -113,8 +113,8 @@ body {
 }
 
 .md-block :where(blockquote) {
-  margin: 0.75rem 0;
-  padding: 0.25rem 0 0.25rem 1rem;
+  margin: 0.6rem 0;
+  padding: 0.2rem 0 0.2rem 0.9rem;
   border-left: 2px solid var(--border);
   color: var(--muted);
 }
@@ -130,12 +130,12 @@ body {
 
 .md-block :where(table) {
   border-collapse: collapse;
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.6rem;
 }
 
 .md-block :where(th, td) {
   border: 1px solid var(--border);
-  padding: 0.25rem 0.5rem;
+  padding: 0.2rem 0.45rem;
 }
 
 .thy-slider {
@@ -459,6 +459,143 @@ body {
 .md-block :where(pre) {
   max-width: 100%;
   overflow-x: auto;
+}
+
+/* ── Code block: dark surface + line-number gutter (plan #29, refined) ──────
+   The syntax highlighter ships the github-dark theme, so the code surface is
+   kept DARK in both app themes — a light surface would wash out the highlight
+   colours. The palette is centralised here so the component stays markup-only.
+   Gutter + body share font-size / line-height / top padding so each line number
+   lines up exactly with its code line. */
+:root {
+  --code-bg: #0d1117;
+  --code-head: #161b22;
+  --code-edge: #30363d;
+  --code-ink: #e6edf3;
+  --code-dim: #8b949e;
+  --code-num: #6e7681;
+}
+
+.thy-code {
+  margin: 0.75rem 0;
+  border: 1px solid var(--code-edge);
+  border-radius: 0.7rem;
+  background: var(--code-bg);
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
+}
+
+.thy-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  background: var(--code-head);
+  border-bottom: 1px solid var(--code-edge);
+}
+
+.thy-code-lang {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--code-dim);
+}
+
+.thy-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  border: none;
+  border-radius: 0.4rem;
+  background: transparent;
+  font-size: 0.68rem;
+  color: var(--code-dim);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.thy-code-copy:hover {
+  color: var(--code-ink);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.thy-code-layout {
+  display: flex;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.thy-code-gutter {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  padding: 0.6rem 0.5rem 0.6rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  text-align: right;
+  color: var(--code-num);
+  background: var(--code-bg);
+  border-right: 1px solid var(--code-edge);
+  user-select: none;
+  pointer-events: none;
+}
+
+.thy-code-line-num {
+  display: block;
+}
+
+.thy-code-body {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  overflow-x: auto;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--code-ink);
+  /* The UA stylesheet specifies font-family: monospace on <pre>/<code>, which
+     BLOCKS inheritance of the .thy-code-layout stack — `inherit` (an author
+     declaration) wins over the UA value so gutter and code always share the
+     exact same font, keeping glyphs and line boxes identical. */
+  font-family: inherit;
+  /* Code lines must NEVER wrap: a wrapped line takes two visual rows while the
+     gutter has only one number, which would misalign every following number.
+     `white-space: pre` is the <pre> default, stated here to also override the
+     `.md-block { overflow-wrap: anywhere }` inheritance; long lines scroll
+     horizontally instead (the pre has overflow-x: auto). */
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/* rehype-highlight adds the `hljs` class to block <code> elements, and
+   highlight.js/styles/github-dark.css ships LAYOUT rules, not just colours:
+   `pre code.hljs { display: block; overflow-x: auto; padding: 1em }`.
+   That 1em padding (~one full line at code font sizes) shifts every code line
+   down relative to the gutter — the source of the line-number misalignment.
+   Neutralise it. The `code.hljs` selector out-specifies `pre code.hljs`
+   (0,2,1 > 0,1,2) so this wins regardless of stylesheet import order; the
+   :where(code) half covers non-highlighted blocks, where nothing contests.
+   font-family: inherit likewise defeats the UA's monospace on <code>. */
+.thy-code-body code.hljs,
+.thy-code-body :where(code) {
+  display: block;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+}
+
+@media (min-width: 640px) {
+  .thy-code-gutter {
+    padding: 0.7rem 0.6rem 0.7rem 0.9rem;
+    font-size: 0.82rem;
+  }
+  .thy-code-body {
+    padding: 0.7rem 1rem;
+    font-size: 0.82rem;
+  }
 }
 
 .md-block :where(table) {
