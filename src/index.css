@@ -12,6 +12,7 @@
   --muted: #666666;
   --primary: #1a1a1a;
   --primary-foreground: #fafafa;
+  --font-heading: "Segoe UI Semibold", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 .dark {
@@ -81,7 +82,9 @@ body {
 }
 
 .md-block :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-heading);
   font-weight: 700;
+  letter-spacing: -0.015em;
   line-height: 1.25;
   margin: 0.85rem 0 0.35rem;
 }

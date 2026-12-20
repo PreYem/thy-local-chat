@@ -237,7 +237,7 @@ function Sidebar(props: {
         <header className="shrink-0 w-full flex items-center gap-2 border-b border-border bg-sidebar py-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-14 pt-[max(0.375rem,env(safe-area-inset-top))] sm:gap-3">
           <img className="size-7 shrink-0 rounded-md" src="/thy_local_chat_logo.png" alt="Thy Local Chat logo" />
           {/* Title takes the leftover space and truncates instead of pushing buttons off-screen. */}
-          <span className="min-w-0 flex-1 truncate font-semibold text-foreground">Thy Local Chat</span>
+          <span className="min-w-0 flex-1 truncate text-[0.95rem] font-semibold tracking-tight text-foreground">Thy Local Chat</span>
           <button
             className="flex size-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface text-sm text-foreground transition-colors hover:bg-hover min-[480px]:w-auto min-[480px]:px-3"
             type="button"
@@ -310,7 +310,7 @@ function Sidebar(props: {
       <aside className="flex h-full w-75 min-w-75 max-w-75 shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-3">
         <div className="flex items-center gap-2 px-2 py-1">
           <img className="size-6 shrink-0 rounded-md" src="/thy_local_chat_logo.png" alt="Thy Local Chat logo" />
-          <span className="min-w-0 truncate font-semibold text-foreground">Thy Local Chat</span>
+          <span className="min-w-0 truncate text-[0.95rem] font-semibold tracking-tight text-foreground">Thy Local Chat</span>
         </div>
 
         <button

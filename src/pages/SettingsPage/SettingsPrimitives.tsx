@@ -32,7 +32,7 @@ export function Section(props: { id: string; title: string; description?: string
   return (
     <section id={"settings-" + props.id} className={"flex scroll-mt-32 flex-col gap-4 rounded-xl border bg-surface p-4 md:p-5 " + frame}>
       <div className="flex flex-col gap-0.5">
-        <h2 className="text-base font-semibold text-foreground">{props.title}</h2>
+        <h2 className="text-base font-semibold tracking-tight text-foreground">{props.title}</h2>
         {props.description ? <p className="text-sm text-muted">{props.description}</p> : null}
       </div>
       {props.children}

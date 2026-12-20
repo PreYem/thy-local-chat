@@ -1,0 +1,500 @@
+{
+  "communities": {
+    "0": [
+      "package",
+      "package_dependencies",
+      "package_dependencies_highlight_js",
+      "package_dependencies_idb",
+      "package_dependencies_jszip",
+      "package_dependencies_lucide_react",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "package_dependencies_react_icons",
+      "package_dependencies_react_markdown",
+      "package_dependencies_rehype_highlight",
+      "package_dependencies_remark_gfm",
+      "package_dependencies_tailwindcss",
+      "package_dependencies_tailwindcss_vite",
+      "package_dependencies_vite",
+      "package_dependencies_vitejs_plugin_react",
+      "package_description",
+      "package_devdependencies",
+      "package_devdependencies_types_react_dom",
+      "package_engines",
+      "package_engines_node",
+      "package_name",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_scripts_dev_lan",
+      "package_scripts_dev_win",
+      "package_scripts_preview",
+      "package_scripts_preview_lan",
+      "package_type",
+      "package_version",
+      "ref_highlight_js",
+      "ref_idb",
+      "ref_jszip",
+      "ref_react_dom",
+      "ref_react_icons",
+      "ref_react_markdown",
+      "ref_rehype_highlight",
+      "ref_remark_gfm",
+      "ref_tailwindcss",
+      "ref_tailwindcss_vite",
+      "ref_types_react_dom",
+      "ref_vite",
+      "ref_vitejs_plugin_react",
+      "vite_config",
+      "vite_config_allowedhosts"
+    ],
+    "1": [
+      "src_app",
+      "src_app_app",
+      "src_app_chatrecord",
+      "src_app_confirmmodalstate",
+      "src_app_errorinfo",
+      "src_app_streaminfo",
+      "src_app_toolinfo",
+      "src_components_inputbar",
+      "src_components_inputbar_inputbar",
+      "src_components_inputbar_istouch",
+      "src_components_inputbar_maxtextareaheight",
+      "src_components_thinkingpicker",
+      "src_components_thinkingpicker_options",
+      "src_components_thinkingpicker_thinkingpicker",
+      "src_components_toast",
+      "src_components_toast_toast",
+      "src_components_toast_toast_max",
+      "src_components_toast_toast_ms",
+      "src_components_toast_toast_slide_ms",
+      "src_components_toast_toastitem",
+      "src_components_toast_toneclass",
+      "src_lib_errorhints",
+      "src_lib_errorhints_browsercanceledhints",
+      "src_lib_errorhints_nomodelhints",
+      "src_lib_llmclient_pickmodel",
+      "src_lib_storage",
+      "src_lib_storage_clearallconversations",
+      "src_lib_storage_default_settings",
+      "src_lib_storage_deleteconversation",
+      "src_lib_storage_getconversation",
+      "src_lib_storage_nextconversationid",
+      "src_lib_storage_openconversationdb",
+      "src_lib_storage_renameconversation",
+      "src_lib_storage_saveconversation",
+      "src_lib_storage_savesettings",
+      "src_lib_storage_togglearchive",
+      "src_lib_storage_togglepin"
+    ],
+    "2": [
+      "ref_lucide_react",
+      "src_components_chatarea",
+      "src_components_chatarea_cardstate",
+      "src_components_chatarea_chatarea",
+      "src_components_chatarea_errorinfo",
+      "src_components_chatarea_streaminfo",
+      "src_components_chatarea_toolinfo",
+      "src_components_connectiontoast",
+      "src_components_connectiontoast_connectiontoast",
+      "src_components_copybutton",
+      "src_components_copybutton_copybutton",
+      "src_components_errorcard",
+      "src_components_errorcard_errorcard",
+      "src_components_initialchatbanner",
+      "src_components_initialchatbanner_initialchatbanner",
+      "src_components_initialchatbanner_privacy_features",
+      "src_components_messagerenderer",
+      "src_components_messagerenderer_messagerenderer",
+      "src_components_onboardingcard",
+      "src_components_onboardingcard_onboardingcard",
+      "src_components_streamingmessage",
+      "src_components_streamingmessage_streamingmessage",
+      "src_components_toolcard",
+      "src_components_toolcard_toolcard",
+      "src_lib_markdown",
+      "src_lib_markdown_closeopenfences",
+      "src_lib_markdown_codeblock",
+      "src_lib_markdown_extracthasttext",
+      "src_lib_markdown_fadechildren",
+      "src_lib_markdown_languageof",
+      "src_lib_markdown_rehypefadewords",
+      "src_lib_markdown_rendermarkdown",
+      "src_lib_markdown_splitwords",
+      "src_lib_usesmoothtext",
+      "src_lib_usesmoothtext_countfences",
+      "src_lib_usesmoothtext_usesmoothtext"
+    ],
+    "3": [
+      "ref_react",
+      "src_components_chatimport",
+      "src_components_chatimport_chatimport",
+      "src_components_chatmenu",
+      "src_components_chatmenu_chatmenu",
+      "src_components_chatmenu_menustate",
+      "src_components_chatrow",
+      "src_components_chatrow_chatrow",
+      "src_components_confirmmodal",
+      "src_components_confirmmodal_confirmmodal",
+      "src_components_confirmmodal_modal_anim_ms",
+      "src_components_confirmmodal_tonebuttonclass",
+      "src_components_confirmmodal_toneicon",
+      "src_components_confirmmodal_toneiconclass",
+      "src_components_dropfile",
+      "src_components_dropfile_dropfile",
+      "src_components_dropfile_hasfiles",
+      "src_components_footer",
+      "src_components_footer_footer",
+      "src_components_mobilepanel",
+      "src_components_mobilepanel_mobilepanel",
+      "src_components_renameprompt",
+      "src_components_renameprompt_renamemodal",
+      "src_components_sectionlabel",
+      "src_components_sectionlabel_sectionlabel",
+      "src_components_sidebar",
+      "src_components_sidebar_sidebar",
+      "src_lib_importconversation",
+      "src_lib_importconversation_importconversationfile",
+      "src_lib_storage_conversation",
+      "src_lib_storage_settings",
+      "src_lib_version",
+      "src_lib_version_app_version"
+    ],
+    "4": [
+      "src_lib_autorename",
+      "src_lib_autorename_cleantitle",
+      "src_lib_autorename_extracttitleline",
+      "src_lib_autorename_fallbacktitle",
+      "src_lib_autorename_hidetitleline",
+      "src_lib_autorename_title_directive",
+      "src_lib_autorename_title_stop_words",
+      "src_lib_autorename_titlematches",
+      "src_lib_chatrunner",
+      "src_lib_chatrunner_assistantmessage",
+      "src_lib_chatrunner_loop",
+      "src_lib_chatrunner_run",
+      "src_lib_chatrunner_runoptions",
+      "src_lib_connection",
+      "src_lib_connection_testconnection",
+      "src_lib_llmclient",
+      "src_lib_llmclient_buildheaders",
+      "src_lib_llmclient_chatmessage",
+      "src_lib_llmclient_chatrequest",
+      "src_lib_llmclient_chatresult",
+      "src_lib_llmclient_chatstream",
+      "src_lib_llmclient_connectionissuehints",
+      "src_lib_llmclient_errorname",
+      "src_lib_llmclient_fetchedmodels",
+      "src_lib_llmclient_listmodels",
+      "src_lib_llmclient_normalizebaseurl",
+      "src_lib_llmclient_toolcall",
+      "src_lib_websearch",
+      "src_lib_websearch_normalizesearchurl",
+      "src_lib_websearch_parsesearchquery",
+      "src_lib_websearch_searchoutcome",
+      "src_lib_websearch_web_search_tool",
+      "src_lib_websearch_websearch"
+    ],
+    "5": [
+      "src_components_settingspage",
+      "src_components_settingspage_field",
+      "src_components_settingspage_nav",
+      "src_components_settingspage_section",
+      "src_components_settingspage_settingspage",
+      "src_components_settingspage_sliderfield",
+      "src_components_settingspage_testinfo",
+      "src_components_teststatus",
+      "src_components_teststatus_testinfo",
+      "src_components_teststatus_teststatus",
+      "src_lib_backup",
+      "src_lib_backup_applysettingsobject",
+      "src_lib_backup_downloadblob",
+      "src_lib_backup_downloadbundlezip",
+      "src_lib_backup_downloadchatszip",
+      "src_lib_backup_downloadsettingsjson",
+      "src_lib_backup_importsinglejson",
+      "src_lib_backup_restorebackupfile",
+      "src_lib_backup_restoreresult",
+      "src_lib_exportmd",
+      "src_lib_exportmd_conversationtomarkdown",
+      "src_lib_exportmd_downloadconversation",
+      "src_lib_exportmd_downloadmarkdown",
+      "src_lib_exportmd_safename",
+      "src_lib_importconversation_conversationfrom",
+      "src_lib_llmclient_exportedmodellist",
+      "src_lib_storage_listconversations",
+      "src_lib_storage_loadsettings"
+    ],
+    "6": [
+      "_opencode_context_browser_only_architecture",
+      "_opencode_context_data_model",
+      "_opencode_context_llm_client_sse",
+      "_opencode_context_theming_semantic_tokens",
+      "_opencode_skills_server_sent_events_skill",
+      "_opencode_skills_tailwindcss_accessibility_references_focus_patterns_focus_visible",
+      "_opencode_skills_tailwindcss_accessibility_references_wcag_utilities_sr_only",
+      "_opencode_skills_tailwindcss_accessibility_skill",
+      "_opencode_skills_tailwindcss_backgrounds_skill",
+      "_opencode_skills_tailwindcss_borders_references_outline_focus_indicator",
+      "_opencode_skills_tailwindcss_borders_skill",
+      "_opencode_skills_tailwindcss_core_references_directives_custom_variant",
+      "_opencode_skills_tailwindcss_core_skill",
+      "_opencode_skills_tailwindcss_custom_styles_skill",
+      "index_theme_bootstrap",
+      "readme_thy_local_chat"
+    ],
+    "7": [
+      "ls_lint",
+      "ls_lint_ignore",
+      "ls_lint_ls",
+      "ls_lint_ls_bat",
+      "ls_lint_ls_css",
+      "ls_lint_ls_dir",
+      "ls_lint_ls_html",
+      "ls_lint_ls_json",
+      "ls_lint_ls_log",
+      "ls_lint_ls_md",
+      "ls_lint_ls_png",
+      "ls_lint_ls_ts",
+      "ls_lint_ls_tsx"
+    ],
+    "8": [
+      "src_components_themetoggle",
+      "src_components_themetoggle_themetoggle",
+      "src_index",
+      "src_lib_theme",
+      "src_lib_theme_theme",
+      "src_lib_theme_themecontext",
+      "src_lib_theme_themeprovider",
+      "src_lib_theme_themestate",
+      "src_lib_theme_usetheme",
+      "src_main",
+      "src_main_rootelement"
+    ],
+    "9": [
+      "_opencode_skills_tailwindcss_layout_references_flexbox_flexbox",
+      "_opencode_skills_tailwindcss_layout_references_grid_grid",
+      "_opencode_skills_tailwindcss_layout_references_position_position",
+      "_opencode_skills_tailwindcss_layout_skill_layout",
+      "_opencode_skills_tailwindcss_responsive_skill_responsive",
+      "_opencode_skills_tailwindcss_sizing_references_constraints_constraints",
+      "_opencode_skills_tailwindcss_sizing_references_width_height_width_height",
+      "_opencode_skills_tailwindcss_sizing_skill_sizing",
+      "_opencode_skills_tailwindcss_spacing_skill_spacing"
+    ],
+    "10": [
+      "_opencode_skills_tailwindcss_transforms_references_transform_transform_utilities",
+      "_opencode_skills_tailwindcss_transforms_references_transition_transition_utilities",
+      "_opencode_skills_tailwindcss_typography_references_fonts_font_utilities",
+      "_opencode_skills_tailwindcss_typography_references_spacing_spacing_utilities",
+      "_opencode_skills_tailwindcss_typography_references_text_text_utilities",
+      "_opencode_skills_tailwindcss_typography_skill_typography_skill",
+      "_opencode_skills_tailwindcss_utilities_skill_utilities_router"
+    ],
+    "11": [
+      "_opencode_skills_tailwindcss_effects_references_filters_filters",
+      "_opencode_skills_tailwindcss_effects_references_opacity_opacity",
+      "_opencode_skills_tailwindcss_effects_references_shadows_shadows",
+      "_opencode_skills_tailwindcss_effects_skill_effects",
+      "_opencode_skills_tailwindcss_transforms_references_animation_animation",
+      "_opencode_skills_tailwindcss_transforms_skill_transforms"
+    ],
+    "12": [
+      "_opencode_skills_tailwindcss_v4_references_api_functions_core_api_functions",
+      "_opencode_skills_tailwindcss_v4_references_configuration_css_first_config",
+      "_opencode_skills_tailwindcss_v4_references_installation_support_installation",
+      "_opencode_skills_tailwindcss_v4_skill_tailwind_v4_core",
+      "_opencode_skills_tailwindcss_v4_skill_theme_namespace_mapping",
+      "_opencode_skills_tailwindcss_v4_skill_v3_to_v4_breaking_changes"
+    ],
+    "13": [
+      "_opencode_skills_tailwindcss_interactivity_references_cursor_cursor",
+      "_opencode_skills_tailwindcss_interactivity_references_scroll_scroll",
+      "_opencode_skills_tailwindcss_interactivity_references_states_states",
+      "_opencode_skills_tailwindcss_interactivity_skill_interactivity"
+    ],
+    "14": [
+      "_opencode_skills_web_scraping_references_docs_references",
+      "_opencode_skills_web_scraping_skill_lend_workflow",
+      "_opencode_skills_web_scraping_skill_robots_txt_compliance",
+      "_opencode_skills_web_scraping_skill_web_scraping"
+    ],
+    "15": [
+      "_opencode_skills_react_references_layout_kit_flexbox",
+      "_opencode_skills_react_skill"
+    ],
+    "16": [
+      "src_vite_env_d",
+      "src_vite_env_d_css"
+    ],
+    "17": [
+      "_opencode_skills_express_skill"
+    ]
+  },
+  "cohesion": {
+    "0": 0.057971014492753624,
+    "1": 0.12312312312312312,
+    "2": 0.12222222222222222,
+    "3": 0.14772727272727273,
+    "4": 0.1268939393939394,
+    "5": 0.16137566137566137,
+    "6": 0.15833333333333333,
+    "7": 0.15384615384615385,
+    "8": 0.23636363636363636,
+    "9": 0.2222222222222222,
+    "10": 0.38095238095238093,
+    "11": 0.3333333333333333,
+    "12": 0.4,
+    "13": 0.5,
+    "14": 0.5,
+    "15": 1.0,
+    "16": 1.0,
+    "17": 1.0
+  },
+  "gods": [
+    {
+      "id": "ref_lucide_react",
+      "label": "lucide-react",
+      "degree": 25
+    },
+    {
+      "id": "src_app_app",
+      "label": "App()",
+      "degree": 25
+    },
+    {
+      "id": "ref_react",
+      "label": "react",
+      "degree": 19
+    },
+    {
+      "id": "src_components_settingspage_settingspage",
+      "label": "SettingsPage()",
+      "degree": 17
+    },
+    {
+      "id": "src_components_chatarea_chatarea",
+      "label": "ChatArea()",
+      "degree": 15
+    },
+    {
+      "id": "src_lib_storage_loadsettings",
+      "label": "loadSettings()",
+      "degree": 15
+    },
+    {
+      "id": "src_components_sidebar_sidebar",
+      "label": "Sidebar()",
+      "degree": 13
+    },
+    {
+      "id": "ls_lint_ls",
+      "label": "ls",
+      "degree": 11
+    },
+    {
+      "id": "src_lib_storage_savesettings",
+      "label": "saveSettings()",
+      "degree": 11
+    },
+    {
+      "id": "src_lib_connection_testconnection",
+      "label": "testConnection()",
+      "degree": 10
+    }
+  ],
+  "surprises": [
+    {
+      "source": "Thy Local Chat",
+      "target": "Browser-Only Static Architecture",
+      "source_files": [
+        "README.md",
+        ".opencode/CONTEXT.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "conceptually_related_to",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    },
+    {
+      "source": "Thy Local Chat",
+      "target": "In-Browser Data Model",
+      "source_files": [
+        "README.md",
+        ".opencode/CONTEXT.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "conceptually_related_to",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    },
+    {
+      "source": "Thy Local Chat",
+      "target": "llmClient SSE Streaming",
+      "source_files": [
+        "README.md",
+        ".opencode/CONTEXT.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "conceptually_related_to",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    },
+    {
+      "source": "Tailwind CSS Responsive Skill",
+      "target": "Tailwind CSS Layout Skill",
+      "source_files": [
+        ".opencode/skills/tailwindcss-responsive/SKILL.md",
+        ".opencode/skills/tailwindcss-layout/SKILL.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "semantically_similar_to",
+      "why": "inferred connection - not explicitly stated in source; semantically similar concepts with no structural link; peripheral node `Tailwind CSS Responsive Skill` unexpectedly reaches hub `Tailwind CSS Layout Skill`"
+    },
+    {
+      "source": "Semantic Token Theming",
+      "target": "Theme Bootstrap Inline Script",
+      "source_files": [
+        ".opencode/CONTEXT.md",
+        "index.html"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `react` connect `Community 3` to `Community 0`, `Community 1`, `Community 2`, `Community 5`, `Community 8`?",
+      "why": "High betweenness centrality (0.125) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `Express Skill`, `React Component Writing Guide`, `Flexbox and Center Layout Components` to the rest of the system?",
+      "why": "27 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 0` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.057971014492753624 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `lucide-react` connect `Community 2` to `Community 0`, `Community 1`, `Community 3`, `Community 5`, `Community 8`?",
+      "why": "High betweenness centrality (0.106) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 1` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.12312312312312312 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 2` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.12222222222222222 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 3` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.14772727272727273 - nodes in this community are weakly interconnected."
+    }
+  ]
+}
