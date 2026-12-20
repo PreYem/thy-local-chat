@@ -24,7 +24,7 @@ function SearchPicker(props: { provider: string; onSet: (provider: string) => vo
           const active = option.value === props.provider;
           const buttonClass =
             "cursor-pointer rounded-md px-2 py-0.5 text-xs transition-colors " +
-            (active ? "bg-surface text-foreground shadow-xs" : "text-muted hover:text-foreground");
+            (active ? "bg-surface text-accent shadow-xs" : "text-muted hover:text-foreground");
           return (
             <button
               key={option.label}

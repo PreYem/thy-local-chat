@@ -13,6 +13,9 @@
   --primary: #1a1a1a;
   --primary-foreground: #fafafa;
   --font-heading: "Segoe UI Semibold", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-muted: #93c5fd;
 }
 
 .dark {
@@ -25,6 +28,9 @@
   --muted: #a3a3a3;
   --primary: #f5f5f5;
   --primary-foreground: #171717;
+  --accent: #60a5fa;
+  --accent-hover: #3b82f6;
+  --accent-muted: #1d4ed8;
 }
 
 @theme inline {
@@ -37,6 +43,9 @@
   --color-muted: var(--muted);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-muted: var(--accent-muted);
 }
 
 html {

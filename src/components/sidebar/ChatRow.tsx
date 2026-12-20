@@ -80,7 +80,7 @@ function ChatRow(props: {
     (props.targeted
       ? "bg-hover text-foreground ring-1 ring-muted"
       : props.active
-        ? "bg-hover text-foreground shadow-[inset_2px_0_0_var(--primary)]"
+        ? "bg-hover text-foreground shadow-[inset_2px_0_0_var(--accent)]"
         : "text-muted hover:bg-hover hover:text-foreground");
 
   // Title button spans the whole row. On touch screens the buttons are always visible,
@@ -136,7 +136,7 @@ function ChatRow(props: {
       </button>
       <div className={actionsClass}>
         <button
-          className={iconButtonClass + "text-muted"}
+          className={iconButtonClass + (props.conversation.pinned === true ? "text-accent" : "text-muted")}
           type="button"
           title={props.conversation.pinned === true ? "Unpin chat" : "Pin chat"}
           aria-label={props.conversation.pinned === true ? "Unpin chat" : "Pin chat"}

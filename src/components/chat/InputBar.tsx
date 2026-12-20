@@ -367,7 +367,7 @@ function InputBar(props: {
                 </span>
               ) : null}
               <button
-                className="flex size-11 md:size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30"
+                className="flex size-11 md:size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-accent text-primary-foreground transition-opacity hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30"
                 type="button"
                 aria-label="Send"
                 disabled={empty || phase === "transcribing"}

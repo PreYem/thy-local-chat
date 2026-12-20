@@ -306,15 +306,15 @@
     "semantic_hash": ""
   },
   "src/components/sidebar/SectionLabel.tsx": {
-    "mtime": 1795741544.1518972,
-    "seen": 1795741943.1036031,
-    "ast_hash": "8b7b881ae883730b43f3f380634b96e1",
+    "mtime": 1797732720.0109637,
+    "seen": 1797732739.9769826,
+    "ast_hash": "5f8f4ee592c821d1693d68c5a8ffb879",
     "semantic_hash": ""
   },
   "src/components/sidebar/Sidebar.tsx": {
-    "mtime": 1797691697.9826438,
-    "seen": 1797691766.6725924,
-    "ast_hash": "7ecfcbc534a1d9d488a437a04fcf114f",
+    "mtime": 1797732728.269919,
+    "seen": 1797732739.9769843,
+    "ast_hash": "3139dc5fb625f80360de6e7d2f54bb6f",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "src/pages/SettingsPage/SettingsPrimitives.tsx": {
-    "mtime": 1797694519.4714615,
-    "seen": 1797694536.173138,
-    "ast_hash": "ad84ec305c0324f256791b4950fb8636",
+    "mtime": 1797732730.8792002,
+    "seen": 1797732739.9770427,
+    "ast_hash": "b6612e12cdd473094f47558f69ee6339",
     "semantic_hash": ""
   },
   "src/components/sidebar/RenameChatModal.tsx": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "src/index.css": {
-    "mtime": 1797722731.3649118,
-    "seen": 1797722742.0718577,
-    "ast_hash": "c6a39bb63ab11e75497aa69703c0a5c3",
+    "mtime": 1797732715.7884939,
+    "seen": 1797732739.9769857,
+    "ast_hash": "38afb2b125be3abb9eccd1f3a0d6a8e7",
     "semantic_hash": ""
   },
   "tsconfig.json": {

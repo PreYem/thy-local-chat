@@ -314,7 +314,7 @@ function Sidebar(props: {
         </div>
 
         <button
-          className="flex w-full cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover"
+          className="flex w-full cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover hover:text-accent"
           type="button"
           onClick={props.onNewChat}
         >
