@@ -7,12 +7,12 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "vite --port 24817 --strictPort",
-    "dev:lan": "vite --host --port 24817 --strictPort",
+    "dev": "vite --port 24817",
+    "dev:lan": "vite --host --port 24817",
     "build": "vite build",
-    "preview": "vite preview --port 24417 --strictPort",
-    "preview:lan": "vite preview --host --port 24417 --strictPort",
-    "dev-win": "vite --port 5173 --strictPort",
+    "preview": "vite preview --port 24417",
+    "preview:lan": "vite preview --host --port 24417",
+    "dev-win": "vite --port 5173",
     "dev:all": "node scripts/dev-all.mjs",
     "searxng": "node scripts/searxng.mjs",
     "searxng:setup": "node scripts/searxng.mjs --setup",

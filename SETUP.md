@@ -75,7 +75,7 @@ npm run searxng -- --force   # rebuild the Python venv from scratch
 
 - **SearXNG won't start** - delete `searxng-local/` and run `npm run searxng` again; the folder is fully disposable and gitignored.
 - **Connection to your LLM server fails** - CORS and localhost-permission prompts are the usual culprits; the in-app error card lists likely causes (server not running, wrong port, Ollama `OLLAMA_ORIGINS`, LM Studio CORS switch, Chrome's local-network prompt, https page vs http server).
-- **Port busy** - `dev-win.bat` / `npm run dev:all` automatically move a service to the next free port when its preferred port (5173 or 4000) is taken and print the new URL. Plain `npm run dev` / `npm run searxng` use `--strictPort` and fail loudly instead of moving - close the other process first.
+- **Port busy** - `dev-win.bat` / `npm run dev:all` automatically move a service to the next free port when its preferred port (5173 or 4000) is taken and print the new URL. Plain `npm run dev` / `npm run searxng` will silently pick the next free port if the preferred one is taken.
 
 ## Privacy note
 

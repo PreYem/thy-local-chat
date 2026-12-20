@@ -4,8 +4,7 @@
 //
 // Preferred ports: 5173 (vite) and 4000 (SearXNG). If a preferred port is
 // already taken, the script moves that service to the next free port and
-// prints the new URL, instead of dying on --strictPort. The two services
-// never land on the same port.
+// prints the new URL. The two services never land on the same port.
 //
 // Both children are spawned with inherited stdio so their logs interleave.
 // Ctrl+C stops both. Exits with the first child's exit code if either dies
@@ -119,7 +118,7 @@ async function main() {
     console.log(`[thy] port ${SEARXNG_PORT} is busy - SearXNG moves to ${searxngPort}`);
   }
 
-  console.log(`[thy] dev server: http://localhost:${vitePort} (strict)`);
+  console.log(`[thy] dev server: http://localhost:${vitePort}`);
   console.log(`[thy] searxng:    http://localhost:${searxngPort}`);
   if (searxngPort !== SEARXNG_PORT) {
     console.log(
@@ -131,7 +130,6 @@ async function main() {
     join(ROOT, "node_modules", "vite", "bin", "vite.js"),
     "--port",
     String(vitePort),
-    "--strictPort",
   ]);
   run("searxng", process.execPath, [join(ROOT, "scripts", "searxng.mjs"), "--port", String(searxngPort)]);
 }
